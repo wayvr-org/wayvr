@@ -693,6 +693,10 @@ fn process_libinput_event(par: ProcessLibinputEventParams) -> ProcessResult {
                 {
                     return ProcessResult::ReceiverGone;
                 }
+
+                if matches!(combo, KeyCombo::SwitchApp) && !combo_pressed {
+                    return ProcessResult::Continue;
+                }
             }
 
             if par

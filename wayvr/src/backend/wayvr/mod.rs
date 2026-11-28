@@ -17,6 +17,7 @@ use session::{SessionRegistry, app_key, tag_key};
 use slotmap::{DenseSlotMap, SecondaryMap};
 use smallvec::SmallVec;
 use smithay::{
+    backend::input::Keycode,
     desktop::PopupManager,
     input::{SeatState, keyboard::XkbConfig, pointer::CursorImageStatus},
     output::{Mode, Output},
@@ -1366,6 +1367,13 @@ impl WvrServerState {
                     }
                     input_capture::KeyCombo::SwitchApp => {
                         if pressed {
+                            let pressed_keys = self.manager.seat_keyboard.pressed_keys();
+                            for vk in [hid::VirtualKey::LSuper, hid::VirtualKey::RSuper] {
+                                hid_wrapper.inner.send_key(vk, false);
+                                if pressed_keys.contains(&Keycode::new(vk as u32)) {
+                                    self.manager.send_key(vk as u32, false);
+                                }
+                            }
                             input_state.picking_focus = super::input::FocusPickState::Aiming;
                             tasks.enqueue(TaskType::Overlay(OverlayTask::Modify(
                                 OverlaySelector::Name(ALTTAB_HELP_NAME.clone()),
