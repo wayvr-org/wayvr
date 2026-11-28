@@ -1,7 +1,9 @@
 mod connection;
 pub mod listeners;
 pub mod pod;
+pub mod provider;
 pub mod snapshot;
+pub mod stream;
 pub mod types;
 pub mod update;
 
@@ -28,7 +30,7 @@ pub enum AudioEvent {
     },
 }
 
-enum Command {
+pub enum Command {
     Task(AudioTask),
     Stop,
 }
@@ -77,6 +79,10 @@ impl AudioService {
 
     pub fn poll_events(&self) -> impl Iterator<Item = AudioEvent> + '_ {
         self.events.try_iter()
+    }
+
+    pub fn sender(&self) -> pipewire::channel::Sender<Command> {
+        self.commands.clone()
     }
 }
 

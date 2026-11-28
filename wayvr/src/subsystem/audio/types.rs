@@ -1,4 +1,6 @@
+use crate::subsystem::audio::stream::PWStream;
 use crate::subsystem::audio::{AudioEvent, SharedSnapshot};
+use pipewire::core::CoreRc;
 use pipewire::device::{Device, DeviceListener};
 use pipewire::metadata::{Metadata, MetadataListener};
 use pipewire::node::{Node, NodeListener};
@@ -35,6 +37,8 @@ impl Output {
 
 pub struct APCInner {
     pub(super) weak: rc::Weak<RefCell<APCInner>>,
+    pub(super) _core: CoreRc,
+    pub(super) stream: PWStream,
     pub(super) output: Output,
     pub(super) registry: RegistryRc,
     pub(super) global_listener: Option<Listener>,

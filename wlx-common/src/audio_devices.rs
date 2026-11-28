@@ -1,3 +1,5 @@
+use crate::audio::AudioSample;
+
 #[derive(Debug, PartialEq, Clone, Copy)]
 pub enum AudioNodeType {
 	Source,
@@ -121,4 +123,5 @@ pub enum AudioTask {
 		profile: i32,
 		make_default_sink: bool,
 	},
+	PlaySample(AudioSample),
 }
