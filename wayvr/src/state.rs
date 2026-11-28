@@ -32,6 +32,8 @@ use crate::subsystem::notifications::{NotificationEvent, NotificationManager};
 use crate::subsystem::osc::OscSender;
 
 use crate::overlays::osd::OsdState;
+#[cfg(feature = "pipewire")]
+use crate::subsystem::audio::provider::RealAudioProvider;
 #[cfg(feature = "whisper")]
 use crate::subsystem::whisper_stt::WhisperStt;
 use crate::{
@@ -154,11 +156,25 @@ impl AppState {
 
         let wgui_shared = WSharedContext::new(gfx_extras.gfx_pool.clone())?;
 
-        let mut audio: Box<dyn audio::AudioProvider> = if params.no_audio {
-            Box::new(audio::DummyAudioProvider::new())
-        } else {
-            Box::new(audio::RealAudioProvider::new())
-        };
+        #[cfg(feature = "pipewire")]
+        let audio_service = crate::subsystem::audio::AudioService::new()
+            .log_err("Could not start the audio service. Audio controls will not work.")
+            .ok();
+
+        let mut audio: Box<dyn audio::AudioProvider> =
+            if params.no_audio || !cfg!(feature = "pipewire") {
+                Box::new(audio::DummyAudioProvider::new())
+            } else {
+                #[cfg(not(feature = "pipewire"))]
+                unreachable!();
+                #[cfg(feature = "pipewire")]
+                audio_service
+                    .as_ref()
+                    .map_or_else::<Box<dyn audio::AudioProvider>, _, _>(
+                        || Box::new(audio::DummyAudioProvider::new()),
+                        |service| Box::new(RealAudioProvider::new(service.sender())),
+                    )
+            };
 
         audio.register_sample(
             "key_click",
@@ -212,11 +228,6 @@ impl AppState {
 
         let mut desktop_finder = DesktopFinder::new(params.wgui_globals.i18n().get_locale());
         desktop_finder.refresh();
-
-        #[cfg(feature = "pipewire")]
-        let audio_service = crate::subsystem::audio::AudioService::new()
-            .log_err("Could not start the audio service. Audio controls will not work.")
-            .ok();
 
         #[cfg(feature = "pipewire")]
         let screencast_manager = ScreenCastManager::new()

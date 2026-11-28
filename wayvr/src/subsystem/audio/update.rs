@@ -29,6 +29,9 @@ impl APCInner {
                 profile,
                 make_default_sink,
             } => self.set_card_profile(device_id, profile, make_default_sink),
+            AudioTask::PlaySample(sample) => {
+                self.stream.play(sample);
+            }
         }
     }
 

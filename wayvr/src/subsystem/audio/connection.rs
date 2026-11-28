@@ -1,23 +1,29 @@
 use super::{AudioEvent, Command, SharedSnapshot};
+use crate::subsystem::audio::stream::PWStream;
 use crate::subsystem::audio::types::{APCInner, AudioPipewireOwner, Output};
 use pipewire::core::{CoreRc, Listener, PW_ID_CORE};
-use pipewire::registry::RegistryRc;
-use pipewire::{self as pw, context::ContextRc, main_loop::MainLoopRc};
+use pipewire::{context::ContextRc, main_loop::MainLoopRc};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::{sync::mpsc::Sender, time::Duration};
 
 pub(super) struct AudioServiceLaunch {
-    pub commands: pw::channel::Receiver<Command>,
+    pub commands: pipewire::channel::Receiver<Command>,
     pub snapshot: SharedSnapshot,
     pub events: Sender<AudioEvent>,
 }
 
 impl AudioPipewireOwner {
-    pub(super) fn new(output: Output, registry: RegistryRc) -> Self {
+    pub(super) fn new(output: Output, core: CoreRc) -> anyhow::Result<Self> {
+        let registry = core.get_registry_rc()?;
+
+        let stream = PWStream::create(&core)?;
+
         let new = Self(Rc::new_cyclic(|weak| {
             RefCell::new(APCInner {
                 weak: weak.clone(),
+                _core: core,
+                stream,
                 output,
                 registry,
                 global_listener: None,
@@ -33,7 +39,7 @@ impl AudioPipewireOwner {
             })
         }));
         new.create_listeners();
-        new
+        Ok(new)
     }
 
     fn create_listeners(&self) {
@@ -68,14 +74,12 @@ impl AudioPipewireOwner {
 struct Session {
     owner: AudioPipewireOwner,
     _listener: Listener,
-    _core: CoreRc,
     disconnected: Rc<Cell<bool>>,
 }
 impl Session {
     fn connect(context: &ContextRc, output: Output) -> anyhow::Result<Session> {
         let core = context.connect_rc(None)?;
-        let registry = core.get_registry_rc()?;
-        let state = AudioPipewireOwner::new(output, registry);
+        let state = AudioPipewireOwner::new(output, core.clone())?;
 
         let disconnected: Rc<Cell<bool>> = Default::default();
         let core_listener = core
@@ -90,10 +94,10 @@ impl Session {
                 }
             })
             .register();
+
         Ok(Self {
             owner: state,
             _listener: core_listener,
-            _core: core,
             disconnected,
         })
     }
@@ -111,7 +115,7 @@ impl AudioServiceLaunch {
     }
 
     fn run(self) -> anyhow::Result<()> {
-        pw::init();
+        pipewire::init();
 
         let main_loop = MainLoopRc::new(None)?;
         let context = ContextRc::new(&main_loop, None)?;
@@ -146,7 +150,9 @@ impl AudioServiceLaunch {
                     *session.borrow_mut() = None;
                     output.publish_empty();
                 }
-                *session.borrow_mut() = Session::connect(&context, output.clone()).ok();
+                *session.borrow_mut() = Session::connect(&context, output.clone())
+                    .inspect_err(|e| println!("Failed to connect to pipewire: {e}"))
+                    .ok();
             }
         });
         timer.update_timer(Some(Duration::from_millis(1)), Some(Duration::from_secs(5)));
