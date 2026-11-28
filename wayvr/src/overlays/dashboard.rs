@@ -320,7 +320,7 @@ fn tutorial_spawn_effect(app: &mut AppState) {
                 realign(&mut transform, hmd, 1.0, app.session.config.snap_angle_deg);
 
                 owc.active_state = Some(OverlayWindowState {
-                    saved_transform: Some(Affine3A::from_translation(vec3(0., -0.1, -0.1))),
+                    saved_transform: Some(Affine3A::from_translation(vec3(0., -0.1, -0.95))),
                     transform,
                     grabbable: true,
                     interactable: true,
