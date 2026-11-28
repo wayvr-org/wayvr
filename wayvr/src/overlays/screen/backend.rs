@@ -29,13 +29,17 @@ use super::capture::{ScreenPipeline, WlxCaptureIn, WlxCaptureOut, receive_callba
 static START: LazyLock<Instant> = LazyLock::new(Instant::now);
 static NEXT_MOVE: AtomicU64 = AtomicU64::new(0);
 
+fn now_millis() -> u64 {
+    START.elapsed().as_millis() as u64
+}
+
 fn can_move() -> bool {
-    START.elapsed().as_millis() as u64 > NEXT_MOVE.load(std::sync::atomic::Ordering::Relaxed)
+    now_millis() > NEXT_MOVE.load(std::sync::atomic::Ordering::Relaxed)
 }
 
 fn set_next_move(millis_from_now: u64) {
     NEXT_MOVE.store(
-        START.elapsed().as_millis() as u64 + millis_from_now,
+        now_millis() + millis_from_now,
         std::sync::atomic::Ordering::Relaxed,
     );
 }
@@ -333,7 +337,7 @@ impl OverlayBackend for ScreenBackend {
 
         app.hid_provider.inner.send_button(btn, pressed);
 
-        if !pressed {
+        if !pressed || !can_move() {
             return;
         }
         let pos = self.mouse_transform.transform_point2(hit.uv);
