@@ -87,7 +87,7 @@ fn whisper_language_cell(code: &str) -> context_menu::Cell {
     context_menu::Cell::Button(context_menu::Button {
         title: whisper_language_translation(code),
         attribs: vec![AttribPair {
-            attrib: Rc::from("_press"),
+            attrib: Rc::from("_release"),
             value: Rc::from(format!("::WhisperSetLanguage {code}")),
         }],
         ..Default::default()
@@ -519,11 +519,10 @@ pub fn create_whisper(app: &mut AppState) -> anyhow::Result<OverlayWindowConfig>
 
     btn_language.on_click(Rc::new(move |_common, e: ButtonClickEvent| {
         let cells = whisper_language_cells(&lang_state.borrow());
-
         context_menu.borrow_mut().open(OpenParams {
             on_custom_attribs: Some(context_menu_custom_attribs.clone()),
             blueprint: Blueprint::Cells(cells.into()),
-            position: e.mouse_pos_absolute.into(),
+            position: context_menu::Position::Absolute(e.boundary.pos),
         });
 
         Ok(())

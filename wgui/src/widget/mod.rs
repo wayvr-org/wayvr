@@ -473,6 +473,8 @@ impl WidgetState {
 		#[allow(clippy::useless_let_if_seq)]
 		let mut boundary: Option<drawing::Boundary> = None;
 
+		const MIN_LENGTH: f32 = 8.0;
+
 		// Horizontal handle
 		if enabled_horiz && info.handle_size.x < 1.0 {
 			boundary = Some(drawing::Boundary::from_pos_size(
@@ -483,7 +485,10 @@ impl WidgetState {
 					// Y
 					transform_widget.content_rel_pos.y + transform_widget.raw_dim.y - thickness - margin,
 				),
-				Vec2::new(transform_widget.raw_dim.x * info.handle_size.x, thickness),
+				Vec2::new(
+					(transform_widget.raw_dim.x * info.handle_size.x).max(MIN_LENGTH), /* width */
+					thickness,                                                         /* height */
+				),
 			));
 		}
 
@@ -497,7 +502,10 @@ impl WidgetState {
 					transform_widget.content_rel_pos.y
 						+ transform_parent.raw_dim.y * (1.0 - info.handle_size.y) * self.data.scrolling_cur.y.clamp(0.0, 1.0),
 				),
-				Vec2::new(thickness, transform_widget.raw_dim.y * info.handle_size.y),
+				Vec2::new(
+					thickness,                                                         /* width */
+					(transform_widget.raw_dim.y * info.handle_size.y).max(MIN_LENGTH), /* height */
+				),
 			));
 		}
 
@@ -697,6 +705,7 @@ impl WidgetState {
 			}
 			Event::MouseCancel => {
 				res = Some(self.invoke_listeners(&mut invoke_data, EventListenerKind::MouseCancel, CallbackMetadata::None)?);
+				self.data.pressed = DeviceBitmask(0);
 			}
 			Event::MouseDown(e) => {
 				if hovered && self.data.set_device_pressed(e.device, true) {
