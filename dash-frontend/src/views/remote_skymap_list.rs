@@ -35,15 +35,15 @@ type SetSkymapPreview = (Uuid, Option<(CustomGlyphData, Rc<Vec<u8>>)>);
 
 #[derive(Clone)]
 enum Task {
-	SetSkymapCatalog(Rc<anyhow::Result<networking::skymap_catalog::SkymapCatalog>>),
-	SetSkymapPreview(SetSkymapPreview),
-	ShowRemoteSkymapDownloader(SkymapUuid),
+	SetCatalog(Rc<anyhow::Result<networking::skymap_catalog::SkymapCatalog>>),
+	SetEntryPreview(SetSkymapPreview),
+	ShowDownloader(SkymapUuid),
 	RefreshCells,
 }
 
 struct MountedCell {
 	skymap_uuid: SkymapUuid,
-	view: views::skymap_list_cell::View,
+	view: views::skymap_list_cell::View, // TODO: dedup
 	preview_image_compressed: Option<Rc<Vec<u8>>>,
 }
 
@@ -61,9 +61,7 @@ pub struct View {
 }
 
 fn get_entry_by_uuid(catalog: &SkymapCatalog, skymap_uuid: Uuid) -> Option<&SkymapCatalogEntry> {
-	let entry = catalog.entries.iter().find(|entry| entry.uuid == skymap_uuid)?;
-
-	Some(entry)
+	Some(catalog.entries.iter().find(|entry| entry.uuid == skymap_uuid)?)
 }
 
 impl ViewTrait for View {
@@ -72,7 +70,7 @@ impl ViewTrait for View {
 
 		for task in self.tasks.drain() {
 			match task {
-				Task::SetSkymapCatalog(skymap_catalog) => {
+				Task::SetCatalog(skymap_catalog) => {
 					par.layout.remove_widget(self.id_loading);
 					match &*skymap_catalog {
 						Ok(skymap_catalog) => {
@@ -85,7 +83,7 @@ impl ViewTrait for View {
 						)?,
 					}
 				}
-				Task::SetSkymapPreview((skymap_uuid, opt_preview_image)) => {
+				Task::SetEntryPreview((skymap_uuid, opt_preview_image)) => {
 					if let Some(cell) = &mut self
 						.mounted_cells
 						.iter_mut()
@@ -99,7 +97,7 @@ impl ViewTrait for View {
 						}
 					}
 				}
-				Task::ShowRemoteSkymapDownloader(skymap_uuid) => {
+				Task::ShowDownloader(skymap_uuid) => {
 					if let Some((preview_image, preview_image_compressed)) = self.get_image_preview(skymap_uuid) {
 						self.show_remote_skymap_downloader(skymap_uuid, preview_image, preview_image_compressed)?;
 					} else {
@@ -116,9 +114,9 @@ impl ViewTrait for View {
 }
 
 impl View {
-	async fn skymap_catalog_request_wrapper(tasks: Tasks<Task>) {
+	async fn catalog_request_wrapper(tasks: Tasks<Task>) {
 		let res = networking::skymap_catalog::request_catalog().await;
-		tasks.push(Task::SetSkymapCatalog(Rc::new(res)))
+		tasks.push(Task::SetCatalog(Rc::new(res)))
 	}
 
 	pub fn new(par: Params) -> anyhow::Result<Self> {
@@ -128,7 +126,7 @@ impl View {
 			with_text: true,
 		})?;
 		let tasks = Tasks::<Task>::new();
-		let fut = View::skymap_catalog_request_wrapper(tasks.clone());
+		let fut = View::catalog_request_wrapper(tasks.clone());
 		par.executor.spawn(fut).detach();
 		Ok(Self {
 			id_parent: par.parent_id,
@@ -145,7 +143,7 @@ impl View {
 	}
 
 	async fn request_skymap_preview(globals: WguiGlobals, entry: SkymapCatalogEntry, tasks: Tasks<Task>) {
-		tasks.push(Task::SetSkymapPreview((
+		tasks.push(Task::SetEntryPreview((
 			entry.uuid,
 			networking::image_fetch::fetch_to_glyph_data(&globals, &entry.files.get_url_preview())
 				.await
@@ -191,9 +189,7 @@ impl View {
 					id_parent: id_list,
 					layout,
 					entry: Some(entry.clone()),
-					on_click: self
-						.tasks
-						.get_button_click_callback(Task::ShowRemoteSkymapDownloader(skymap_uuid)),
+					on_click: self.tasks.get_button_click_callback(Task::ShowDownloader(skymap_uuid)),
 				})?,
 			});
 

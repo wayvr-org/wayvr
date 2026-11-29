@@ -150,7 +150,7 @@ impl View {
 		let mut entries = Vec::<views::dialog_box::ButtonEntry>::new();
 
 		let mut add_entry_resolution = |resolution: SkymapResolution| {
-			if entry.is_downloaded(resolution).unwrap_or(false) {
+			if entry.is_installed(resolution).unwrap_or(false) {
 				entries.push(views::dialog_box::ButtonEntry {
 					content: Translation::from_raw_text(resolution.get_display_str()),
 					icon: "@/dashboard/globe.svg",

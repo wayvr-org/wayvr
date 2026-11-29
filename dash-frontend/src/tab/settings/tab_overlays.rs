@@ -8,7 +8,7 @@ use wgui::{
 	parser::{Fetchable, TemplateParams},
 	task::Tasks,
 };
-use wlx_common::{astr_containers::AStrSetExt, config_io::get_gui_root, dash_interface::ConfigChangeKind};
+use wlx_common::{astr_containers::AStrSetExt, dash_interface::ConfigChangeKind};
 
 use crate::{
 	frontend::{FrontendTask, FrontendTasks},
@@ -19,7 +19,11 @@ use crate::{
 			options_split_horiz2,
 		},
 	},
-	util::{popup_manager::PopupHolder, wgui_simple},
+	util::{
+		networking::panel_catalog::{self},
+		popup_manager::PopupHolder,
+		wgui_simple,
+	},
 	views::{keyboard_layout_editor, list_selector},
 };
 
@@ -188,9 +192,7 @@ impl State {
 				on_click: tasks.get_button_click_callback(LocalTask::OpenCustomizationGuide),
 			})?;
 
-			let mut panels = find_custom_panels();
-			panels.sort();
-			panels.dedup();
+			let mut panels = panel_catalog::get_entries_from_disk();
 
 			for panel in panels {
 				options_custom_panel_checkbox(par.mp, c, &panel)?;
@@ -269,41 +271,19 @@ impl State {
 	}
 }
 
-fn find_custom_panels() -> Vec<Arc<str>> {
-	let mut panels = Vec::new();
-
-	let Ok(entries) = std::fs::read_dir(get_gui_root()) else {
-		return panels;
-	};
-
-	for entry in entries.flatten() {
-		let path = entry.path();
-
-		let name = if path.is_file() && path.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("xml")) {
-			path.file_stem()
-		} else if path.is_dir() && path.join("panel.xml").is_file() {
-			path.file_name()
-		} else {
-			continue;
-		};
-
-		if let Some(name) = name.and_then(|n| n.to_str()).filter(|n| !n.starts_with('.')) {
-			panels.push(name.into());
-		}
-	}
-
-	panels
-}
-
-fn options_custom_panel_checkbox(mp: &mut MacroParams, parent: WidgetID, panel: &str) -> anyhow::Result<()> {
+fn options_custom_panel_checkbox(
+	mp: &mut MacroParams,
+	parent: WidgetID,
+	panel: &panel_catalog::PanelEntry,
+) -> anyhow::Result<()> {
 	let id = mp.gen_id();
 
 	let mut params = TemplateParams::new();
 	params.insert("id", id.clone());
-	params.insert("text", panel);
+	params.insert("text", panel.get_name().as_str());
 	params.insert(
 		"checked",
-		if mp.config.custom_panels.arc_get(panel) {
+		if mp.config.custom_panels.arc_get(panel.get_name().as_str()) {
 			"1"
 		} else {
 			"0"
@@ -318,7 +298,7 @@ fn options_custom_panel_checkbox(mp: &mut MacroParams, parent: WidgetID, panel: 
 	let checkbox = mp.parser_state.fetch_component_as::<ComponentCheckbox>(&id)?;
 	checkbox.on_toggle(Box::new({
 		let tasks = mp.tasks.clone();
-		let panel: Arc<str> = panel.into();
+		let panel: Arc<str> = panel.get_name().clone().into();
 		move |_common, e| {
 			tasks.push(Task::ToggleCustomPanel(panel.clone(), e.checked));
 			Ok(())

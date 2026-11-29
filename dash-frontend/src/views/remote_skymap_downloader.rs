@@ -216,7 +216,7 @@ impl View {
 				self.id_resolution_buttons,
 				res,
 				&self.tasks,
-				self.entry.is_downloaded(res)?,
+				self.entry.is_installed(res)?,
 			)
 		};
 
@@ -231,8 +231,8 @@ impl View {
 	}
 
 	fn resolution_clicked(&mut self, resolution: SkymapResolution) -> anyhow::Result<()> {
-		let is_downloaded = self.entry.is_downloaded(resolution).unwrap_or(false);
-		if !is_downloaded {
+		let is_installed = self.entry.is_installed(resolution).unwrap_or(false);
+		if !is_installed {
 			self.tasks.push(Task::RunDownload(resolution));
 		} else {
 			self.show_dialog_box_action(resolution)?;
@@ -334,18 +334,19 @@ impl View {
 	fn remove_file(&mut self, resolution: SkymapResolution) -> anyhow::Result<()> {
 		self.entry.remove_file(resolution);
 
-		if !self.entry.has_any_downloaded() {
-			// all skymaps of this uuid are removed, clean-up files
-			self.entry.remove_metadata();
+		// TODO: todo
+		// if !self.entry.has_any_downloaded() {
+		// all skymaps of this uuid are removed, clean-up files
+		// self.entry.remove_metadata();
 
-			// remove uuid of this entry from downloaded skymaps uuid and save the file again
-			let mut uuids = config_io::get_skymaps_uuids().unwrap_or_default();
-			uuids.retain(|uuid| *uuid != self.entry.uuid.to_string());
-			config_io::set_skymaps_uuids(&uuids)?;
+		// remove uuid of this entry from downloaded skymaps uuid and save the file again
+		// let mut uuids = config_io::get_skymaps_uuids().unwrap_or_default();
+		// uuids.retain(|uuid| *uuid != self.entry.uuid.to_string());
+		// config_io::set_skymaps_uuids(&uuids)?;
 
-			// remove "_preview.dds" files from the disk too
-			self.entry.files.remove_preview_file();
-		}
+		// remove "_preview.dds" files from the disk too
+		// self.entry.files.remove_preview_file();
+		// }
 
 		(*self.on_updated_library)();
 

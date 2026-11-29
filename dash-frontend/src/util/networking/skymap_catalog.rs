@@ -1,4 +1,4 @@
-use crate::util::networking::{self, WAYVR_SKYMAPS_ROOT, http_client};
+use crate::util::networking::{self, WAYVR_URL_SKYMAPS_ROOT, http_client};
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use wlx_common::config_io;
@@ -48,7 +48,7 @@ pub struct SkymapCatalogEntryFiles {
 
 impl SkymapCatalogEntryFiles {
 	pub fn get_url_preview(&self) -> String {
-		format!("{}/files/{}", WAYVR_SKYMAPS_ROOT, self.preview)
+		format!("{}/files/{}", WAYVR_URL_SKYMAPS_ROOT, self.preview)
 	}
 
 	pub fn get_filename_from_res(&self, res: SkymapResolution) -> Option<String> {
@@ -68,7 +68,7 @@ impl SkymapCatalogEntryFiles {
 	// example result: "https://wayvr.org/skymaps/files/my_skymap_8k.dds"
 	pub fn get_url_from_res(&self, res: SkymapResolution) -> Option<String> {
 		let filename = self.get_filename_from_res(res)?;
-		Some(format!("{}/files/{}", WAYVR_SKYMAPS_ROOT, filename))
+		Some(format!("{}/files/{}", WAYVR_URL_SKYMAPS_ROOT, filename))
 	}
 
 	pub fn get_preview_path(&self) -> PathBuf {
@@ -103,11 +103,11 @@ impl SkymapCatalogEntry {
 		Some(config_io::get_skymaps_root().join(filename))
 	}
 
-	pub fn get_destination_metadata_path(&self) -> PathBuf {
+	pub fn get_metadata_path(&self) -> PathBuf {
 		config_io::get_skymaps_root().join(format!("{}.json", self.uuid))
 	}
 
-	pub fn is_downloaded(&self, resolution: SkymapResolution) -> anyhow::Result<bool> {
+	pub fn is_installed(&self, resolution: SkymapResolution) -> anyhow::Result<bool> {
 		let Some(full_path) = self.get_destination_path(resolution) else {
 			return Ok(false);
 		};
@@ -115,10 +115,10 @@ impl SkymapCatalogEntry {
 		Ok(std::fs::exists(full_path)?)
 	}
 
-	pub fn has_any_downloaded(&self) -> bool {
-		self.is_downloaded(SkymapResolution::Res2k).unwrap_or(false)
-			|| self.is_downloaded(SkymapResolution::Res4k).unwrap_or(false)
-			|| self.is_downloaded(SkymapResolution::Res8k).unwrap_or(false)
+	pub fn has_any_installed(&self) -> bool {
+		self.is_installed(SkymapResolution::Res2k).unwrap_or(false)
+			|| self.is_installed(SkymapResolution::Res4k).unwrap_or(false)
+			|| self.is_installed(SkymapResolution::Res8k).unwrap_or(false)
 	}
 
 	pub fn remove_file(&self, resolution: SkymapResolution) {
@@ -131,12 +131,12 @@ impl SkymapCatalogEntry {
 
 	pub fn save_metadata(&self) -> anyhow::Result<()> {
 		let json = serde_json::to_string_pretty(self)?;
-		std::fs::write(self.get_destination_metadata_path(), json)?;
+		std::fs::write(self.get_metadata_path(), json)?;
 		Ok(())
 	}
 
 	pub fn remove_metadata(&self) {
-		let _dont_care = std::fs::remove_file(self.get_destination_metadata_path());
+		let _dont_care = std::fs::remove_file(self.get_metadata_path());
 	}
 }
 
@@ -163,7 +163,7 @@ impl SkymapCatalog {
 pub async fn request_catalog() -> anyhow::Result<SkymapCatalog> {
 	log::info!("Fetching skymap list");
 
-	let res = http_client::get_simple(&format!("{}/catalog.json", networking::WAYVR_SKYMAPS_ROOT)).await?;
+	let res = http_client::get_simple(&format!("{}/catalog.json", networking::WAYVR_URL_SKYMAPS_ROOT)).await?;
 	let catalog = res.into_json::<SkymapCatalog>()?;
 	catalog.validate()?;
 
