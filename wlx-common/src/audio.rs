@@ -1,73 +1,61 @@
-use std::{
-	collections::HashMap,
-	io::Cursor,
-	rc::Rc,
-	sync::mpsc::{Receiver, SyncSender, sync_channel},
-};
+use std::{array, collections::HashMap, io::Cursor, rc::Rc};
 
-use rodio::Source;
 use wgui::{assets::AssetProvider, sound::WguiSoundType};
 
+use anyhow::{Context, anyhow};
+use rubato::audioadapter_buffers::direct::InterleavedSlice;
+use rubato::{Fft, FixedSync, Resampler};
 use std::io::Read;
+use std::sync::Arc;
+use symphonia::core::codecs::audio::AudioDecoderOptions;
+use symphonia::core::formats::probe::Hint;
+use symphonia::core::formats::{FormatOptions, TrackType};
+use symphonia::core::io::MediaSourceStream;
+use symphonia::core::meta::MetadataOptions;
 
 pub use rodio;
 
-enum AudioThreadMessage {
-	PlaySample(AudioSample),
-}
+pub const SAMPLE_RATE: usize = 48_000;
+pub const NUM_CHANNELS: usize = 2;
 
-pub struct AudioSystem {
-	receiver: Option<Receiver<AudioThreadMessage>>,
-	sender: SyncSender<AudioThreadMessage>,
-}
-
-#[derive(Clone)]
+#[derive(Debug, Clone)]
 pub struct AudioSample {
-	buffer: rodio::buffer::SamplesBuffer,
+	pub buffer: Arc<[f32]>,
 }
 
-pub struct SamplePlayer {
+#[derive(Default)]
+pub struct SampleStore {
 	samples: HashMap<String, AudioSample>,
 }
 
-fn audio_thread(receiver: Receiver<AudioThreadMessage>) {
-	log::debug!("audio_thread starting");
-	let Ok(mut stream) = rodio::DeviceSinkBuilder::open_default_sink() else {
-		log::error!("Failed to open audio stream. Audio will not work.");
-		return;
-	};
-	stream.log_on_drop(false);
-
-	while let Ok(msg) = receiver.recv() {
-		match msg {
-			AudioThreadMessage::PlaySample(audio_sample) => {
-				stream.mixer().add(audio_sample.buffer.clone());
-			}
-		}
-	}
-
-	log::debug!("audio_thread exiting");
+pub trait IntoSampleKey<'a> {
+	fn into_sample_key(self) -> &'a str;
 }
-
-fn get_sample_name_from_wgui_sound_type(sound: WguiSoundType) -> &'static str {
-	match sound {
-		WguiSoundType::ButtonMouseEnter => "wgui_mouse_enter",
-		WguiSoundType::ButtonPress => "wgui_button_press",
-		WguiSoundType::ButtonRelease => "wgui_button_release",
-		WguiSoundType::CheckboxCheck => "wgui_checkbox_check",
-		WguiSoundType::CheckboxUncheck => "wgui_checkbox_uncheck",
+impl<'a> IntoSampleKey<'a> for &'a str {
+	fn into_sample_key(self) -> &'a str {
+		self
+	}
+}
+impl IntoSampleKey<'static> for WguiSoundType {
+	fn into_sample_key(self) -> &'static str {
+		match self {
+			WguiSoundType::ButtonMouseEnter => "wgui_mouse_enter",
+			WguiSoundType::ButtonPress => "wgui_button_press",
+			WguiSoundType::ButtonRelease => "wgui_button_release",
+			WguiSoundType::CheckboxCheck => "wgui_checkbox_check",
+			WguiSoundType::CheckboxUncheck => "wgui_checkbox_uncheck",
+		}
 	}
 }
 
-impl SamplePlayer {
-	pub fn new() -> Self {
-		Self {
-			samples: HashMap::new(),
-		}
-	}
-
-	pub fn register_sample(&mut self, sample_name: &str, sample: AudioSample) -> anyhow::Result<()> {
+impl SampleStore {
+	pub fn register_sample<'a, K: IntoSampleKey<'a>>(
+		&mut self,
+		sample_name: K,
+		sample: AudioSample,
+	) -> anyhow::Result<()> {
 		// load only once
+		let sample_name = sample_name.into_sample_key();
 		if self.samples.contains_key(sample_name) {
 			log::debug!("Audio sample '{sample_name}' already exists.");
 			return Ok(());
@@ -80,7 +68,7 @@ impl SamplePlayer {
 
 	pub fn register_wgui_samples(&mut self, assets: &mut dyn AssetProvider) -> anyhow::Result<()> {
 		let mut load = |sound: WguiSoundType| -> anyhow::Result<()> {
-			let sample_name = get_sample_name_from_wgui_sound_type(sound);
+			let sample_name = sound.into_sample_key();
 			let path = &format!("sound/{}.mp3", sample_name);
 
 			// try loading a custom sound; if one doesn't exist (or it failed to load), use the built-in asset
@@ -101,56 +89,13 @@ impl SamplePlayer {
 		Ok(())
 	}
 
-	pub fn play_sample(&mut self, system: &mut AudioSystem, sample_name: &str) {
-		let Some(sample) = self.samples.get(sample_name) else {
-			log::error!("Failed to play sample by name '{}'", sample_name);
-			return;
-		};
-
-		system.play_sample(sample);
-	}
-
-	pub fn play_wgui_samples(&mut self, system: &mut AudioSystem, samples: Vec<WguiSoundType>) {
-		for sample in samples {
-			self.play_sample(system, get_sample_name_from_wgui_sound_type(sample));
-		}
-	}
-}
-
-impl Default for SamplePlayer {
-	fn default() -> Self {
-		Self::new()
-	}
-}
-
-impl AudioSystem {
-	pub fn new() -> Self {
-		let (sender, receiver) = sync_channel::<AudioThreadMessage>(8);
-
-		Self {
-			receiver: Some(receiver),
-			sender,
-		}
-	}
-
-	fn lazy_start_thread(&mut self) {
-		let Some(receiver) = self.receiver.take() else {
-			return; // already started
-		};
-
-		std::thread::spawn(move || audio_thread(receiver));
-	}
-
-	pub fn play_sample(&mut self, sample: &AudioSample) -> Option<()> {
-		self.lazy_start_thread();
-		let _dont_care = self.sender.try_send(AudioThreadMessage::PlaySample(sample.clone()));
-		Some(())
-	}
-}
-
-impl Default for AudioSystem {
-	fn default() -> Self {
-		Self::new()
+	pub fn get_sample<'a, K: IntoSampleKey<'a>>(&mut self, sample_name: K) -> anyhow::Result<&AudioSample> {
+		let sample_name = sample_name.into_sample_key();
+		let sample = self
+			.samples
+			.get(sample_name)
+			.ok_or_else(|| anyhow!("No sample with name '{}'", sample_name))?;
+		Ok(sample)
 	}
 }
 
@@ -160,48 +105,6 @@ pub trait AudioProvider {
 	fn play_sample(&mut self, sample_name: &str);
 	fn play_raw_sample(&mut self, sample: &AudioSample);
 	fn play_wgui_samples(&mut self, samples: Vec<WguiSoundType>);
-}
-
-pub struct RealAudioProvider {
-	system: AudioSystem,
-	player: SamplePlayer,
-}
-
-impl RealAudioProvider {
-	pub fn new() -> Self {
-		Self {
-			system: AudioSystem::new(),
-			player: SamplePlayer::new(),
-		}
-	}
-}
-
-impl Default for RealAudioProvider {
-	fn default() -> Self {
-		Self::new()
-	}
-}
-
-impl AudioProvider for RealAudioProvider {
-	fn register_sample(&mut self, sample_name: &str, sample: AudioSample) -> anyhow::Result<()> {
-		self.player.register_sample(sample_name, sample)
-	}
-
-	fn register_wgui_samples(&mut self, assets: &mut dyn AssetProvider) -> anyhow::Result<()> {
-		self.player.register_wgui_samples(assets)
-	}
-
-	fn play_sample(&mut self, sample_name: &str) {
-		self.player.play_sample(&mut self.system, sample_name)
-	}
-
-	fn play_raw_sample(&mut self, sample: &AudioSample) {
-		self.system.play_sample(sample);
-	}
-
-	fn play_wgui_samples(&mut self, samples: Vec<WguiSoundType>) {
-		self.player.play_wgui_samples(&mut self.system, samples)
-	}
 }
 
 pub struct DummyAudioProvider {}
@@ -236,21 +139,70 @@ impl AudioProvider for DummyAudioProvider {
 
 impl AudioSample {
 	pub fn from_mp3(encoded_bin: &[u8]) -> anyhow::Result<Self> {
-		// SAFETY: this is safe
-		// rodio requires us to provide 'static data to decode it
-		// we are casting &T into &'static T just to prevent unnecessary memory copy into Vec<u8>.
-		// `encoded_bin` data will be always valid, because we are dropping `decoder` in this scope afterwards.
-		// Compliant and slower version would be: Cursor::new(encoded_bin.to_vec())
-		let cursor = unsafe { Cursor::new(std::mem::transmute::<&[u8], &'static [u8]>(encoded_bin)) };
+		let cursor = Cursor::new(encoded_bin);
+		let mss = MediaSourceStream::new(Box::new(cursor), Default::default());
 
-		let decoder = rodio::Decoder::new_mp3(cursor)?;
-		Ok(Self {
-			buffer: rodio::buffer::SamplesBuffer::new(
-				decoder.channels(),
-				decoder.sample_rate(),
-				decoder.collect::<Vec<rodio::Sample>>(),
-			),
-		})
+		let mut hint = Hint::new();
+		hint.with_extension("mp3");
+
+		let mut format =
+			symphonia::default::get_probe().probe(&hint, mss, FormatOptions::default(), MetadataOptions::default())?;
+		let track = format
+			.default_track(TrackType::Audio)
+			.context("No default audio track in format")?;
+		let codec_params = track
+			.codec_params
+			.as_ref()
+			.context("No codec parameters")?
+			.audio()
+			.context("No audio codec parameters")?;
+		let mut decoder =
+			symphonia::default::get_codecs().make_audio_decoder(codec_params, &AudioDecoderOptions::default())?;
+
+		let channels = codec_params
+			.channels
+			.as_ref()
+			.context("Missing channel information")?
+			.count();
+		let rate = codec_params.sample_rate.context("Missing sample rate")? as usize;
+		let track_id = track.id;
+
+		let mut out = Vec::new();
+		let mut chunk: Vec<f32> = Vec::new();
+		while let Some(packet) = format.next_packet()? {
+			if packet.track_id != track_id {
+				continue;
+			}
+
+			let decoded = decoder.decode(&packet)?;
+			chunk.resize(decoded.samples_interleaved(), 0.);
+			decoded.copy_to_vec_interleaved(&mut chunk);
+			out.extend_from_slice(&chunk);
+		}
+
+		// Resampling
+		out = if channels < NUM_CHANNELS {
+			out
+				.chunks_exact(channels)
+				.flat_map(|s| array::from_fn::<_, NUM_CHANNELS, _>(|i| s[i.clamp(0, channels - 1)]))
+				.collect()
+		} else if channels > NUM_CHANNELS {
+			out
+				.chunks_exact(channels)
+				.flat_map::<[f32; NUM_CHANNELS], _>(|f| f[0..NUM_CHANNELS].try_into().unwrap())
+				.collect()
+		} else {
+			out
+		};
+
+		if rate != SAMPLE_RATE {
+			let frames = out.len() / NUM_CHANNELS;
+			let mut resampler = Fft::new(rate, SAMPLE_RATE, 1024, NUM_CHANNELS, FixedSync::Input)?;
+			let input = InterleavedSlice::new(&out, NUM_CHANNELS, frames)?;
+			out = resampler.process_all(&input, frames, None)?.take_data();
+		}
+
+		Ok(Self { buffer: out.into() })
 	}
 
 	pub fn try_bytes_from_config(path: &str) -> anyhow::Result<Rc<[u8]>> {

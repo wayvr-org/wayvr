@@ -7,10 +7,8 @@ use std::{
 };
 
 use whisper_rs::{FullParams, SamplingStrategy, WhisperContext, WhisperContextParameters};
-use wlx_common::audio::rodio::{
-    Source,
-    microphone::{MicrophoneBuilder, available_inputs},
-};
+use wlx_common::audio::rodio::Source;
+use wlx_common::audio::rodio::microphone::{MicrophoneBuilder, available_inputs};
 
 const WHISPER_SAMPLE_RATE: usize = 16_000;
 const MAX_DURATION: Duration = Duration::from_secs(30);
