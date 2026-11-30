@@ -13,48 +13,71 @@ impl APCInner {
                 if node_type == AudioNodeType::Sink {
                     self.pending_default_sink = None;
                 }
-                self.set_default(node_type, index).ok();
+                if let Err(e) = self.set_default(node_type, index) {
+                    log::warn!("Failed to set default {node_type:?} node: {e}");
+                }
             }
             AudioTask::SetVolume(index, v) => {
-                self.update_node_props(index, None, Some(v * v * v)).ok();
+                if let Err(e) = self.update_node_props(index, None, Some(v * v * v)) {
+                    log::warn!("Failed to set volume of node {index} to {v}: {e}");
+                }
             }
             AudioTask::SetMute(index, muted) => {
-                self.update_node_props(index, Some(muted), None).ok();
+                if let Err(e) = self.update_node_props(index, Some(muted), None) {
+                    log::warn!("Failed to set mute of node {index} to {muted}: {e}");
+                }
             }
             AudioTask::AddDefaultSinkVolume(volume_delta) => {
-                self.update_default_sink_volume(volume_delta).ok();
+                if let Err(e) = self.update_default_sink_volume(volume_delta) {
+                    log::warn!("Failed to change volume of default node by {volume_delta}: {e}");
+                }
             }
             AudioTask::SetCardProfile {
                 card: device_id,
                 profile,
                 make_default_sink,
-            } => self.set_card_profile(device_id, profile, make_default_sink),
+            } => {
+                if let Err(e) = self.set_card_profile(device_id, profile, make_default_sink) {
+                    log::warn!(
+                        "Failed to set card profile of device {device_id} to {profile}: {e}"
+                    );
+                }
+            }
             AudioTask::PlaySample(sample) => {
                 self.stream.play(sample);
             }
         }
     }
 
-    fn set_card_profile(&mut self, device_id: u32, profile: i32, make_default_sink: bool) {
-        let Some(device) = self.devices.iter().find(|d| d.id == device_id) else {
-            return;
-        };
+    fn set_card_profile(
+        &mut self,
+        device_id: u32,
+        profile: i32,
+        make_default_sink: bool,
+    ) -> anyhow::Result<()> {
+        let device = self
+            .devices
+            .iter()
+            .find(|d| d.id == device_id)
+            .ok_or_else(|| anyhow!("Could not find device {device_id}"))?;
 
         if device.active_profile.is_some_and(|p| p == profile) {
-            let Some(node) = self.nodes.iter().find(|n| {
-                n.node_type == AudioNodeType::Sink
-                    && n.properties
-                        .as_ref()
-                        .and_then(|p| p.device_id)
-                        .is_some_and(|d| d == device_id)
-            }) else {
-                return;
-            };
+            let node = self
+                .nodes
+                .iter()
+                .find(|n| {
+                    n.node_type == AudioNodeType::Sink
+                        && n.properties
+                            .as_ref()
+                            .and_then(|p| p.device_id)
+                            .is_some_and(|d| d == device_id)
+                })
+                .ok_or_else(|| anyhow!("Could not find sink node for device {device_id}"))?;
             let node_id = node.id;
             if make_default_sink {
-                self.set_default(AudioNodeType::Sink, node_id).ok();
+                self.set_default(AudioNodeType::Sink, node_id)?;
             }
-            return;
+            return Ok(());
         }
 
         if make_default_sink {
@@ -64,7 +87,7 @@ impl APCInner {
                 deadline: Instant::now() + Duration::from_secs(5),
             });
         }
-        self.set_profile(device_id, profile).ok();
+        self.set_profile(device_id, profile)
     }
 
     fn update_default_sink_volume(&self, delta_volume_cbrt: f32) -> anyhow::Result<()> {
