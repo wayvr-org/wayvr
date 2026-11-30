@@ -91,7 +91,7 @@ impl PWStream {
                     .iter_mut()
                     .zip(out)
                 {
-                    dst.copy_from_slice(&sample.clamp(0.0, 1.0).to_le_bytes());
+                    dst.copy_from_slice(&sample.clamp(-1.0, 1.0).to_le_bytes());
                 }
 
                 let chunk = data.chunk_mut();
@@ -130,6 +130,6 @@ impl PWStream {
     }
 
     pub fn play(&mut self, sample: AudioSample) {
-        self.data.play(sample.buffer, 1.0);
+        self.data.play(sample.buffer, 1.);
     }
 }

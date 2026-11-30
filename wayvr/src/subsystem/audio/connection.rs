@@ -90,6 +90,8 @@ impl Session {
                     if id == PW_ID_CORE && res == -libc::EPIPE {
                         log::warn!("PipeWire connection lost: {msg}");
                         disconnected.set(true);
+                    } else {
+                        log::warn!("PipeWire error id={id}, res={res}: {msg}");
                     }
                 }
             })
@@ -151,7 +153,7 @@ impl AudioServiceLaunch {
                     output.publish_empty();
                 }
                 *session.borrow_mut() = Session::connect(&context, output.clone())
-                    .inspect_err(|e| println!("Failed to connect to pipewire: {e}"))
+                    .inspect_err(|e| log::error!("Failed to connect to pipewire: {e}"))
                     .ok();
             }
         });
