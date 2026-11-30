@@ -1,6 +1,6 @@
 use anyhow::Context as _;
 use smol::{channel::bounded, io::AsyncWriteExt as _};
-use std::{io::Read as _, path::Path, str, sync::OnceLock};
+use std::{io::Read as _, path::Path, str, sync::OnceLock, time::Duration};
 
 const IO_BUFFER_SIZE: usize = 256 * 1024;
 const CHANNEL_CAPACITY: usize = 8;
@@ -54,6 +54,36 @@ fn http_agent() -> &'static ureq::Agent {
 			.build()
 			.new_agent()
 	})
+}
+
+pub fn post(
+	url: &str,
+	content_type: &str,
+	api_key: Option<&str>,
+	body: &[u8],
+	timeout: Duration,
+) -> anyhow::Result<HttpClientResponse> {
+	let mut request = http_agent()
+		.post(url)
+		.config()
+		.max_redirects(0)
+		.timeout_global(Some(timeout))
+		.build()
+		.header("Content-Type", content_type)
+		.header("Accept", "application/json");
+
+	if let Some(key) = api_key {
+		request = request.header("Authorization", format!("Bearer {key}"));
+	}
+
+	let mut response = request.send(body).context("HTTP POST failed")?;
+	anyhow::ensure!(
+		response.status().is_success(),
+		"HTTP POST returned {}",
+		response.status()
+	);
+	let data = response.body_mut().read_to_vec()?;
+	Ok(HttpClientResponse { data })
 }
 
 fn thread_http_client(

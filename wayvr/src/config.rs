@@ -11,7 +11,7 @@ use wlx_common::{
     config::{
         AltModifier, CONFIG_VERSION, CaptureMethod, ChromaKeyParams, DefaultPositioning,
         GeneralConfig, HandsfreeAltTab, HandsfreePointer, InputCaptureMethod, InputEmulationMethod,
-        PinnedApp, SerializedWindowSet,
+        PinnedApp, SerializedWindowSet, SttProviderKind,
     },
     config_io,
     keyboard::KeyboardModel,
@@ -171,6 +171,8 @@ pub struct AutoSettings {
     pub default_opacity: f32,
     pub default_positioning: DefaultPositioning,
     pub middle_grabs_single: bool,
+    pub stt_provider: SttProviderKind,
+    pub whisper_recent_languages: Vec<Arc<str>>,
     pub config_version: u32,
 }
 
@@ -250,6 +252,8 @@ pub fn save_settings(config: &GeneralConfig) -> anyhow::Result<()> {
         default_opacity: config.default_opacity,
         default_positioning: config.default_positioning,
         middle_grabs_single: config.middle_grabs_single,
+        stt_provider: config.stt_provider,
+        whisper_recent_languages: config.whisper_recent_languages.clone(),
         config_version: CONFIG_VERSION,
     };
 

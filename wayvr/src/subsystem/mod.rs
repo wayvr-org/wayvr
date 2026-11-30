@@ -3,8 +3,9 @@ pub mod hid;
 pub mod input;
 pub mod notifications;
 
-#[cfg(feature = "whisper")]
 pub mod clipboard;
+pub mod stt;
+pub mod web_api_stt;
 
 #[cfg(feature = "whisper")]
 pub mod whisper_stt;

@@ -53,6 +53,7 @@ fn get_icon_from_setting_type(t: SettingType) -> Option<&'static str> {
 		SettingType::InputCaptureMethod => Some("dashboard/input.svg"),
 		SettingType::InputEmulationMethod => Some("dashboard/input.svg"),
 		SettingType::CaptureMethod => Some("dashboard/monitor.svg"),
+		SettingType::SttProvider => Some("dashboard/stt.svg"),
 		_ => None,
 	}
 }

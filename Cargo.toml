@@ -41,6 +41,7 @@ smallvec = "1.15.2"
 smol = "2.0.2"
 strum = { version = "0.27.2", features = ["derive"] }
 tracing-subscriber = { version = "0.3.22", features = ["env-filter"] }
+ureq = "3.3.0"
 uuid = { version = "1.19.0", features = ["fast-rng", "serde", "v4"] }
 wayland-client = { version = "0.31" }
 wayland-protocols = { version = "0.32" }

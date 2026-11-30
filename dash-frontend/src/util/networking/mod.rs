@@ -1,4 +1,4 @@
-pub mod http_client;
+pub use wlx_common::http_client;
 pub mod image_fetch;
 pub mod skymap_catalog;
 

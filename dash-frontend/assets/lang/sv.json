@@ -196,7 +196,9 @@
 			"EVDEV_HELP": "Ta kontroll över inmatningsenheter för exklusiv användning.\nAnvändaren måste tillhöra gruppen 'input'.",
 			"WL_VIRTUAL": "Wayland virtuell inmatning",
 			"WL_VIRTUAL_HELP": "Skickar händelser till Wayland-kompositorn via\nzwlr_virtual_pointer och zwp_virtual_keyboard.\nFungerar endast på vissa skrivbord.\nFungerar INTE på KDE, GNOME eller COSMIC.",
-			"CUSTOM": "Anpassad"
+			"CUSTOM": "Anpassad",
+			"STT_WHISPER": "Whisper (lokal)",
+			"STT_WEB_API": "Webb-API (anges i konfigurationsfil)"
 		},
 		"POINTER_ACCELERATION": "Musacceleration",
 		"POINTER_ACCELERATION_HELP": "På: Adaptiv musacceleration\nAv: Konstant hastighet",
@@ -277,7 +279,9 @@
 		"AVAILABLE_LIST": "Tillgängliga",
 		"CUSTOM_OVERLAYS": "Anpassade överlägg",
 		"SELECT_TIMEZONE": "Välj tidszon",
-		"OPEN_CUSTOMIZATION_GUIDE": "Öppna anpassningsguiden i webbläsaren"
+		"OPEN_CUSTOMIZATION_GUIDE": "Öppna anpassningsguiden i webbläsaren",
+		"STT_PROVIDER": "Till tal-till-text-leverantör",
+		"STT_PROVIDER_HELP": "Välj hur tal transkriberas"
 	},
 	"APPLICATION_LAUNCHER": "App-startare",
 	"APPLICATION_STARTED": "Applikationen startades",

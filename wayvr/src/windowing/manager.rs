@@ -12,7 +12,7 @@ use wgui::{i18n::Translation, log::LogErr};
 use wlx_common::{
     DesktopBackend,
     astr_containers::{AStrMap, AStrMapExt, AStrSetExt},
-    config::SerializedWindowSet,
+    config::{SerializedWindowSet, SttProviderKind},
     overlays::{BackendAttrib, BackendAttribValue, ToastTopic},
     windowing::{OverlayWindowState, Positioning},
 };
@@ -165,7 +165,8 @@ where
         let alttab_help = OverlayWindowData::from_config(create_alltab_help(app)?);
         me.add(alttab_help, app);
 
-        #[cfg(feature = "whisper")]
+        if cfg!(feature = "whisper")
+            || matches!(app.session.config.stt_provider, SttProviderKind::WebApiStt)
         {
             use crate::overlays::whisper::create_whisper;
             let whisper = OverlayWindowData::from_config(create_whisper(app)?);

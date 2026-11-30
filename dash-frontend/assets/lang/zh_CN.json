@@ -182,7 +182,9 @@
 			"EVDEV_HELP": "独占捕捉输入设备。\n用户必须在 input 组中。",
 			"WL_VIRTUAL": "Wayland 虚拟输入",
 			"WL_VIRTUAL_HELP": "使用 zwlr_virtual_pointer 和 zwp_virtual_keyboard 向 Wayland 合成器发送事件。\n仅在部分桌面环境下运行稳定。\n在 KDE、GNOME 或 COSMIC 上无效。",
-			"CUSTOM": "自定义"
+			"CUSTOM": "自定义",
+			"STT_WHISPER": "Whisper（本地）",
+			"STT_WEB_API": "Web API（在配置文件中设置）"
 		},
 		"POINTER_ACCELERATION": "鼠标加速",
 		"POINTER_ACCELERATION_HELP": "开启：自适应鼠标加速\n关闭：恒定速度",
@@ -277,7 +279,9 @@
 		"AVAILABLE_LIST": "可用列表",
 		"CUSTOM_OVERLAYS": "自定义覆盖层",
 		"SELECT_TIMEZONE": "选择时区",
-		"OPEN_CUSTOMIZATION_GUIDE": "在浏览器中打开自定义指南"
+		"OPEN_CUSTOMIZATION_GUIDE": "在浏览器中打开自定义指南",
+		"STT_PROVIDER": "语音转文字服务",
+		"STT_PROVIDER_HELP": "选择语音转文字方式"
 	},
 	"APPLICATION_LAUNCHER": "应用启动器",
 	"APPLICATION_STARTED": "应用程序已启动",

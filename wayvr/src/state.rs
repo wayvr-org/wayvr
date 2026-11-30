@@ -32,8 +32,7 @@ use crate::subsystem::notifications::{NotificationEvent, NotificationManager};
 use crate::subsystem::osc::OscSender;
 
 use crate::overlays::osd::OsdState;
-#[cfg(feature = "whisper")]
-use crate::subsystem::whisper_stt::WhisperStt;
+use crate::subsystem::stt::SttSession;
 use crate::{
     backend::{input::InputState, task::TaskContainer},
     graphics::WGfxExtras,
@@ -86,8 +85,7 @@ pub struct AppState {
     pub wvr_server: Option<WvrServerState>,
     pub _desktop_session: Option<XdgDesktopSession>,
 
-    #[cfg(feature = "whisper")]
-    pub whisper_sst: Option<WhisperStt>,
+    pub stt: Option<SttSession>,
 
     #[cfg(feature = "openxr")]
     pub monado_state: Option<backend::openxr::monado_state::MonadoState>,
@@ -220,10 +218,7 @@ impl AppState {
 
         let executor = wlx_common::async_executor::create_local();
 
-        #[cfg(feature = "whisper")]
-        {
-            feats.whisper = true;
-        }
+        feats.whisper = cfg!(feature = "whisper");
 
         let mut app_state = Self {
             tasks,
@@ -253,8 +248,7 @@ impl AppState {
 
             wvr_server,
             _desktop_session: dbus_session,
-            #[cfg(feature = "whisper")]
-            whisper_sst: None,
+            stt: None,
 
             #[cfg(feature = "openxr")]
             monado_state: None,
@@ -313,16 +307,9 @@ impl AppState {
             self.notifications.notification_closed(id, 1);
         }
 
-        #[cfg(feature = "whisper")]
-        {
-            if self
-                .whisper_sst
-                .as_ref()
-                .is_some_and(WhisperStt::should_unload)
-            {
-                log::info!("Unloading Whisper model due to timeout");
-                self.whisper_sst = None;
-            }
+        if self.stt.as_ref().is_some_and(SttSession::should_unload) {
+            log::info!("Unloading STT engine due to timeout");
+            self.stt = None;
         }
     }
 }

@@ -146,6 +146,7 @@ impl State {
 
 		if par.feats.whisper {
 			let c = options_category(par.mp, c, "APP_SETTINGS.SPEECH_TO_TEXT", "@/dashboard/stt.svg")?;
+			options_dropdown::<wlx_common::config::SttProviderKind>(par.mp, c, &SettingType::SttProvider)?;
 			whisper_models_dropdown(par.mp, c)?;
 			whisper_gpu_select_dropdown(par.mp, c, vulkan_devices)?;
 		}

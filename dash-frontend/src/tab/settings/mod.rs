@@ -343,6 +343,9 @@ impl SettingTypeImpl for SettingType {
 			Self::Language => {
 				config.language = Some(wlx_common::locale::Language::from_str(value).expect("Invalid enum value!"))
 			}
+			Self::SttProvider => {
+				config.stt_provider = wlx_common::config::SttProviderKind::from_str(value).expect("Invalid enum value!")
+			}
 			_ => panic!("Requested enum for non-enum SettingType"),
 		}
 	}
@@ -376,6 +379,7 @@ impl SettingTypeImpl for SettingType {
 			Self::MouseAcceleration => Some("APP_SETTINGS.POINTER_ACCELERATION_HELP"),
 			Self::ScreenRenderDown => Some("APP_SETTINGS.SCREEN_RENDER_DOWN_HELP"),
 			Self::SnapAngleDeg => Some("APP_SETTINGS.SNAP_ANGLE_DEG_HELP"),
+			Self::SttProvider => Some("APP_SETTINGS.STT_PROVIDER_HELP"),
 			Self::SpaceGravityDamping => Some("APP_SETTINGS.SPACE_GRAVITY_DAMPING_HELP"),
 			Self::SpaceGravityFlingStrength => Some("APP_SETTINGS.SPACE_GRAVITY_FLING_STRENGTH_HELP"),
 			Self::SpaceGravityFloorHeight => Some("APP_SETTINGS.SPACE_GRAVITY_FLOOR_HEIGHT_HELP"),
@@ -438,6 +442,7 @@ impl SettingTypeImpl for SettingType {
 				Some(lang) => Self::get_enum_title_inner(*lang),
 				None => Translation::from_translation_key("APP_SETTINGS.OPTION.AUTO"),
 			},
+			Self::SttProvider => Self::get_enum_title_inner(config.stt_provider),
 			_ => panic!("Requested enum for non-enum SettingType"),
 		}
 	}
@@ -493,6 +498,7 @@ impl SettingTypeImpl for SettingType {
 			Self::SpaceGravityGravity => Ok("APP_SETTINGS.SPACE_GRAVITY_GRAVITY"),
 			Self::SpaceGravityGroundFriction => Ok("APP_SETTINGS.SPACE_GRAVITY_GROUND_FRICTION"),
 			Self::SpaceRotateUnlocked => Ok("APP_SETTINGS.SPACE_ROTATE_UNLOCKED"),
+			Self::SttProvider => Ok("APP_SETTINGS.STT_PROVIDER"),
 			Self::UiAnimationSpeed => Ok("APP_SETTINGS.ANIMATION_SPEED"),
 			Self::UiGradientIntensity => Ok("APP_SETTINGS.UI_GRADIENT_INTENSITY"),
 			Self::UiRoundMultiplier => Ok("APP_SETTINGS.ROUND_MULTIPLIER"),

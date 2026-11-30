@@ -190,7 +190,9 @@
 			"UINPUT_HELP": "Uses the uinput module to emulate a device.\nKnown to work well on most desktops.",
 			"EVDEV_HELP": "Grab input devices for exclusive use.\nYour user must be in the input group.",
 			"WL_VIRTUAL": "Wayland virtual input",
-			"WL_VIRTUAL_HELP": "Send events to the Wayland compositor using\nzwlr_virtual_pointer and zwp_virtual_keyboard.\nOnly works reliably on some desktops.\nDoes NOT work on KDE, GNOME or COSMIC."
+			"WL_VIRTUAL_HELP": "Send events to the Wayland compositor using\nzwlr_virtual_pointer and zwp_virtual_keyboard.\nOnly works reliably on some desktops.\nDoes NOT work on KDE, GNOME or COSMIC.",
+			"STT_WHISPER": "Whisper (local)",
+			"STT_WEB_API": "Web API (set in config file)"
 		},
 		"SELECT_TIMEZONE": "Select timezone",
 		"SOUND": "Sound",
@@ -272,6 +274,8 @@
 		"WHISPER_MODEL_HELP": "Whisper model to use.\nLarger models produce more accurate\nresults, but consume more VRAM.",
 		"SPEECH_TO_TEXT": "Speech to text",
 		"WHISPER_GPU_SELECT": "Select GPU",
+		"STT_PROVIDER": "Speech-to-text provider",
+		"STT_PROVIDER_HELP": "Choose how speech is transcribed",
 		"TUTORIAL": "Tutorial",
 		"GRID_OPACITY": "Floor grid opacity",
 		"GRID_OPACITY_HELP": "Opacity of the floor grid when the skymap is enabled",

@@ -182,7 +182,9 @@
 			"EVDEV_HELP": "Eingabegeräte für die exklusive Nutzung erfassen.\nDein Benutzer muss Mitglied der Gruppe \"input\" sein.",
 			"WL_VIRTUAL": "Wayland-virtueller Input",
 			"WL_VIRTUAL_HELP": "Sende Ereignisse an den Wayland-Compositor mittels\nzwlr_virtual_pointer und zwp_virtual_keyboard.\nFunktioniert nur auf einigen Desktops zuverlässig.\nFunktioniert NICHT unter KDE, GNOME oder COSMIC.",
-			"CUSTOM": "Benutzerdefiniert"
+			"CUSTOM": "Benutzerdefiniert",
+			"STT_WHISPER": "Whisper (lokal)",
+			"STT_WEB_API": "Web-API (in Konfigurationsdatei festgelegt)"
 		},
 		"POINTER_ACCELERATION": "Mausbeschleunigung",
 		"POINTER_ACCELERATION_HELP": "An: Adaptive Mausbeschleunigung\nAus: Konstante Geschwindigkeit",
@@ -277,7 +279,9 @@
 		"AVAILABLE_LIST": "Verfügbar",
 		"CUSTOM_OVERLAYS": "Benutzerdefinierte Overlays",
 		"SELECT_TIMEZONE": "Zeitzone auswählen",
-		"OPEN_CUSTOMIZATION_GUIDE": "Anpassungsleitfaden im Browser öffnen"
+		"OPEN_CUSTOMIZATION_GUIDE": "Anpassungsleitfaden im Browser öffnen",
+		"STT_PROVIDER": "Sprache-zu-Text-Anbieter",
+		"STT_PROVIDER_HELP": "Wähle, wie Sprache transkribiert wird"
 	},
 	"APPLICATION_LAUNCHER": "Programmstarter",
 	"APPLICATION_STARTED": "Anwendung gestartet",

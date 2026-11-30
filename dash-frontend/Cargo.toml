@@ -33,4 +33,3 @@ xdg.workspace = true
 
 keyvalues-parser = "0.2.4"
 rand = "0.10.2"
-ureq = "3.3.0"

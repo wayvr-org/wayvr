@@ -137,6 +137,16 @@ pub enum HandsfreeAltTab {
 	EyeTracking,
 }
 
+#[derive(Debug, Default, Clone, Copy, Serialize, Deserialize, AsRefStr, EnumString, EnumProperty, VariantArray)]
+pub enum SttProviderKind {
+	#[default]
+	#[strum(props(Translation = "APP_SETTINGS.OPTION.STT_WHISPER"))]
+	WhisperStt,
+
+	#[strum(props(Translation = "APP_SETTINGS.OPTION.STT_WEB_API"))]
+	WebApiStt,
+}
+
 impl From<HandsfreeAltTab> for HandsfreePointer {
 	fn from(value: HandsfreeAltTab) -> Self {
 		match value {
@@ -552,6 +562,18 @@ pub struct GeneralConfig {
 	pub whisper_gpu: u32,
 
 	#[serde(default)]
+	pub stt_provider: SttProviderKind,
+
+	#[serde(default)]
+	pub stt_provider_url: Option<Arc<str>>,
+
+	#[serde(default)]
+	pub stt_provider_key: Option<Arc<str>>,
+
+	#[serde(default)]
+	pub stt_provider_model: Option<Arc<str>>,
+
+	#[serde(default)]
 	pub whisper_recent_languages: Vec<Arc<str>>,
 
 	#[serde(default = "def_default")]
@@ -642,6 +664,7 @@ pub enum SettingType {
 	SpaceGravityGravity,
 	SpaceGravityGroundFriction,
 	SpaceRotateUnlocked,
+	SttProvider,
 	UiAnimationSpeed,
 	UiGradientIntensity,
 	UiRoundMultiplier,
