@@ -594,24 +594,6 @@ fn get_format_params(fmt: Option<(&DrmFourcc, &Vec<DrmModifier>)>) -> Object {
             spa::param::format::MediaSubtype::Raw
         ),
         spa::pod::property!(
-            spa::param::format::FormatProperties::VideoSize,
-            Choice,
-            Range,
-            Rectangle,
-            spa::utils::Rectangle {
-                width: 256,
-                height: 256,
-            },
-            spa::utils::Rectangle {
-                width: 1,
-                height: 1,
-            },
-            spa::utils::Rectangle {
-                width: 8192,
-                height: 8192,
-            }
-        ),
-        spa::pod::property!(
             spa::param::format::FormatProperties::VideoFramerate,
             Choice,
             Range,
