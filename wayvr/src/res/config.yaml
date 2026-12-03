@@ -58,7 +58,8 @@
 #  IpdChange: Hide
 
 ## If `screen_render_down` is enabled,
-## controls the maximum height of the screen
+## controls the maximum size of the screen's minor axis
+## (height for landscape, width for portrait screens)
 #screen_max_height: 1440
 
 ## Don't move the mouse more often than this value

@@ -1130,15 +1130,21 @@ fn extent_from_format(fmt: FrameFormat, config: &GeneralConfig) -> [u32; 2] {
     };
 
     // screens above a certain resolution will have severe aliasing
-    let height_limit = if config.screen_render_down {
+    let axis_limit = if config.screen_render_down {
         u32::from(config.screen_max_height.min(2560))
     } else {
         2560
     };
 
-    let h = height.min(height_limit);
-    let w = (width as f32 / height as f32 * h as f32) as u32;
-    [w, h]
+    if width <= height {
+        let w = width.min(axis_limit);
+        let h = (height as f32 / width as f32 * w as f32) as u32;
+        [w, h]
+    } else {
+        let h = height.min(axis_limit);
+        let w = (width as f32 / height as f32 * h as f32) as u32;
+        [w, h]
+    }
 }
 
 #[cfg(any(feature = "wayland", feature = "x11", feature = "pipewire"))]
