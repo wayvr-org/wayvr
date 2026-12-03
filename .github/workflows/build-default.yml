@@ -41,8 +41,6 @@ jobs:
           echo "failed checks:$fails"
           exit 1
         fi
-    - name: Build
-      run: cargo build --verbose
     - name: Run clippy
       run: cargo clippy -- -D warnings
     - name: Run tests
