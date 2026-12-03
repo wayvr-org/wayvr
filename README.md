@@ -52,21 +52,26 @@ For users specifically running **SteamVR via Steam Flatpak**, follow these steps
 
 ### Installing on Steam Frame
 
-Steam Frame support is experimental. Please report issues.
+WayVR can provide an alternate desktop environment for your Steam Frame.
 
-It's possible to install and run WayVR on the Steam Frame in headless mode. You will not have access to your KDE desktop, but you will be able to run applications in 3D space around you.
+> ⚠️ Warning
+> 
+> WayVR is meant to completely replace the built-in KDE "Desktop" app; we do not recommend running both WayVR and "Desktop" at the same time. Your file open/save dialogs, IME, notifications etc. _will_ get tangled.
 
-Steps to install on Steam Frame:
+#### Steps to install on Steam Frame
+- Download the file ending in `frame-desktop.AppImage` from the [https://github.com/wayvr-org/wayvr/releases](Latest Release)
+- Install it using Gear Lever (Gear Lever is available in Discovery)
+- Start `WayVR Desktop Session` from the Frame's launch menu (where you'd normally start Desktop).
+
+#### For testers; installing nightly WayVR on Steam Frame:
 - Grab the latest aarch64 AppImage
   - For nightly AppImages go [here](https://github.com/wayvr-org/wayvr/actions/workflows/build-appimage.yml) and select the topmost list item a ✅️
   - The downloads will be on the bottom of the page (GitHub login required).
-- Install the AppImage using GearLever
-- Edit the desktop file in ~/.local/share/applications/wayvr.desktop
-  - Remove the "Terminal=true" line
+- Install the AppImage using Gear Lever
+- Edit the desktop file in `~/.local/share/applications/wayvr.desktop`
+  - Remove the `"Terminal=true"` line
   - Add `--session` to the end of Exec
-- (Recommended) In Frame's SteamVR settings, set overlay quality to High.
 - Start WayVR from the taskbar (same place where you'd start Destkop)
-  - We recommend using WayVR instead of Destkop, running both at the same time will get your desktop portals tangled.
 
 ## First Start
 
