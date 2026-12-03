@@ -65,7 +65,8 @@ pub static KEYMAP_CHANGE: AtomicBool = AtomicBool::new(false);
 
 /// The lightweight desktop overlay for OpenVR and OpenXR
 #[derive(Default, Parser, Debug)]
-#[command(version, about, long_about = None)]
+#[command(about, long_about = None)]
+#[command(version = get_version())]
 struct Args {
     #[cfg(feature = "openvr")]
     /// Force OpenVR backend
@@ -153,17 +154,24 @@ fn init_run_params(no_audio: bool, session: bool, capture_input: bool) -> backen
 }
 
 #[must_use]
-pub fn get_version_string() -> String {
+pub fn get_version() -> String {
     format!(
-        "{} v. {}{}",
-        env!("CARGO_PKG_NAME"),
-        env!("WLX_BUILD"),
+        "{}{}",
+        git_version::git_version!(
+            args = ["--tags", "--always", "--abbrev=8", "--dirty=.dirty"],
+            fallback = concat!(env!("CARGO_PKG_VERSION"), "-unknown"),
+        ),
         if std::env::var("APPDIR").is_ok() {
             " (AppImage)"
         } else {
             ""
         }
     )
+}
+
+#[must_use]
+pub fn get_version_string() -> String {
+    format!("{} {}", env!("CARGO_PKG_NAME"), get_version())
 }
 
 #[allow(clippy::unnecessary_wraps)]

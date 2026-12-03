@@ -1,6 +1,6 @@
 [package]
 name = "wayvrctl"
-version = "26.8.0"
+version = "26.12.0"
 edition = "2024"
 description = "CLI for controlling WayVR"
 license = "GPL-3.0-only"
@@ -12,6 +12,7 @@ wayvr-ipc = { path = "../wayvr-ipc" }
 
 anyhow.workspace = true
 clap.workspace = true
+git-version.workspace = true
 log.workspace = true
 serde.workspace = true
 serde_json.workspace = true

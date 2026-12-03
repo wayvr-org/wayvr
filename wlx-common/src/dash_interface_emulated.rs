@@ -138,7 +138,7 @@ impl DashInterface<()> for DashInterfaceEmulated {
 	}
 
 	fn get_version_string(&self, _: &mut ()) -> String {
-		String::from("WayVR v. 99.99")
+		String::from("WayVR v99.99")
 	}
 
 	fn window_list(&mut self, _: &mut ()) -> anyhow::Result<Vec<WvrWindow>> {

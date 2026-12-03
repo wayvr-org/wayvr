@@ -1,6 +1,6 @@
 [package]
 name = "wayvr"
-version = "26.8.0"
+version = "26.12.0"
 edition = "2024"
 license = "GPL-3.0-only"
 authors = ["galister", "oo8dev"]
@@ -26,7 +26,7 @@ openvr = ["dep:json", "dep:ovr_overlay"]
 openxr = ["dep:libmonado", "dep:openxr", "dep:prost"]
 osc = ["dep:rosc"]
 pipewire = ["dep:pipewire", "wlx-capture/pipewire"]
-wayland = ["pipewire", "wlx-capture/wlr", "xkbcommon/wayland", "dep:calloop", "dep:calloop-wayland-source"]
+wayland = ["dep:calloop", "dep:calloop-wayland-source", "pipewire", "wlx-capture/wlr", "xkbcommon/wayland"]
 whisper = ["dep:whisper-rs"]
 x11 = ["dep:xcb", "wlx-capture/xshm", "xkbcommon/x11"]
 
@@ -120,6 +120,7 @@ xkbcommon = { version = "0.8.0" }  # 0.9.0 breaks keymap import on some distros
 calloop = { version = "0.14.4", optional = true }
 calloop-wayland-source = { version = "0.4.1", optional = true }
 evdev = "0.13.2"
+git-version.workspace = true
 
 [build-dependencies]
 regex.workspace = true

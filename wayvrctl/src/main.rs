@@ -246,7 +246,7 @@ async fn run_once(state: &mut WayVRClientState, args: Args) -> anyhow::Result<()
 
 /// A command-line interface for WayVR IPC
 #[derive(clap::Parser, Debug)]
-#[command(version, about, long_about = None)]
+#[command(version = get_version(), about, long_about = None)]
 struct Args {
     /// The command to run
     #[command(subcommand)]
@@ -662,4 +662,20 @@ enum SubcommandPanelModify {
     SetVisible { visible_0_or_1: u8 },
     /// Set the sticky state of a <Button>. Intended for buttons without `sticky="1"`.
     SetStickyState { sticky_state_0_or_1: u8 },
+}
+
+#[must_use]
+pub fn get_version() -> String {
+    format!(
+        "{}{}",
+        git_version::git_version!(
+            args = ["--tags", "--always", "--abbrev=8", "--dirty=.dirty"],
+            fallback = concat!(env!("CARGO_PKG_VERSION"), "-unknown"),
+        ),
+        if std::env::var("APPDIR").is_ok() {
+            " (AppImage)"
+        } else {
+            ""
+        }
+    )
 }
