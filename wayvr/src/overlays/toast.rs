@@ -35,6 +35,9 @@ use crate::{
 
 pub static TOAST_NAME: LazyLock<Arc<str>> = LazyLock::new(|| "toast".into());
 
+// FIXME: workaround until a notifications history panel is implemented
+const MAX_QUEUED_TOASTS: usize = 5;
+
 // D-bus notification IDs are non-null u32
 static TOAST_ID_COUNTER: AtomicU32 = AtomicU32::new(1);
 
@@ -98,6 +101,18 @@ impl ToastQueue {
     pub fn current_id(&self) -> Option<ToastId> {
         self.current.as_ref().map(|t| t.id)
     }
+
+    fn push(&mut self, toast: BakedToast, front: bool) {
+        if self.queue.len() >= MAX_QUEUED_TOASTS {
+            self.queue.pop_front();
+        }
+
+        if front {
+            self.queue.push_front(toast);
+        } else {
+            self.queue.push_back(toast);
+        }
+    }
 }
 
 pub fn toast_enqueue(app: &mut AppState, toast: BakedToast) {
@@ -140,7 +155,7 @@ pub fn toast_enqueue(app: &mut AppState, toast: BakedToast) {
         if let Some(current_toast) = queue.current.take() {
             let mut restored = current_toast;
             restored.params.timeout = queue.current_remaining.max(3.0);
-            queue.queue.push_front(restored);
+            queue.push(restored, true);
         }
 
         // display the priority toast
@@ -154,7 +169,7 @@ pub fn toast_enqueue(app: &mut AppState, toast: BakedToast) {
             .submit_at(app, Instant::now());
     } else {
         // queue non-priority toast
-        queue.queue.push_back(toast);
+        queue.push(toast, false);
     }
 }
 
