@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=WayVR (Session)
+Name=WayVR Desktop Session
 Comment=Start WayVR as a full desktop environment.
 Exec=wayvr --session
 Icon=wayvr
