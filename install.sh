@@ -34,4 +34,5 @@ for f in wayvr wayvr-session; do
     "$apps/$f.desktop"
 done
 
-echo "WayVR is now installed, start it from your application launcher!"
+echo "WayVR $version is now installed, start it from your application launcher!"
+echo "To update, visit wayvr.org and install again. Uninstall info: see wayvr.org"
