@@ -33,3 +33,5 @@ for f in wayvr wayvr-session; do
     -e "s|^Icon=wayvr|Icon=$icon|" \
     "$apps/$f.desktop"
 done
+
+echo "WayVR is now installed, start it from your application launcher!"
