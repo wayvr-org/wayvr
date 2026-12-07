@@ -83,7 +83,7 @@ impl SpaceGravity {
         space_pos.y = space_pos.y.min(par.floor_height);
 
         // at floor height or below
-        if space_pos.y >= par.floor_height {
+        if space_pos.y <= par.floor_height {
             // apply ground friction
             velocity *= 1.0 - par.config.space_gravity_ground_friction * par.dt * 10.0;
         }
