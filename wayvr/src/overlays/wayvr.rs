@@ -46,7 +46,7 @@ use crate::{
             hit_test::{
                 PopupRoot, RenderedSurface, WvrHitContext, WvrHitTarget,
                 collect_rendered_surface_tree, collect_rendered_surface_tree_at,
-                rendered_surfaces_dirty,
+                rendered_surfaces_dirty, toplevel_geometry_origin,
             },
             process::KillSignal,
             window::{Window, WindowHandle},
@@ -675,6 +675,7 @@ impl OverlayBackend for WvrWindowBackend {
 
         let mut popup_roots = Vec::new();
         let mut popup_trees = Vec::new();
+        let geometry_origin = toplevel_geometry_origin(toplevel.wl_surface());
 
         for (popup, point) in PopupManager::popups_for_surface(toplevel.wl_surface()) {
             if let PopupKind::Xdg(popup) = &popup
@@ -683,7 +684,7 @@ impl OverlayBackend for WvrWindowBackend {
                 continue;
             }
 
-            let popup_origin = point - popup.geometry().loc;
+            let popup_origin = geometry_origin + point - popup.geometry().loc;
 
             popup_roots.push(PopupRoot {
                 surface: popup.wl_surface().clone(),

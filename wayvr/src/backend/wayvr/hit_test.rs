@@ -3,9 +3,12 @@ use smithay::{
     desktop::{PopupKind, PopupManager},
     reexports::wayland_server::{Resource, backend::ObjectId, protocol::wl_surface::WlSurface},
     utils::{Logical, Point},
-    wayland::compositor::{
-        SUBSURFACE_ROLE, SubsurfaceCachedState, SurfaceAttributes, TraversalAction, with_states,
-        with_surface_tree_upward,
+    wayland::{
+        compositor::{
+            SUBSURFACE_ROLE, SubsurfaceCachedState, SurfaceAttributes, TraversalAction,
+            with_states, with_surface_tree_upward,
+        },
+        shell::xdg::SurfaceCachedState,
     },
 };
 use std::{ops::RangeInclusive, rc::Rc, sync::Arc};
@@ -361,6 +364,17 @@ pub fn compute_transforms(
     (mouse_transform, uv_range)
 }
 
+pub fn toplevel_geometry_origin(surface: &WlSurface) -> Point<i32, Logical> {
+    with_states(surface, |states| {
+        states
+            .cached_state
+            .get::<SurfaceCachedState>()
+            .current()
+            .geometry
+            .map_or_else(Point::default, |geometry| geometry.loc)
+    })
+}
+
 pub fn build_hit_context(
     toplevel: &WlSurface,
     _popup_manager: &PopupManager,
@@ -377,6 +391,7 @@ pub fn build_hit_context(
     let surfaces = collect_rendered_surface_tree(toplevel);
 
     let mut popup_roots = Vec::new();
+    let geometry_origin = toplevel_geometry_origin(toplevel);
 
     for (popup, point) in PopupManager::popups_for_surface(toplevel) {
         if let PopupKind::Xdg(popup) = &popup
@@ -385,7 +400,7 @@ pub fn build_hit_context(
             continue;
         }
 
-        let popup_origin = point - popup.geometry().loc;
+        let popup_origin = geometry_origin + point - popup.geometry().loc;
 
         popup_roots.push(PopupRoot {
             surface: popup.wl_surface().clone(),

@@ -59,6 +59,7 @@ use wayland_server::backend::{ClientData, ClientId, DisconnectReason};
 use wayland_server::protocol::wl_surface::WlSurface;
 use wlx_capture::DrmFourcc;
 
+use super::hit_test::toplevel_geometry_origin;
 use super::icon::{self, ToplevelIconSnapshot};
 use super::session::SessionRegistry;
 use crate::backend::wayvr::image_importer::ImageImporter;
@@ -234,7 +235,8 @@ impl Application {
             Self::surface_logical_size(&root_surface).unwrap_or_else(|| self.output_logical_size());
 
         let mut target = Rectangle::from_size(root_size);
-        target.loc -= get_popup_toplevel_coords(&popup_kind);
+        target.loc -=
+            toplevel_geometry_origin(&root_surface) + get_popup_toplevel_coords(&popup_kind);
 
         popup.with_pending_state(|state| {
             state.geometry = state.positioner.get_unconstrained_geometry(target);
