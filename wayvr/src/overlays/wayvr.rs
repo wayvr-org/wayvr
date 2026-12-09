@@ -33,6 +33,7 @@ use wgui::{
 };
 use wlx_capture::frame::{MouseMeta, Transform};
 use wlx_common::{
+    astr_containers::AStrMapExt,
     overlays::{BackendAttrib, BackendAttribValue, StereoMode},
     windowing::{OverlayWindowState, Positioning},
 };
@@ -157,6 +158,29 @@ const BLEND_WAYLAND_ALPHA: AttachmentBlend = AttachmentBlend {
     alpha_blend_op: BlendOp::Add,
 };
 
+fn window_scale(
+    size: [u32; 2],
+    server_side_decorations: bool,
+    stereo: StereoMode,
+    stereo_full_frame: bool,
+) -> (f32, f32) {
+    if !stereo_full_frame || stereo == StereoMode::None {
+        return overlay_scale_from_extent(size);
+    }
+
+    let size = client_size_from_overlay_size(size, server_side_decorations);
+    let mut extent = [size.w as u32, size.h as u32];
+    match stereo {
+        StereoMode::LeftRight | StereoMode::RightLeft => extent[0] = (extent[0] / 2).max(1),
+        StereoMode::TopBottom | StereoMode::BottomTop => extent[1] = (extent[1] / 2).max(1),
+        StereoMode::None => {}
+    }
+    overlay_scale_from_extent(overlay_size_from_client_size(
+        extent,
+        server_side_decorations,
+    ))
+}
+
 #[allow(clippy::too_many_arguments)]
 pub fn create_wl_window_overlay(
     name: Arc<str>,
@@ -169,7 +193,30 @@ pub fn create_wl_window_overlay(
     size: [u32; 2],
     pos_mode: PositionMode,
 ) -> anyhow::Result<OverlayWindowConfig> {
-    let (scale, curve_scale) = overlay_scale_from_extent(size);
+    let server_side_decorations = app.wvr_server.as_ref().is_none_or(|wvr| {
+        wvr.wm.windows.get(window).is_none_or(|win| {
+            wvr.manager
+                .state
+                .has_server_side_decorations(win.toplevel.wl_surface())
+        })
+    });
+    let mut stereo = StereoMode::None;
+    let mut stereo_full_frame = false;
+    if persistent
+        && restore_on_spawn
+        && app.feats.xr_backend.is_open_xr()
+        && let Some(attrs) = app.session.config.attribs.arc_get(&name)
+    {
+        for attr in attrs {
+            match attr {
+                BackendAttribValue::Stereo(value) => stereo = *value,
+                BackendAttribValue::StereoFullFrame(value) => stereo_full_frame = *value,
+                _ => {}
+            }
+        }
+    }
+    let (scale, curve_scale) =
+        window_scale(size, server_side_decorations, stereo, stereo_full_frame);
 
     let z_dist = if matches!(pos_mode, PositionMode::Anchor) {
         0.0
@@ -390,7 +437,12 @@ impl WvrWindowBackend {
 
     fn apply_extent(&mut self, app: &mut AppState, meta: &FrameMeta) -> anyhow::Result<()> {
         let (old_scale, old_curve_scale) = self.scale;
-        let (new_scale, curve_scale) = overlay_scale_from_extent(meta.extent);
+        let (new_scale, curve_scale) = window_scale(
+            self.window_size.unwrap_or(meta.extent),
+            self.server_side_decorations,
+            self.stereo.unwrap_or_default(),
+            self.stereo_full_frame,
+        );
         self.scale = (new_scale, curve_scale);
 
         if new_scale.abs() > f32::EPSILON {
@@ -780,10 +832,9 @@ impl OverlayBackend for WvrWindowBackend {
             || [surface_size.w.max(1) as u32, surface_size.h.max(1) as u32],
             |geometry| [geometry.size.w.max(1) as u32, geometry.size.h.max(1) as u32],
         );
-        self.window_size = Some(overlay_size_from_client_size(
-            committed_window_extent,
-            self.server_side_decorations,
-        ));
+        let window_size =
+            overlay_size_from_client_size(committed_window_extent, self.server_side_decorations);
+        let window_size_changed = self.window_size.replace(window_size) != Some(window_size);
         self.sync_committed_toplevel_size(app, committed_window_extent);
 
         if self.server_side_decorations {
@@ -794,13 +845,16 @@ impl OverlayBackend for WvrWindowBackend {
         let content_offset = self.content_offset();
 
         if let Some(pipeline) = self.pipeline.as_mut() {
-            if self.inner_extent != inner_extent || decoration_changed {
+            let layout_changed = self.inner_extent != inner_extent || decoration_changed;
+            if layout_changed {
                 pipeline.set_layout(
                     app,
                     [inner_extent[0] as _, inner_extent[1] as _],
                     content_offset,
                     Transform::Normal,
                 )?;
+            }
+            if layout_changed || window_size_changed {
                 self.apply_extent(app, &meta)?;
                 self.inner_extent = inner_extent;
             }
