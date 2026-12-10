@@ -281,7 +281,7 @@ impl PlayspaceMover {
             dt,
             dragging,
             config,
-            floor_height: config.space_gravity_floor_height,
+            floor_height: -config.space_gravity_floor_height,
             current_space_pos: pose.translation,
             current_playspace_rot: pose.matrix3,
         })?;
