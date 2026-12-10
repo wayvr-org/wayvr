@@ -59,7 +59,7 @@ WayVR can provide an alternate desktop environment for your Steam Frame.
 > WayVR is meant to completely replace the built-in KDE "Desktop" app; we do not recommend running both WayVR and "Desktop" at the same time. Your file open/save dialogs, IME, notifications etc. _will_ get tangled.
 
 #### Steps to install on Steam Frame
-- Download the file ending in `frame-desktop.AppImage` from the [https://github.com/wayvr-org/wayvr/releases](Latest Release)
+- Download the file ending in `frame-desktop.AppImage` from the [Latest Release](https://github.com/wayvr-org/wayvr/releases)
 - Install it using Gear Lever (Gear Lever is available in Discovery)
 - Start `WayVR Desktop Session` from the Frame's launch menu (where you'd normally start Desktop).
 
