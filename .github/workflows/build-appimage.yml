@@ -36,6 +36,20 @@ jobs:
       - name: Prepare Environment
         run: |
           ../.github/workflows/scripts/appimage_prepare_env.sh
+      - name: Configure for x86-64-v3
+        if: matrix.arch == 'x86_64'
+        run: |
+          echo "RUSTFLAGS=-C target-cpu=x86-64-v3" >> "$GITHUB_ENV"
+          echo "CFLAGS=-march=x86-64-v3" >> "$GITHUB_ENV"
+          echo "CXXFLAGS=-march=x86-64-v3" >> "$GITHUB_ENV"
+          echo "GGML_NATIVE=OFF" >> "$GITHUB_ENV"
+          echo "GGML_AVX=ON" >> "$GITHUB_ENV"
+          echo "GGML_AVX2=ON" >> "$GITHUB_ENV"
+          echo "GGML_FMA=ON" >> "$GITHUB_ENV"
+          echo "GGML_AVX512=OFF" >> "$GITHUB_ENV"
+          echo "GGML_AVX512_VBMI=OFF" >> "$GITHUB_ENV"
+          echo "GGML_AVX512_VNNI=OFF" >> "$GITHUB_ENV"
+          echo "GGML_AVX512_BF16=OFF" >> "$GITHUB_ENV"
       - name: Cargo Build
         run: |
           ../.github/workflows/scripts/appimage_build_wlx.sh
