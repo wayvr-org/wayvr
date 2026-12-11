@@ -714,6 +714,25 @@ impl OverlayBackend for WvrWindowBackend {
             return Ok(ShouldRender::Unable);
         };
 
+        if !toplevel.alive() {
+            return Ok(ShouldRender::Unable);
+        }
+
+        let Some((surf, surface_size, source_uv, window_geometry)) =
+            with_states(toplevel.wl_surface(), |states| {
+                let surf = SurfaceBufWithImage::get_from_surface(states)?;
+                let surface_size = surf.logical_size(states);
+                let source_uv = surf.source_uv(states);
+                let mut xdg_state = states.cached_state.get::<SurfaceCachedState>();
+                let window_geometry = xdg_state.current().geometry;
+                drop(xdg_state);
+                Some((surf, surface_size, source_uv, window_geometry))
+            })
+        else {
+            log::trace!("{}: no buffer for wl_surface", self.title);
+            return Ok(ShouldRender::Unable);
+        };
+
         let server_side_decorations = app.wvr_server.as_ref().is_none_or(|wvr| {
             wvr.manager
                 .state
@@ -781,21 +800,6 @@ impl OverlayBackend for WvrWindowBackend {
 
         let hit_surfaces = surfaces.clone();
         self.surfaces = surfaces;
-
-        let Some((surf, surface_size, source_uv, window_geometry)) =
-            with_states(toplevel.wl_surface(), |states| {
-                let surf = SurfaceBufWithImage::get_from_surface(states)?;
-                let surface_size = surf.logical_size(states);
-                let source_uv = surf.source_uv(states);
-                let mut xdg_state = states.cached_state.get::<SurfaceCachedState>();
-                let window_geometry = xdg_state.current().geometry;
-                drop(xdg_state);
-                Some((surf, surface_size, source_uv, window_geometry))
-            })
-        else {
-            log::trace!("{}: no buffer for wl_surface", self.title);
-            return Ok(ShouldRender::Unable);
-        };
 
         let source_alpha_changed = self.source_has_alpha != surf.has_alpha;
         self.source_has_alpha = surf.has_alpha;
