@@ -5,7 +5,6 @@ use std::{
     time::{Duration, Instant},
 };
 
-use glam::{Affine3A, Vec3};
 use input::OpenXrInputSource;
 use openxr as xr;
 use skybox::{Skybox, create_skybox};
@@ -32,7 +31,7 @@ use crate::{
     },
     config::{save_settings, save_state},
     graphics::{GpuFutures, init_openxr_graphics},
-    overlays::{osd::Osd, toast::Toast, watch::WATCH_NAME},
+    overlays::{osd::Osd, toast::Toast},
     state::AppState,
     windowing::{
         backend::{RenderResources, RenderTarget, ShouldRender},
@@ -180,7 +179,6 @@ pub fn openxr_run(args: &Args, params: RunParams) -> Result<(), BackendError> {
 
     // overlays are dropped first on shutdown
     let mut overlays = OverlayWindowManager::<OpenXrOverlayData>::new(&mut app, args.headless)?;
-    let watch_id = overlays.lookup(WATCH_NAME).unwrap(); // want panic
 
     if !args.show {
         Toast::new(
@@ -394,22 +392,6 @@ pub fn openxr_run(args: &Args, params: RunParams) -> Result<(), BackendError> {
 
         app.hid_provider.inner.commit();
 
-        let watch = overlays.mut_by_id(watch_id).unwrap(); // want panic
-        if watch.config.active_state.is_none() {
-            watch.config.activate(&mut app, true);
-        }
-        let watch_state = watch.config.active_state.as_mut().unwrap();
-        let watch_transform = watch_state.transform;
-        if watch_state.alpha < 0.05 || !app.session.config.enable_watch {
-            //FIXME: Temporary workaround for Monado bug
-            watch_state.transform = Affine3A::from_scale(Vec3 {
-                x: 0.001,
-                y: 0.001,
-                z: 0.001,
-            });
-            watch_state.alpha = 0.02; // visible but not really. Monado freaks out if no layers are submitted.
-        }
-
         if let Err(e) =
             crate::ipc::events::tick_events::<OpenXrOverlayData>(&mut app, &mut overlays)
         {
@@ -570,16 +552,6 @@ pub fn openxr_run(args: &Args, params: RunParams) -> Result<(), BackendError> {
 
         retired_swapchains.collect();
         delete_queue.retain(|(_, frame)| *frame > cur_frame);
-
-        //FIXME: Temporary workaround for Monado bug
-        let watch = overlays.mut_by_id(watch_id).unwrap(); // want panic
-
-        if let Some(state) = watch.config.active_state.as_mut() {
-            state.transform = watch_transform;
-        }
-        if !app.session.config.enable_watch {
-            watch.config.deactivate();
-        }
     } // main_loop
 
     if let (Some(blocker), Some(monado)) = (blocker, app.monado_state.as_mut()) {
