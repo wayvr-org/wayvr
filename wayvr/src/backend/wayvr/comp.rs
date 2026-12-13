@@ -621,10 +621,7 @@ impl XdgShellHandler for Application {
         self.no_server_decorations
             .remove(&surface.wl_surface().id());
 
-        if let Some(client) = surface.wl_surface().client() {
-            self.wayvr_tasks
-                .send(WayVRTask::DropToplevel(client.id(), surface.clone()));
-        }
+        self.wayvr_tasks.send(WayVRTask::DropToplevel(surface));
     }
 
     fn new_popup(&mut self, surface: PopupSurface, _positioner: PositionerState) {

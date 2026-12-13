@@ -144,7 +144,7 @@ pub struct ProcessWayVREnv {
 pub enum WayVRTask {
     NewToplevel(ClientId, ToplevelSurface),
     FirstToplevelCommit(ToplevelSurface),
-    DropToplevel(ClientId, ToplevelSurface),
+    DropToplevel(ToplevelSurface),
     MinimizeRequest(ClientId, ToplevelSurface),
     TitleChange(ClientId, ToplevelSurface),
     IconChange(ToplevelSurface),
@@ -424,6 +424,9 @@ impl WvrServerState {
         while let Some(task) = wvr_server.tasks.read() {
             match task {
                 WayVRTask::NewToplevel(client_id, toplevel) => {
+                    if !toplevel.alive() {
+                        continue;
+                    }
                     log::debug!(
                         "NewToplevel: client: {client_id:?}, toplevel: {:?}",
                         toplevel.xdg_toplevel().id()
@@ -529,10 +532,6 @@ impl WvrServerState {
                         .map_or(fallback_size, |size| {
                             client_size_from_overlay_size(size, ssd).clamp(min_size, max_size)
                         });
-                        let initial_overlay_size = overlay_size_from_client_size(
-                            [initial_size.w as u32, initial_size.h as u32],
-                            ssd,
-                        );
 
                         let window_handle = wvr_server.wm.create_window(CreateWindowParams {
                             toplevel: toplevel.clone(),
@@ -618,26 +617,19 @@ impl WvrServerState {
                             OverlaySelector::Nothing,
                             spawn_pos,
                             Box::new(move |app: &mut AppState| {
-                                let (identity, restore_on_spawn, overlay_size) = app
-                                    .wvr_server
-                                    .as_ref()
-                                    .and_then(|wvr| {
-                                        wvr.wm.windows.get(window_handle).map(|win| {
-                                            let ssd =
-                                                wvr.manager.state.has_server_side_decorations(
-                                                    win.toplevel.wl_surface(),
-                                                );
-                                            (
-                                                win.name.clone(),
-                                                win.restore_on_spawn,
-                                                overlay_size_from_client_size(
-                                                    [win.size_x, win.size_y],
-                                                    ssd,
-                                                ),
-                                            )
-                                        })
-                                    })
-                                    .unwrap_or((None, false, initial_overlay_size));
+                                let wvr = app.wvr_server.as_ref()?;
+                                let win = wvr.wm.windows.get(window_handle)?;
+                                if !win.toplevel.alive() {
+                                    return None;
+                                }
+                                let ssd = wvr
+                                    .manager
+                                    .state
+                                    .has_server_side_decorations(win.toplevel.wl_surface());
+                                let identity = win.name.clone();
+                                let restore_on_spawn = win.restore_on_spawn;
+                                let overlay_size =
+                                    overlay_size_from_client_size([win.size_x, win.size_y], ssd);
                                 let persistent = identity.is_some();
                                 let name =
                                     identity.unwrap_or_else(|| window_handle.transient_name());
@@ -682,55 +674,13 @@ impl WvrServerState {
                         wvr_server.send_first_configure(&toplevel);
                     }
                 }
-                WayVRTask::DropToplevel(client_id, toplevel) => {
-                    for client in &wvr_server.manager.clients {
-                        if client.client.id() != client_id {
-                            continue;
-                        }
-
-                        let Some(window_handle) = wvr_server.wm.find_window_handle(&toplevel)
-                        else {
-                            log::warn!("DropToplevel: Couldn't find matching window handle");
-                            continue;
-                        };
-
-                        let process_handle = wvr_server
-                            .wm
-                            .windows
-                            .get(window_handle)
-                            .map(|window| window.process);
-
-                        if let Some(oid) = wvr_server.window_to_overlay.remove(&window_handle) {
-                            app.tasks.enqueue(TaskType::Overlay(OverlayTask::Drop(
-                                OverlaySelector::Id(oid),
-                            )));
-                            wvr_server.overlay_to_window.remove(oid);
-
-                            if let Some(process_handle) = process_handle.as_ref() {
-                                let empty = if let Some(overlays) =
-                                    wvr_server.process_overlays.get_mut(process_handle)
-                                {
-                                    overlays.retain(|other| *other != oid);
-                                    overlays.is_empty()
-                                } else {
-                                    false
-                                };
-
-                                if empty {
-                                    wvr_server.process_overlays.remove(process_handle);
-                                }
-                            }
-                        }
-
-                        if let Some(key) = wvr_server
-                            .wm
-                            .windows
-                            .get(window_handle)
-                            .and_then(|w| w.name.clone())
-                        {
-                            wvr_server.manager.state.sessions.stored_keys.insert(key);
-                        }
-                        wvr_server.wm.remove_window(window_handle);
+                WayVRTask::DropToplevel(toplevel) => {
+                    let handle = wvr_server.wm.windows.iter().find_map(|(handle, win)| {
+                        (win.toplevel.xdg_toplevel().id() == toplevel.xdg_toplevel().id())
+                            .then_some(handle)
+                    });
+                    if let Some(handle) = handle {
+                        wvr_server.remove_window(&mut app.tasks, handle);
                     }
                 }
                 WayVRTask::WindowIdentityChanged(toplevel) => {
@@ -994,6 +944,7 @@ impl WvrServerState {
         }
 
         wvr_server.manager.tick_wayland(&mut wvr_server.processes)?;
+        wvr_server.cleanup_dead_windows(&mut app.tasks);
 
         if wvr_server.ticks.is_multiple_of(200) {
             wvr_server.manager.cleanup_clients();
@@ -1123,28 +1074,54 @@ impl WvrServerState {
         }
     }
 
-    pub fn process_removed(&mut self, tasks: &mut TaskContainer, process: process::ProcessHandle) {
-        let mut to_remove = vec![];
+    fn remove_window(&mut self, tasks: &mut TaskContainer, handle: window::WindowHandle) {
+        let Some(win) = self.wm.windows.remove(handle) else {
+            return;
+        };
 
-        for (hnd, win) in &self.wm.windows {
-            if win.process != process {
-                continue;
+        if let Some(oid) = self.window_to_overlay.remove(&handle) {
+            tasks.enqueue(TaskType::Overlay(OverlayTask::DropImmediate(
+                OverlaySelector::Id(oid),
+            )));
+            self.overlay_to_window.remove(oid);
+
+            if let Some(overlays) = self.process_overlays.get_mut(&win.process) {
+                overlays.retain(|other| *other != oid);
+                if overlays.is_empty() {
+                    self.process_overlays.remove(&win.process);
+                }
             }
-
-            if let Some(oid) = self.window_to_overlay.get(&hnd).copied() {
-                tasks.enqueue(TaskType::Overlay(OverlayTask::Drop(OverlaySelector::Id(
-                    oid,
-                ))));
-
-                self.overlay_to_window.remove(oid);
-                self.window_to_overlay.remove(&hnd);
-            }
-
-            to_remove.push(hnd);
         }
 
-        for hnd in &to_remove {
-            self.wm.windows.remove(*hnd);
+        if let Some(key) = win.name {
+            self.manager.state.sessions.stored_keys.insert(key);
+        }
+    }
+
+    fn cleanup_dead_windows(&mut self, tasks: &mut TaskContainer) {
+        let dead: SmallVec<[window::WindowHandle; 4]> = self
+            .wm
+            .windows
+            .iter()
+            .filter_map(|(handle, win)| (!win.toplevel.alive()).then_some(handle))
+            .collect();
+
+        for handle in dead {
+            log::debug!("Removing dead WayVR toplevel {handle:?}");
+            self.remove_window(tasks, handle);
+        }
+    }
+
+    pub fn process_removed(&mut self, tasks: &mut TaskContainer, process: process::ProcessHandle) {
+        let to_remove: Vec<_> = self
+            .wm
+            .windows
+            .iter()
+            .filter_map(|(handle, win)| (win.process == process).then_some(handle))
+            .collect();
+
+        for handle in to_remove {
+            self.remove_window(tasks, handle);
         }
 
         self.process_overlays.remove(&process);
