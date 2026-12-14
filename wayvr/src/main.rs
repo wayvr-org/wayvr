@@ -196,7 +196,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     #[cfg(feature = "openvr")]
     if args.skip_manifest {
         crate::backend::openvr::openvr_uninstall();
-        return Ok(());
     }
 
     setup_signal_hooks()?;
