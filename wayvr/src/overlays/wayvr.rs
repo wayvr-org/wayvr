@@ -1118,6 +1118,13 @@ impl OverlayBackend for WvrWindowBackend {
             return HoverResult::consume();
         }
 
+        if app.session.config.focus_follows_mouse_mode
+            && app.input_state.picking_focus.is_none()
+            && !app.input_state.pointers[hit.pointer].now.move_mouse
+        {
+            return HoverResult::consume();
+        }
+
         if let Some(wvr_server) = app.wvr_server.as_mut() {
             if wvr_server.dnd_active() && !wvr_server.dnd_active_for_pointer(hit.pointer) {
                 return HoverResult::consume();
