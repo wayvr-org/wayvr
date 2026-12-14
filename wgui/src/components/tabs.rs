@@ -1,6 +1,6 @@
 use crate::{
 	assets::AssetPathRc,
-	color::WguiColor,
+	color::{WguiColor, WguiColorName},
 	components::{
 		Component, ComponentBase, ComponentTrait, DestroyData, RefreshData,
 		button::{self, ComponentButton},
@@ -8,7 +8,11 @@ use crate::{
 	event::CallbackDataCommon,
 	i18n::Translation,
 	layout::WidgetPair,
-	widget::{ConstructEssentials, div::WidgetDiv, util::WLength},
+	widget::{
+		ConstructEssentials,
+		rectangle::{WidgetRectangle, WidgetRectangleParams},
+		util::WLength,
+	},
 };
 use std::{cell::RefCell, rc::Rc};
 use taffy::{
@@ -111,13 +115,23 @@ pub fn construct(ess: &mut ConstructEssentials, params: Params) -> anyhow::Resul
 	style.flex_direction = taffy::FlexDirection::Column;
 	style.flex_wrap = taffy::FlexWrap::NoWrap;
 	style.align_items = Some(AlignItems::CENTER);
-	style.gap = length(4.0_f32);
+	style.padding = length(4.0_f32);
 
-	let (root, _) = ess.layout.add_child(ess.parent, WidgetDiv::create(), style)?;
+	let (root, _) = ess.layout.add_child(
+		ess.parent,
+		WidgetRectangle::create(WidgetRectangleParams {
+			border_color: WguiColorName::Outline.to_wgui_color(),
+			color: WguiColorName::Background.to_wgui_color(),
+			border: 2.0,
+			round: WLength::Units(8.0),
+			..Default::default()
+		}),
+		style,
+	)?;
 
 	let mut mounted_entries = Vec::<MountedEntry>::new();
 
-	// Mount entries
+	// Mount buttons
 	for (idx, entry) in params.entries.into_iter().enumerate() {
 		let sprite_src = entry.sprite_src.as_ref().map(|s| s.as_ref());
 
@@ -138,8 +152,8 @@ pub fn construct(ess: &mut ConstructEssentials, params: Params) -> anyhow::Resul
 					..Default::default()
 				},
 				round: params.round,
-				color: params.color,
-				border: params.border,
+				color: Some(WguiColorName::Background.to_wgui_color().with_alpha(0.0)),
+				border: 0.0,
 				border_color: params.border_color,
 				hover_color: params.hover_color,
 				hover_border_color: params.hover_border_color,
