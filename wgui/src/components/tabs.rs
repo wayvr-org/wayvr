@@ -26,6 +26,11 @@ pub struct Entry {
 	pub name: Rc<str>,
 }
 
+pub enum TabsType {
+	Horizontal,
+	Vertical,
+}
+
 pub struct Params<'a> {
 	pub style: taffy::Style,
 	pub entries: Vec<Entry>,
@@ -39,6 +44,7 @@ pub struct Params<'a> {
 	pub hover_border_color: Option<WguiColor>,
 	pub sticky_color: Option<WguiColor>,
 	pub sticky_border_color: Option<WguiColor>,
+	pub tabs_type: TabsType,
 }
 
 struct MountedEntry {
@@ -112,7 +118,10 @@ pub fn construct(ess: &mut ConstructEssentials, params: Params) -> anyhow::Resul
 
 	// force-override style
 	style.overflow.y = taffy::Overflow::Scroll;
-	style.flex_direction = taffy::FlexDirection::Column;
+	style.flex_direction = match params.tabs_type {
+		TabsType::Horizontal => taffy::FlexDirection::Row,
+		TabsType::Vertical => taffy::FlexDirection::Column,
+	};
 	style.flex_wrap = taffy::FlexWrap::NoWrap;
 	style.align_items = Some(AlignItems::CENTER);
 	style.padding = length(4.0_f32);
@@ -129,6 +138,17 @@ pub fn construct(ess: &mut ConstructEssentials, params: Params) -> anyhow::Resul
 		style,
 	)?;
 
+	let button_min_size = match params.tabs_type {
+		TabsType::Horizontal => taffy::Size {
+			width: length(0.0_f32),
+			height: length(32.0_f32),
+		},
+		TabsType::Vertical => taffy::Size {
+			width: percent(1.0_f32),
+			height: length(32.0_f32),
+		},
+	};
+
 	let mut mounted_entries = Vec::<MountedEntry>::new();
 
 	// Mount buttons
@@ -144,10 +164,7 @@ pub fn construct(ess: &mut ConstructEssentials, params: Params) -> anyhow::Resul
 				text: Some(entry.text),
 				sprite_src,
 				style: taffy::Style {
-					min_size: taffy::Size {
-						width: percent(1.0_f32),
-						height: length(32.0_f32),
-					},
+					min_size: button_min_size,
 					justify_content: Some(taffy::JustifyContent::START),
 					..Default::default()
 				},

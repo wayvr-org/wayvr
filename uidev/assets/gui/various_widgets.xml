@@ -99,6 +99,23 @@
         </div>
       </rectangle>
 
+      <rectangle macro="rect">
+        <label text="Vertical tabs"/>
+        <Tabs>
+          <Tab name="b1" text="Button 1"/>
+          <Tab name="b2" text="Button 2"/>
+          <Tab name="b3" text="Button 3"/>
+          <Tab name="b4" text="Button 4"/>
+          <Tab name="b5" text="Button 5"/>
+          <Tab name="b6" sprite_src_builtin="@/raster.png" text="Button 6"/>
+        </Tabs>
+        <label text="Horizontal tabs"/>
+        <Tabs type="horizontal">
+          <Tab name="b1" text="Button 1"/>
+          <Tab name="b2" text="Button 2"/>
+          <Tab name="b3" text="Button 3"/>
+        </Tabs>
+      </rectangle>
 
       <rectangle macro="rect">
         <label id="label_current_option" text="Click any of these buttons" size="20" weight="bold" />

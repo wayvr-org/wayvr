@@ -3,7 +3,10 @@ use std::rc::Rc;
 use crate::{
 	assets::AssetPathRc,
 	color::WguiColor,
-	components::{Component, tabs},
+	components::{
+		Component,
+		tabs::{self, TabsType},
+	},
 	i18n::Translation,
 	layout::WidgetID,
 	parser::{
@@ -33,6 +36,23 @@ pub fn parse_component_tabs<'a>(
 	let mut sticky_color: Option<WguiColor> = None;
 	let mut sticky_border_color: Option<WguiColor> = None;
 	let mut round = WLength::Units(4.0);
+	let mut tabs_type = TabsType::Vertical;
+
+	for pair in attribs {
+		let (key, value) = (pair.attrib.as_ref(), pair.value.as_ref());
+		match key {
+			"type" => match value {
+				"horizontal" => tabs_type = TabsType::Horizontal,
+				"vertical" => tabs_type = TabsType::Vertical,
+				_ => {
+					ctx.print_invalid_attrib(tag_name, key, value);
+				}
+			},
+			invalid_tag_name => {
+				ctx.print_invalid_tag(tag_name, invalid_tag_name);
+			}
+		}
+	}
 
 	for child in node.children() {
 		match child.tag_name().name() {
@@ -116,6 +136,7 @@ pub fn parse_component_tabs<'a>(
 			sticky_color,
 			sticky_border_color,
 			round,
+			tabs_type,
 		},
 	)?;
 
