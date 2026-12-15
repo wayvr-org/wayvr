@@ -110,6 +110,8 @@ where
                         HandsfreeMode::HmdPinch => HandsfreePointer::Hmd,
                         HandsfreeMode::EyeTracking => HandsfreePointer::EyeTrackingOnly,
                         HandsfreeMode::EyeTrackingPinch => HandsfreePointer::EyeTracking,
+                        HandsfreeMode::Hybrid => HandsfreePointer::Hybrid,
+                        HandsfreeMode::HybridPinch => HandsfreePointer::HybridPinch,
                     };
                     app.session.config.handsfree_pointer = mode;
                 }

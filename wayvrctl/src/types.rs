@@ -8,6 +8,8 @@ impl From<crate::HandsfreeMode> for ipc::HandsfreeMode {
             crate::HandsfreeMode::HmdPinch => Self::HmdPinch,
             crate::HandsfreeMode::EyeTracking => Self::EyeTracking,
             crate::HandsfreeMode::EyeTrackingPinch => Self::EyeTrackingPinch,
+            crate::HandsfreeMode::Hybrid => Self::Hybrid,
+            crate::HandsfreeMode::HybridPinch => Self::HybridPinch,
         }
     }
 }

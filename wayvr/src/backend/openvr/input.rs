@@ -383,6 +383,12 @@ impl OpenVrInputSource {
                 // Match the OpenXR backend's stronger smoothing for eye gaze.
                 (gaze, true, 0.5)
             }
+            HandsfreePointer::Hybrid | HandsfreePointer::HybridPinch => {
+                pointer.load_hybrid_pose(hmd, hmd_tracked, eye_gaze);
+                pointer.handsfree = pointer.tracked;
+                pointer.now = handsfree_pointer_state(handsfree_state);
+                return;
+            }
         };
 
         let lerp_factor = (delta_time * 100.0 * pointer_lerp_factor * lerp_scale).clamp(0.1, 1.0);

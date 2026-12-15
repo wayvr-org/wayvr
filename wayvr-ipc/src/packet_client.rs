@@ -27,6 +27,8 @@ pub enum HandsfreeMode {
 	HmdPinch,
 	EyeTracking,
 	EyeTrackingPinch,
+	Hybrid,
+	HybridPinch,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
