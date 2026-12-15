@@ -212,7 +212,9 @@ impl OpenVrInputSource {
         app.input_state.eye_gaze = eye_gaze;
 
         let devices = system.get_device_to_absolute_tracking_pose(universe.clone(), 0.005);
-        let hmd = devices[0].mDeviceToAbsoluteTracking.to_affine();
+        let pitch_adjust =
+            Affine3A::from_rotation_x(app.session.config.hmd_pitch_adjust.to_radians());
+        let hmd = devices[0].mDeviceToAbsoluteTracking.to_affine() * pitch_adjust;
         let hmd_tracked = devices[0].bPoseIsValid;
         if hmd_tracked {
             app.input_state.hmd = hmd;

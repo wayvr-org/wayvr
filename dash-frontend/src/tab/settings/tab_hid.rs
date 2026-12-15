@@ -21,6 +21,7 @@ impl State {
 
 			options_dropdown::<wlx_common::config::HandsfreePointer>(par.mp, c, &SettingType::HandsfreePointer)?;
 			options_dropdown::<wlx_common::config::HandsfreeAltTab>(par.mp, c, &SettingType::HandsfreeAltTab)?;
+			options_slider(par.mp, c, SettingType::HmdPitchAdjust, -15.0, 15.0, 1.0)?;
 		}
 
 		Ok(State {})

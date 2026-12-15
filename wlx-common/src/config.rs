@@ -611,6 +611,9 @@ pub struct GeneralConfig {
 	pub middle_grabs_single: bool,
 
 	#[serde(default)]
+	pub hmd_pitch_adjust: f32,
+
+	#[serde(default)]
 	pub state_version: u32,
 
 	#[serde(default)]
@@ -638,6 +641,7 @@ pub enum SettingType {
 	GridOpacity,
 	HandsfreeAltTab,
 	HandsfreePointer,
+	HmdPitchAdjust,
 	InputCaptureMethod,
 	InputEmulationMethod,
 	InvertScrollDirectionX,
@@ -721,6 +725,7 @@ impl SettingType {
 			Self::DefaultOpacity => SettingVarRef::F32(&mut config.default_opacity),
 			Self::DefaultOverlayScale => SettingVarRef::F32(&mut config.default_overlay_scale),
 			Self::GridOpacity => SettingVarRef::F32(&mut config.grid_opacity),
+			Self::HmdPitchAdjust => SettingVarRef::F32(&mut config.hmd_pitch_adjust),
 			Self::LongPressDuration => SettingVarRef::F32(&mut config.long_press_duration),
 			Self::MouseSpeed => SettingVarRef::F32(&mut config.wvr_mouse_speed),
 			Self::PointerLerpFactor => SettingVarRef::F32(&mut config.pointer_lerp_factor),

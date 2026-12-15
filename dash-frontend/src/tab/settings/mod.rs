@@ -465,6 +465,7 @@ impl SettingTypeImpl for SettingType {
 			Self::GridOpacity => Ok("APP_SETTINGS.GRID_OPACITY"),
 			Self::HandsfreeAltTab => Ok("APP_SETTINGS.HANDSFREE_ALT_TAB"),
 			Self::HandsfreePointer => Ok("APP_SETTINGS.HANDSFREE_POINTER"),
+			Self::HmdPitchAdjust => Ok("APP_SETTINGS.HMD_PITCH_ADJUST"),
 			Self::ShowGrabHelp => Ok("APP_SETTINGS.SHOW_GRAB_HELP"),
 			Self::InputCaptureMethod => Ok("APP_SETTINGS.INPUT_CAPTURE_METHOD"),
 			Self::InputEmulationMethod => Ok("APP_SETTINGS.INPUT_EMULATION_METHOD"),
