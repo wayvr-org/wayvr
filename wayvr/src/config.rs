@@ -173,6 +173,7 @@ pub struct AutoSettings {
     pub middle_grabs_single: bool,
     pub stt_provider: SttProviderKind,
     pub whisper_recent_languages: Vec<Arc<str>>,
+    pub hmd_pitch_adjust: f32,
     pub config_version: u32,
 }
 
@@ -254,6 +255,7 @@ pub fn save_settings(config: &GeneralConfig) -> anyhow::Result<()> {
         middle_grabs_single: config.middle_grabs_single,
         stt_provider: config.stt_provider,
         whisper_recent_languages: config.whisper_recent_languages.clone(),
+        hmd_pitch_adjust: config.hmd_pitch_adjust,
         config_version: CONFIG_VERSION,
     };
 

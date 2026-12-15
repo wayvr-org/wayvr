@@ -333,7 +333,9 @@ impl OpenXrInputSource {
         };
 
         let loc = xr.view.locate(&xr.stage, xr.predicted_display_time)?;
-        let hmd = posef_to_transform(&loc.pose);
+        let pitch_adjust =
+            Affine3A::from_rotation_x(app.session.config.hmd_pitch_adjust.to_radians());
+        let hmd = posef_to_transform(&loc.pose) * pitch_adjust;
         let mut hmd_tracked = true;
         if loc
             .location_flags
