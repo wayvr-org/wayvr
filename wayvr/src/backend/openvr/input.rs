@@ -66,6 +66,8 @@ pub(super) struct OpenVrInputSource {
     click_modifier_right_hnd: ActionHandle,
     click_modifier_middle_hnd: ActionHandle,
     move_mouse_hnd: ActionHandle,
+    input_blocked_left: bool,
+    input_blocked_right: bool,
 }
 
 pub(super) struct OpenVrHandSource {
@@ -135,6 +137,8 @@ impl OpenVrInputSource {
             click_modifier_right_hnd,
             click_modifier_middle_hnd,
             move_mouse_hnd,
+            input_blocked_left: false,
+            input_blocked_right: false,
         })
     }
 
@@ -162,11 +166,16 @@ impl OpenVrInputSource {
         system: &mut SystemManager,
         app: &mut AppState,
     ) {
-        let should_block_input_left = app.input_state.pointers[0].interaction.should_block_input
-            && app.session.config.block_game_input;
+        self.input_blocked_left = (app.input_state.pointers[0].interaction.should_block_input
+            && app.session.config.block_game_input)
+            // lowering the priority while a button is held makes SteamVR report the press twice, so
+            // to avoid hiding the overlay right after showing it, only unblock once actions that work without
+            // hovering are released
+            || (self.input_blocked_left && global_action_held(&app.input_state.pointers[0].now));
 
-        let should_block_input_right = app.input_state.pointers[1].interaction.should_block_input
-            && app.session.config.block_game_input;
+        self.input_blocked_right = (app.input_state.pointers[1].interaction.should_block_input
+            && app.session.config.block_game_input)
+            || (self.input_blocked_right && global_action_held(&app.input_state.pointers[1].now));
 
         let aas_left = ActiveActionSet(ovr_overlay::sys::VRActiveActionSet_t {
             ulActionSet: self.set_hnd.0,
@@ -176,7 +185,7 @@ impl OpenVrInputSource {
             // the range between 0x01000000 and 0x01FFFFFF overrides game action sets as long as
             // global input from overlays is enabled in SteamVR developer settings
             // (taken from https://github.com/ValveSoftware/openvr/issues/1236)
-            nPriority: if should_block_input_left {
+            nPriority: if self.input_blocked_left {
                 0x0100_0000
             } else {
                 0x0
@@ -188,7 +197,7 @@ impl OpenVrInputSource {
             ulRestrictedToDevice: self.hands[1].input_hnd.0,
             ulSecondaryActionSet: 0,
             unPadding: 0,
-            nPriority: if should_block_input_right {
+            nPriority: if self.input_blocked_right {
                 0x0100_0000
             } else {
                 0x0
@@ -454,6 +463,15 @@ fn handsfree_pointer_state(state: PointerState) -> PointerState {
         scroll_y: state.scroll_y,
         ..PointerState::default()
     }
+}
+
+const fn global_action_held(s: &PointerState) -> bool {
+    s.show_hide
+        || s.toggle_dashboard
+        || s.alt_click
+        || s.space_drag
+        || s.space_rotate
+        || s.space_reset
 }
 
 fn eye_tracking_pose(data: &ovr_overlay::sys::VREyeTrackingData_t) -> Option<Affine3A> {
