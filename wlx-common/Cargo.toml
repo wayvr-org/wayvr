@@ -32,5 +32,7 @@ glob = "0.3.3"
 identicons-svg = "0.1.0"
 inotify = { version = "0.11.5", default-features = false }
 rodio = { version = "0.22.2", default-features = false, features = ["hound", "mp3", "playback", "recording"] }
+symphonia = { version = "0.6.1", default-features = false, features = ["mp3"] }
+rubato = "5.1.0"
 walkdir = "2.5.0"
 wgui = { path = "../wgui/" }
