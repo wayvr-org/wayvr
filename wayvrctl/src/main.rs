@@ -396,6 +396,10 @@ pub enum HandsfreeMode {
     EyeTracking,
     /// Pointer controlled eye gaze. Left pinch click, right pinch grab.
     EyeTrackingPinch,
+    /// Pointer controlled by eye gaze snapped to an HMD-relative 3x3 grid
+    Hybrid,
+    /// Hybrid pointer with pinch gestures for click and grab
+    HybridPinch,
 }
 
 #[derive(Debug, Clone, Copy, clap::ValueEnum)]

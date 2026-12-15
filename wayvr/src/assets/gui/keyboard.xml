@@ -184,6 +184,8 @@
       <cell translation="BAR.HANDSFREE.HMD_ONLY" _press="::HandsfreeMode HmdOnly" _press2="::ContextMenuClose" />
       <cell translation="BAR.HANDSFREE.EYE_TRACKING" _press="::HandsfreeMode EyeTracking" _press2="::ContextMenuClose" skip="${openvr}" />
       <cell translation="BAR.HANDSFREE.EYE_ONLY" _press="::HandsfreeMode EyeTrackingOnly" _press2="::ContextMenuClose" />
+      <cell translation="BAR.HANDSFREE.HYBRID_PINCH" _press="::HandsfreeMode HybridPinch" _press2="::ContextMenuClose" skip="${openvr}" />
+      <cell translation="BAR.HANDSFREE.HYBRID" _press="::HandsfreeMode Hybrid" _press2="::ContextMenuClose" />
     </context_menu>
   </blueprint>
 

@@ -126,6 +126,10 @@ pub enum HandsfreePointer {
 	EyeTracking,
 	#[strum(props(Translation = "APP_SETTINGS.OPTION.EYE_ONLY"))]
 	EyeTrackingOnly,
+	#[strum(props(Translation = "APP_SETTINGS.OPTION.HYBRID_PINCH", Backend = "OpenXR"))]
+	HybridPinch,
+	#[strum(props(Translation = "APP_SETTINGS.OPTION.HYBRID"))]
+	Hybrid,
 }
 
 #[derive(Debug, Default, Clone, Copy, Serialize, Deserialize, AsRefStr, EnumString, EnumProperty, VariantArray)]
@@ -135,6 +139,8 @@ pub enum HandsfreeAltTab {
 	Hmd,
 	#[strum(props(Translation = "APP_SETTINGS.OPTION.EYE_ONLY"))]
 	EyeTracking,
+	#[strum(props(Translation = "APP_SETTINGS.OPTION.HYBRID"))]
+	Hybrid,
 }
 
 #[derive(Debug, Default, Clone, Copy, Serialize, Deserialize, AsRefStr, EnumString, EnumProperty, VariantArray)]
@@ -152,6 +158,7 @@ impl From<HandsfreeAltTab> for HandsfreePointer {
 		match value {
 			HandsfreeAltTab::Hmd => HandsfreePointer::HmdOnly,
 			HandsfreeAltTab::EyeTracking => HandsfreePointer::EyeTrackingOnly,
+			HandsfreeAltTab::Hybrid => HandsfreePointer::Hybrid,
 		}
 	}
 }

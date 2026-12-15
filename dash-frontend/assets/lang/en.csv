@@ -180,6 +180,8 @@ APP_SETTINGS.OPTION.EYE_ONLY,Eye laser,Dropdown option for handsfree pointer mod
 APP_SETTINGS.OPTION.EYE_PINCH,Eye + pinch,Dropdown option for handsfree pointer mode. Uses eye-tracking for aiming and pinch for click.
 APP_SETTINGS.OPTION.HMD_ONLY,HMD laser,Dropdown option for handsfree pointer/alt-tab mode. Uses only the HMD forward laser.
 APP_SETTINGS.OPTION.HMD_PINCH,HMD + pinch,Dropdown option for handsfree pointer mode. Uses HMD laser for aiming and pinch for click.
+APP_SETTINGS.OPTION.HYBRID,Hybrid laser,Dropdown option for handsfree pointer and app switcher aim. Uses a hybrid solution of eye gaze with the HMD only used for fine adjustments.
+APP_SETTINGS.OPTION.HYBRID_PINCH,Hybrid + pinch,Dropdown option for handsfree pointer mode. Uses a hybrid solution of eye gaze with the HMD only for fine adjustment.
 APP_SETTINGS.OPTION.NONE,None,"Dropdown option used as the no binding or disabled choice in various settings (input emulation, input capture, handsfree pointer, alt modifier, whisper model)."
 APP_SETTINGS.OPTION.NONE_INPUT_HELP,"Do not emulate mouse and keyboard.
 Will not be able to interact with screens.",Tooltip for the None input emulation option.

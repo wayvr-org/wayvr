@@ -2,7 +2,7 @@ use std::process::{Child, Command};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use glam::{Affine3A, Quat, Vec2, Vec3A};
+use glam::{Affine3A, Quat, Vec2, Vec3, Vec3A};
 
 use idmap_derive::IntegerId;
 use smallvec::{SmallVec, smallvec};
@@ -386,6 +386,57 @@ impl Pointer {
             handsfree: false,
             last_wvr_hit_distance: None,
         }
+    }
+
+    pub(super) fn load_hybrid_pose(
+        &mut self,
+        hmd: Affine3A,
+        hmd_tracked: bool,
+        eye_gaze: Option<Affine3A>,
+    ) {
+        const HYBRID_GRID_SPACING_DEGREES: f32 = 22.5;
+        const HYBRID_GRID_FOV_DEGREES: f32 = 100.0;
+
+        if !hmd_tracked {
+            self.tracked = false;
+            return;
+        }
+
+        // eye tracking dead → fall back to hmd aim
+        let Some(eye_gaze) = eye_gaze else {
+            self.tracked = true;
+            self.raw_pose = hmd;
+            self.pose = hmd;
+            return;
+        };
+
+        let gaze = hmd
+            .inverse()
+            .transform_vector3a(eye_gaze.transform_vector3a(Vec3A::NEG_Z));
+
+        if !gaze.is_finite() || gaze.z >= 0.0 {
+            self.tracked = false;
+            return;
+        }
+
+        let step = HYBRID_GRID_SPACING_DEGREES.to_radians();
+        let limit = (HYBRID_GRID_FOV_DEGREES * 0.5 / HYBRID_GRID_SPACING_DEGREES).floor();
+
+        let snap = |axis: f32| {
+            let index = (axis.atan2(-gaze.z) / step).round().clamp(-limit, limit);
+            (index * step).tan()
+        };
+        let direction = Vec3::new(snap(gaze.x), snap(gaze.y), -1.0).normalize();
+
+        let pose = hmd
+            * Affine3A::from_rotation_translation(
+                Quat::from_rotation_arc(Vec3::NEG_Z, direction),
+                Vec3::ZERO,
+            );
+
+        self.tracked = true;
+        self.raw_pose = pose;
+        self.pose = pose;
     }
 
     pub const fn hand(&self) -> Option<LeftRight> {

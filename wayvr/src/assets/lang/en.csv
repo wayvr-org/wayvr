@@ -24,6 +24,8 @@ BAR.HANDSFREE.EYE_ONLY,Eye laser,Option to aim with the user’s eye gaze (eye t
 BAR.HANDSFREE.EYE_TRACKING,Eye + pinch,Option to aim with the user’s eye gaze (eye tracking) and input using pinch gestures
 BAR.HANDSFREE.HMD,HMD + pinch,Option to aim with the HMD and input using pinch gestures
 BAR.HANDSFREE.HMD_ONLY,HMD laser,Option to aim with the HMD
+BAR.HANDSFREE.HYBRID,Hybrid laser,Option to aim with eye gaze snapped to an HMD-relative 3x3 grid
+BAR.HANDSFREE.HYBRID_PINCH,Hybrid + pinch,Option to aim with an HMD-relative 3x3 gaze grid and input using pinch gestures
 BAR.HANDSFREE.NONE,Off,Option to not use this feature at all
 BAR.HANDSFREE.TITLE,Hands-free mode,"Title of a mode that lets the user interact with the software without controllers, keyboard or mouse."
 BAR.RELOAD_FROM_DISK,Reload XML from disk,Button to reload the XML configuration file from disk
