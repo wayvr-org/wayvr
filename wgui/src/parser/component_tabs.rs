@@ -10,7 +10,9 @@ use crate::{
 	i18n::Translation,
 	layout::WidgetID,
 	parser::{
-		AttribPair, ParserContext, ParserFile, get_asset_path_from_kv, process_attribs, process_component,
+		AttribPair, ParserContext, ParserFile, get_asset_path_from_kv,
+		helpers::{TooltipAttribs, parse_attrib_tooltip},
+		process_attribs, process_component,
 		style::{parse_color_opt, parse_round, parse_style},
 	},
 	widget::util::WLength,
@@ -48,9 +50,7 @@ pub fn parse_component_tabs<'a>(
 					ctx.print_invalid_attrib(tag_name, key, value);
 				}
 			},
-			invalid_tag_name => {
-				ctx.print_invalid_tag(tag_name, invalid_tag_name);
-			}
+			_ => { /* ignore */ }
 		}
 	}
 
@@ -61,6 +61,7 @@ pub fn parse_component_tabs<'a>(
 				let mut name: Option<Rc<str>> = None;
 				let mut text: Option<Translation> = None;
 				let mut sprite_src: Option<AssetPathRc> = None;
+				let mut tooltip = TooltipAttribs::default();
 
 				let attribs = process_attribs(file, ctx, &child, false);
 
@@ -103,16 +104,19 @@ pub fn parse_component_tabs<'a>(
 						"sticky_border_color" => {
 							parse_color_opt(ctx, tag_name, &attrib.attrib, &attrib.value, &mut sticky_border_color);
 						}
-						other_key => {
-							ctx.print_invalid_attrib("Tab", other_key, &attrib.value);
+						_ => {
+							parse_attrib_tooltip(ctx, tag_name, attrib, &mut tooltip);
 						}
 					}
 				}
 
-				if let Some(name) = name
-					&& let Some(text) = text
-				{
-					entries.push(tabs::Entry { sprite_src, text, name });
+				if let Some(name) = name {
+					entries.push(tabs::Entry {
+						sprite_src,
+						text,
+						name,
+						tooltip: tooltip.get_info(),
+					});
 				}
 			}
 			other_tag_name => {

@@ -81,6 +81,7 @@ impl State {
 			par.id_parent,
 			"APP_SETTINGS.STATISTICS",
 			"@/dashboard/barchart.svg",
+			0,
 		)?;
 
 		let id_label_rotations = options_stat_row(par.mp, c, "APP_SETTINGS.ROTATIONS")?;

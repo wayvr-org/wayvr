@@ -32,14 +32,12 @@
 		"BLENDING_ADDITIVE": "加算合成",
 		"BLOCK_INPUT": "ゲームへの入力を遮断",
 		"CURVATURE": "曲率",
-		"DELETE": "長押しで現在のセットから削除",
 		"DISABLE_GRAB": "掴むのを無効化",
 		"GLOBAL": "常時表示",
 		"HINT_POINT_WINDOW": "ウィンドウを指してパラメータを変更してください。\n完了したら、右側のボタンで編集モードを終了します。",
 		"INTERPOLATION": "補間",
 		"KEYBOARD": "キーボード",
 		"LEAVE": "編集モードを終了",
-		"LOCK_INTERACTION": "インタラクションをロック",
 		"MOVE_PRESS_AND_DRAG": "移動（押しながらドラッグ）",
 		"OPACITY": "不透明度",
 		"POS_HAND_L": "左手に追従",
@@ -50,7 +48,17 @@
 		"RESIZE_PRESS_AND_DRAG": "リサイズ (押し込みながらドラッグ)",
 		"RESIZE_CORNER": "ドラッグしてリサイズ",
 		"POS_ANCHORED": "セット追従：セットと一緒に移動。デフォルト。",
-		"POS_FLOATING": "フローティング：独立して移動し、アンカーと共に保存される。"
+		"POS_FLOATING": "フローティング：独立して移動し、アンカーと共に保存される。",
+		"MISC": "その他",
+		"GENERAL": "全般",
+		"APPEARANCE": "外観",
+		"VARIOUS": "その他",
+		"FOLLOW_HEAD": "ヘッドに追従",
+		"LEFT_HAND": "左手",
+		"RIGHT_HAND": "右手",
+		"REMOVE": "削除",
+		"GRABBING": "グラブ",
+		"INTERACTION": "インタラクション"
 	},
 	"DEFINITIONS": {
 		"ANCHORED": "セット追従",
@@ -185,5 +193,8 @@
 		"SELECT_SCREEN_CAST_FOR": "ディスプレイ {DISPLAY} のスクリーンキャストを選択してください",
 		"CANNOT_CAPTURE_KBD_MOUSE": "キーボード/マウスのキャプチャを初期化できませんでした！\nユーザーが 'input' グループに所属しているか確認してください。",
 		"WE_ARE_GRABBING": "WayVR がキーボードとマウスを制御しています。\n解除するには、Super+Zを押してください。"
-	}
+	},
+	"LOCKED": "ロック済み",
+	"UNLOCKED": "ロック解除済み",
+	"ENABLED": "有効"
 }

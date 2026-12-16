@@ -32,14 +32,12 @@
 		"BLENDING_ADDITIVE": "Mieszanie addytywne",
 		"BLOCK_INPUT": "Blokuj wejście z gry",
 		"CURVATURE": "Krzywizna",
-		"DELETE": "Przytrzymaj, aby usunąć z bieżącego zestawu",
 		"DISABLE_GRAB": "Wyłącz chwytanie",
 		"GLOBAL": "Zawsze widoczne",
 		"HINT_POINT_WINDOW": "Wskaż okno, aby zmienić jego parametry.\nPo zakończeniu wyjdź z trybu edycji przyciskiem po prawej stronie.",
 		"INTERPOLATION": "Interpolacja",
 		"KEYBOARD": "Klawiatura",
 		"LEAVE": "Wyjdź z trybu edycji",
-		"LOCK_INTERACTION": "Blokuj interakcję",
 		"MOVE_PRESS_AND_DRAG": "Przesuń (przyciśnij i przeciągnij)",
 		"OPACITY": "Przezroczystość",
 		"POS_ANCHORED": "Przytwierdzone: Przesuwa się wraz z zestawem. Domyślnie.",
@@ -50,7 +48,17 @@
 		"POSITIONING": "Pozycjonowanie",
 		"RESIZE_PRESS_AND_DRAG": "Zmień rozmiar (naciśnij i przeciągnij)",
 		"RESIZE_CORNER": "Przeciągnij, aby zmienić rozmiar",
-		"POS_FLOATING": "Pływający: przesuwa się niezależnie, zapisuje wraz z kotwicą."
+		"POS_FLOATING": "Pływający: przesuwa się niezależnie, zapisuje wraz z kotwicą.",
+		"MISC": "Różne",
+		"GENERAL": "Ogólne",
+		"APPEARANCE": "Wygląd",
+		"VARIOUS": "Różne",
+		"FOLLOW_HEAD": "Podążaj za głową",
+		"LEFT_HAND": "Lewa ręka",
+		"RIGHT_HAND": "Prawa ręka",
+		"REMOVE": "Usuń",
+		"GRABBING": "Chwytanie",
+		"INTERACTION": "Interakcja"
 	},
 	"DEFINITIONS": {
 		"ANCHORED": "Przytwierdzone",
@@ -185,5 +193,8 @@
 		"SELECT_SCREEN_CAST_FOR": "Wybierz przesyłanie ekranu dla wyświetlacza {DISPLAY}",
 		"CANNOT_CAPTURE_KBD_MOUSE": "Nie można zainicjować przechwytywania klawiatury/myszy!\nSprawdź, czy Twój użytkownik należy do grupy 'input'.",
 		"WE_ARE_GRABBING": "WayVR przejął kontrolę nad klawiaturą i myszą!\nNaciśnij Super+Z, aby zwolnić."
-	}
+	},
+	"LOCKED": "Zablokowano",
+	"UNLOCKED": "Odblokowane",
+	"ENABLED": "Włączone"
 }
