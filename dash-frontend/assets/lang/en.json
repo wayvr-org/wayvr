@@ -264,7 +264,6 @@
 		"USE_PASSTHROUGH_HELP": "Allow passthrough if the XR runtime supports it",
 		"USE_SKYBOX": "Show skymap",
 		"USE_SKYBOX_HELP": "Show a skymap if there's no scene app or passthrough",
-		"VARIOUS": "Various",
 		"WATCH": "Watch",
 		"WATCH_VIEW_ANGLE": "Watch view angles",
 		"WATCH_VIEW_ANGLE_HELP": "Control how the watch fades away",

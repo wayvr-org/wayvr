@@ -2,8 +2,9 @@
   <include src="@/gui/t_group_box.xml" />
   <include src="@/gui/t_dropdown_button.xml" />
 
+  <!-- id, translation, icon, color -->
   <template name="SettingsGroupBox">
-    <rectangle macro="group_box" id="${id}" width="100%" max_width="100%" flex_direction="column">
+    <rectangle macro="group_box" id="${id}" width="100%" max_width="100%" flex_direction="column" color="${color}">
       <GroupBoxTitle translation="${translation}" src_builtin="${icon}" />
     </rectangle>
   </template>

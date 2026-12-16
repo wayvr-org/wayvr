@@ -19,6 +19,7 @@ impl State {
 				par.id_parent,
 				"APP_SETTINGS.AUTOSTART_APPS",
 				"@/dashboard/apps.svg",
+				0,
 			)?;
 
 			// todo: prevent clone

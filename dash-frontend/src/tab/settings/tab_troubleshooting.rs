@@ -14,6 +14,7 @@ impl State {
 			par.id_parent,
 			"APP_SETTINGS.TROUBLESHOOTING",
 			"@/dashboard/cpu.svg",
+			0,
 		)?;
 		options_danger_button(
 			par.mp,

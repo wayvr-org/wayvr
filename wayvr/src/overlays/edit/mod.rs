@@ -3,17 +3,24 @@ use std::{
     cell::RefCell,
     mem::{self, ManuallyDrop},
     rc::Rc,
+    str::FromStr,
     time::{Duration, Instant},
 };
 
 use glam::{Vec2, vec2};
 use slotmap::Key;
+use strum::{AsRefStr, EnumString};
 use wgui::{
-    components::{button::ComponentButton, checkbox::ComponentCheckbox, slider::ComponentSlider},
+    components::{
+        ComponentTrait, button::ComponentButton, checkbox::ComponentCheckbox,
+        slider::ComponentSlider, tabs::ComponentTabs,
+    },
     event::{CallbackDataCommon, EventCallback, StyleSetRequest},
     i18n::Translation,
+    layout::{Layout, LayoutTask, WidgetID},
     parser::Fetchable,
     taffy::Display,
+    task::Tasks,
     widget::EventResult,
 };
 use wlx_common::overlays::{BackendAttrib, BackendAttribValue, MouseTransform, StereoMode};
@@ -66,8 +73,42 @@ enum ResizeState {
     },
 }
 
+#[derive(Clone, Copy, Default, AsRefStr, EnumString, Eq, PartialEq)]
+enum TabType {
+    #[default]
+    General,
+    Appearance,
+    Misc,
+}
+
+enum LocalTask {
+    SetTabType(TabType),
+}
+
+#[derive(Default)]
+struct EditWidgets {
+    current_tab: TabType,
+
+    id_tabs_categories: WidgetID,
+
+    // top tabs
+    id_tab_general: WidgetID,
+    id_tab_appearance: WidgetID,
+    id_tab_misc: WidgetID,
+
+    // option tabs
+    id_tabs_stereo: WidgetID,
+    id_tabs_positioning: WidgetID,
+    id_tabs_grabbing: WidgetID,
+    id_tabs_interaction: WidgetID,
+    id_cb_stereo_full_frame: WidgetID,
+    id_cb_stereo_adjust_mouse: WidgetID,
+}
+
 struct EditModeState {
     tasks: Rc<RefCell<TaskContainer>>,
+    local_tasks: Tasks<LocalTask>,
+
     id: Rc<RefCell<OverlayID>>,
     tabs: ButtonPaneTabSwitcher,
     lock: InteractLockHandler,
@@ -75,9 +116,24 @@ struct EditModeState {
     stereo: SpriteTabHandler<StereoMode>,
     mouse: SpriteTabHandler<MouseTransform>,
     resize: ResizeState,
+
+    widgets: EditWidgets,
 }
 
 impl EditModeState {
+    fn switch_tab(&mut self, layout: &mut Layout, tab_type: TabType) {
+        self.widgets.current_tab = tab_type;
+
+        let set_visible = |id: WidgetID, target: TabType| {
+            let task = LayoutTask::SetWidgetVisible(id, tab_type == target);
+            layout.tasks.push(task);
+        };
+
+        set_visible(self.widgets.id_tab_general, TabType::General);
+        set_visible(self.widgets.id_tab_appearance, TabType::Appearance);
+        set_visible(self.widgets.id_tab_misc, TabType::Misc);
+    }
+
     fn resize_end(&mut self, app: &mut AppState) {
         if let ResizeState::Active { overlay_id, .. } =
             std::mem::replace(&mut self.resize, ResizeState::None)
@@ -93,6 +149,21 @@ impl EditModeState {
 }
 
 type EditModeWrapPanel = GuiPanel<EditModeState>;
+
+impl EditModeWrapPanel {
+    fn update(&mut self) -> anyhow::Result<()> {
+        let layout = &mut self.layout;
+        for task in self.state.local_tasks.drain() {
+            match task {
+                LocalTask::SetTabType(tab_type) => {
+                    self.state.switch_tab(layout, tab_type);
+                }
+            }
+        }
+
+        Ok(())
+    }
+}
 
 #[derive(Default)]
 pub struct EditWrapperManager {
@@ -186,6 +257,8 @@ impl OverlayBackend for EditModeBackendWrapper {
         self.panel.resume(app)
     }
     fn should_render(&mut self, app: &mut crate::state::AppState) -> anyhow::Result<ShouldRender> {
+        self.panel.update()?;
+
         {
             let mut local_tasks = self.panel.state.tasks.borrow_mut();
             app.tasks.transfer_from(&mut local_tasks);
@@ -203,7 +276,7 @@ impl OverlayBackend for EditModeBackendWrapper {
                 log::debug!("EditWrapperGui size {} → {new_size}", self.panel.max_size);
                 self.panel.max_size = new_size;
 
-                let gui_scale = (new_size.x / 750.0).min(new_size.y / 300.0);
+                let gui_scale = (new_size.x / 1125.0).min(new_size.y / 450.0);
                 self.panel.gui_scale = (gui_scale * 4.0).round() / 4.0;
                 self.panel.update_layout(app)?;
             }
@@ -363,6 +436,8 @@ fn make_edit_panel(app: &mut AppState) -> anyhow::Result<EditModeWrapPanel> {
         stereo: SpriteTabHandler::default(),
         mouse: SpriteTabHandler::default(),
         resize: ResizeState::None,
+        widgets: Default::default(),
+        local_tasks: Default::default(),
     };
 
     let on_custom_attrib: OnCustomAttribFunc = Box::new(move |layout, parser, attribs, _app| {
@@ -532,6 +607,64 @@ fn make_edit_panel(app: &mut AppState) -> anyhow::Result<EditModeWrapPanel> {
             ..Default::default()
         },
     )?;
+
+    let current_tab = TabType::General;
+    panel
+        .state
+        .local_tasks
+        .push(LocalTask::SetTabType(current_tab));
+
+    let tabs_categories = panel
+        .parser_state
+        .fetch_component_as::<ComponentTabs>("tabs_categories")?;
+
+    let tabs_positioning = panel
+        .parser_state
+        .fetch_component_as::<ComponentTabs>("tabs_positioning")?;
+    let tabs_stereo = panel
+        .parser_state
+        .fetch_component_as::<ComponentTabs>("tabs_stereo")?;
+    let tabs_grabbing = panel
+        .parser_state
+        .fetch_component_as::<ComponentTabs>("tabs_grabbing")?;
+    let tabs_interaction = panel
+        .parser_state
+        .fetch_component_as::<ComponentTabs>("tabs_interaction")?;
+    let cb_stereo_full_frame = panel
+        .parser_state
+        .fetch_component_as::<ComponentCheckbox>("cb_stereo_full_frame")?;
+    let cb_stereo_adjust_mouse = panel
+        .parser_state
+        .fetch_component_as::<ComponentCheckbox>("cb_stereo_adjust_mouse")?;
+
+    {
+        let mut com = panel.layout.common();
+
+        tabs_categories.select_entry(&mut com, current_tab.as_ref());
+        tabs_categories.on_select({
+            let tasks = panel.state.local_tasks.clone();
+            Rc::new(move |_, e| {
+                tasks.push(LocalTask::SetTabType(TabType::from_str(&e.name)?));
+                Ok(())
+            })
+        });
+    }
+
+    let widgets = EditWidgets {
+        id_cb_stereo_adjust_mouse: cb_stereo_adjust_mouse.base().get_id(),
+        id_cb_stereo_full_frame: cb_stereo_full_frame.base().get_id(),
+        id_tab_appearance: panel.parser_state.get_widget_id("tab_appearance")?,
+        id_tab_general: panel.parser_state.get_widget_id("tab_general")?,
+        id_tab_misc: panel.parser_state.get_widget_id("tab_misc")?,
+        id_tabs_categories: tabs_categories.base().get_id(),
+        id_tabs_grabbing: tabs_grabbing.base().get_id(),
+        id_tabs_interaction: tabs_interaction.base().get_id(),
+        id_tabs_positioning: tabs_positioning.base().get_id(),
+        id_tabs_stereo: tabs_stereo.base().get_id(),
+        current_tab,
+    };
+
+    panel.state.widgets = widgets;
 
     panel.state.pos = new_pos_tab_handler(&mut panel)?;
     panel.state.stereo = new_stereo_tab_handler(&mut panel)?;
