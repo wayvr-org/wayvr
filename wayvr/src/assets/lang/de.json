@@ -32,14 +32,12 @@
 		"BLENDING_ADDITIVE": "Additives Blending",
 		"BLOCK_INPUT": "Game-Input blockieren",
 		"CURVATURE": "Krümmung",
-		"DELETE": "Lang drücken, um aus dem aktuellen Set zu entfernen",
 		"DISABLE_GRAB": "Greifen deaktivieren",
 		"GLOBAL": "Immer sichtbar",
 		"HINT_POINT_WINDOW": "Zeige auf ein Fenster, um dessen Parameter zu ändern.\nVerlasse danach den Bearbeitungsmodus über die Schaltfläche rechts.",
 		"INTERPOLATION": "Interpolation",
 		"KEYBOARD": "Tastatur",
 		"LEAVE": "Bearbeitungsmodus verlassen",
-		"LOCK_INTERACTION": "Interaktion sperren",
 		"MOVE_PRESS_AND_DRAG": "Bewegen (drücken & ziehen)",
 		"OPACITY": "Undurchsichtigkeit",
 		"POS_ANCHORED": "Verankert: Bewegt sich gemeinsam mit dem Set. Standard.",
@@ -50,7 +48,17 @@
 		"POSITIONING": "Positionierung",
 		"RESIZE_PRESS_AND_DRAG": "Größe ändern (drücken & ziehen)",
 		"RESIZE_CORNER": "Zum Vergrößern ziehen",
-		"POS_FLOATING": "Schwebend: Bewegt sich unabhängig, wird mit dem Anker gespeichert."
+		"POS_FLOATING": "Schwebend: Bewegt sich unabhängig, wird mit dem Anker gespeichert.",
+		"MISC": "Verschiedenes",
+		"GENERAL": "Allgemein",
+		"APPEARANCE": "Aussehen",
+		"VARIOUS": "Verschiedenes",
+		"FOLLOW_HEAD": "Kopf folgen",
+		"LEFT_HAND": "Linke Hand",
+		"RIGHT_HAND": "Rechte Hand",
+		"REMOVE": "Entfernen",
+		"GRABBING": "Greifen",
+		"INTERACTION": "Interaktion"
 	},
 	"DEFINITIONS": {
 		"ANCHORED": "Verankert",
@@ -183,5 +191,8 @@
 		"SELECT_SCREEN_CAST_FOR": "Screen-Cast für Display {DISPLAY} auswählen",
 		"CANNOT_CAPTURE_KBD_MOUSE": "Tastatur/Maus-Erfassung konnte nicht initialisiert werden!\nPrüfe, ob dein Benutzer in der Gruppe 'input' ist.",
 		"WE_ARE_GRABBING": "WayVR steuert jetzt deine Tastatur und Maus!\nDrücke Super+Z, um die Steuerung freizugeben."
-	}
+	},
+	"LOCKED": "Gesperrt",
+	"UNLOCKED": "Entsperrt",
+	"ENABLED": "Aktiviert"
 }

@@ -731,25 +731,25 @@ fn parse_widget_other<'a>(
 	node: roxmltree::Node<'a, 'a>,
 	parent_id: WidgetID,
 	attribs: &[AttribPair],
-) -> anyhow::Result<()> {
+) -> anyhow::Result<ParseChildResult> {
 	let Some(template) = ctx.get_template(xml_tag_name) else {
 		log::error!(
 			"{}: Undefined tag named \"{xml_tag_name}\"",
 			ctx.doc_params.path.get_str()
 		);
-		return Ok(()); // not critical
+		return Ok(Default::default()); // not critical
 	};
 
 	let template_params: RcStrMap = attribs.iter().map(|a| (a.attrib.clone(), a.value.clone())).collect();
 
 	// parse template body
-	let res = parse_widget_other_internal(&template, TemplateParams::from(template_params), file, ctx, parent_id)?;
+	let mut res = parse_widget_other_internal(&template, TemplateParams::from(template_params), file, ctx, parent_id)?;
 
 	if let Some(children_parent_id) = res.template_children_parent_id {
-		let _ = parse_children(file, ctx, node, children_parent_id)?;
+		res = parse_children(file, ctx, node, children_parent_id)?;
 	}
 
-	Ok(())
+	Ok(res)
 }
 
 fn strip_starting_slash(input: &str) -> &str {
@@ -1277,10 +1277,10 @@ fn parse_child<'a>(
 		"" => {
 			(Default::default(), None) /* ignore */
 		}
-		other_tag_name => {
-			parse_widget_other(other_tag_name, file, ctx, child_node, parent_id, &attribs)?;
-			(Default::default(), None)
-		}
+		other_tag_name => (
+			parse_widget_other(other_tag_name, file, ctx, child_node, parent_id, &attribs)?,
+			None,
+		),
 	};
 
 	// check for custom attributes (if the callback is set)

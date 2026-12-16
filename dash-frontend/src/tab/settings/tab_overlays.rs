@@ -118,13 +118,19 @@ fn get_cities(region: &str) -> Vec<list::Cell> {
 
 impl State {
 	pub fn mount(par: SettingsMountParams) -> anyhow::Result<State> {
-		let c = options_category(par.mp, par.id_parent, "APP_SETTINGS.OVERLAYS", "@/dashboard/window.svg")?;
+		let c = options_category(
+			par.mp,
+			par.id_parent,
+			"APP_SETTINGS.OVERLAYS",
+			"@/dashboard/window.svg",
+			0,
+		)?;
 
 		let tasks = Tasks::new();
 
 		// Keyboard
 		{
-			let c = options_category(par.mp, c, "DEFINITIONS.KEYBOARD", "@/dashboard/keyboard.svg")?;
+			let c = options_category(par.mp, c, "DEFINITIONS.KEYBOARD", "@/dashboard/keyboard.svg", 1)?;
 			options_dropdown::<wlx_common::config::AltModifier>(par.mp, c, &SettingType::KeyboardMiddleClick)?;
 			options_dropdown::<wlx_common::keyboard::KeyboardModel>(par.mp, c, &SettingType::KeyboardModel)?;
 
@@ -139,7 +145,7 @@ impl State {
 
 		// Watch
 		{
-			let c = options_category(par.mp, c, "APP_SETTINGS.WATCH", "@/dashboard/watch.svg")?;
+			let c = options_category(par.mp, c, "APP_SETTINGS.WATCH", "@/dashboard/watch.svg", 1)?;
 			options_checkbox(par.mp, c, SettingType::EnableWatch)?;
 			options_checkbox(par.mp, c, SettingType::SetsOnWatch)?;
 			options_range_f32(
@@ -178,7 +184,13 @@ impl State {
 
 		// Custom overlays
 		{
-			let c = options_category(par.mp, c, "APP_SETTINGS.CUSTOM_OVERLAYS", "@/dashboard/magic_wand.svg")?;
+			let c = options_category(
+				par.mp,
+				c,
+				"APP_SETTINGS.CUSTOM_OVERLAYS",
+				"@/dashboard/magic_wand.svg",
+				1,
+			)?;
 
 			wgui_simple::create_button(wgui_simple::CreateButtonParams {
 				id_parent: c,
@@ -199,7 +211,7 @@ impl State {
 
 		// Misc
 		{
-			let c = options_category(par.mp, c, "APP_SETTINGS.MISC", "@/dashboard/settings.svg")?;
+			let c = options_category(par.mp, c, "APP_SETTINGS.MISC", "@/dashboard/settings.svg", 1)?;
 			options_slider(par.mp, c, SettingType::DefaultCurvature, 0.0, 0.5, 0.05)?; // min, max, step
 			options_slider(par.mp, c, SettingType::DefaultOpacity, 0.05, 1.0, 0.05)?; // min, max, step
 			options_slider(par.mp, c, SettingType::DefaultOverlayScale, 0.7, 1.5, 0.05)?; // min, max, step

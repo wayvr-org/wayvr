@@ -32,14 +32,12 @@
 		"BLENDING_ADDITIVE": "加法混合",
 		"BLOCK_INPUT": "屏蔽游戏输入",
 		"CURVATURE": "曲率",
-		"DELETE": "长按将其从当前套装中移除",
 		"DISABLE_GRAB": "禁用抓取",
 		"GLOBAL": "始终可见",
 		"HINT_POINT_WINDOW": "指向窗口以更改其参数。\n完成后，点击右侧按钮退出编辑模式。",
 		"INTERPOLATION": "插值",
 		"KEYBOARD": "键盘",
 		"LEAVE": "退出编辑模式",
-		"LOCK_INTERACTION": "锁定交互",
 		"MOVE_PRESS_AND_DRAG": "移动 (按下并拖拽)",
 		"OPACITY": "不透明度",
 		"POS_ANCHORED": "同步移动：随套装一起移动。默认。",
@@ -50,7 +48,17 @@
 		"POSITIONING": "位置设定",
 		"RESIZE_PRESS_AND_DRAG": "调整大小（按住并拖动）",
 		"RESIZE_CORNER": "拖动以调整大小",
-		"POS_FLOATING": "悬浮：独立移动，随锚点保存。"
+		"POS_FLOATING": "悬浮：独立移动，随锚点保存。",
+		"MISC": "杂项",
+		"GENERAL": "通用",
+		"APPEARANCE": "外观",
+		"VARIOUS": "杂项",
+		"FOLLOW_HEAD": "跟随头部",
+		"LEFT_HAND": "左手",
+		"RIGHT_HAND": "右手",
+		"REMOVE": "移除",
+		"GRABBING": "抓取",
+		"INTERACTION": "交互"
 	},
 	"DEFINITIONS": {
 		"ANCHORED": "同步移动",
@@ -183,5 +191,8 @@
 		"SELECT_SCREEN_CAST_FOR": "为显示器 {DISPLAY} 选择屏幕投射",
 		"CANNOT_CAPTURE_KBD_MOUSE": "无法初始化键盘/鼠标捕获！\n请检查您的用户是否在 'input' 组中。",
 		"WE_ARE_GRABBING": "WayVR 正在接管你的键盘和鼠标！\n按 Super+Z 释放。"
-	}
+	},
+	"LOCKED": "锁定",
+	"UNLOCKED": "未锁定",
+	"ENABLED": "已启用"
 }

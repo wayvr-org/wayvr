@@ -50,14 +50,12 @@
 		"BLENDING_ADDITIVE": "Additiv blandning",
 		"BLOCK_INPUT": "Blockera spel-input",
 		"CURVATURE": "Krökning",
-		"DELETE": "Håll inne för att ta bort från nuvarande set",
 		"DISABLE_GRAB": "Inaktivera grepp",
 		"GLOBAL": "Alltid synlig",
 		"HINT_POINT_WINDOW": "Peka på ett fönster för att ändra dess parametrar.\nNär du är klar, lämna redigeringsläget via knappen till höger.",
 		"INTERPOLATION": "Interpolation",
 		"KEYBOARD": "Tangentbord",
 		"LEAVE": "Lämna redigeringsläge",
-		"LOCK_INTERACTION": "Lås interaktion",
 		"MOUSE": {
 			"FLIP180": "Speglad 180°",
 			"FLIP270": "Speglad 270°",
@@ -92,7 +90,17 @@
 			"SPLIT_TOP_BOTTOM": "TOPP→BOTTEN",
 			"TITLE": "3D-stereoläge"
 		},
-		"POS_FLOATING": "Flytande: Flyttas oberoende, sparas med ankaret."
+		"POS_FLOATING": "Flytande: Flyttas oberoende, sparas med ankaret.",
+		"MISC": "Övrigt",
+		"GENERAL": "Allmänt",
+		"APPEARANCE": "Utseende",
+		"VARIOUS": "Övrigt",
+		"FOLLOW_HEAD": "Följ huvud",
+		"LEFT_HAND": "Vänster hand",
+		"RIGHT_HAND": "Höger hand",
+		"REMOVE": "Ta bort",
+		"GRABBING": "Greppning",
+		"INTERACTION": "Interaktion"
 	},
 	"ALTTAB": {
 		"RELEASE_TO_FOCUS": "Sikta på en app och släpp Super för att fokusera på den.",
@@ -183,5 +191,8 @@
 		"SELECT_SCREEN_CAST_FOR": "Välj skärmdelning för display {DISPLAY}",
 		"CANNOT_CAPTURE_KBD_MOUSE": "Kunde inte initiera fångst av tangentbord/mus!\nKontrollera att din användare tillhör gruppen 'input'.",
 		"WE_ARE_GRABBING": "WayVR styr nu ditt tangentbord och din mus!\nTryck Super+Z för att släppa."
-	}
+	},
+	"LOCKED": "Låst",
+	"UNLOCKED": "Upplåst",
+	"ENABLED": "Aktiverad"
 }

@@ -2,8 +2,8 @@ use crate::{
 	assets::AssetPathRc,
 	color::{WguiColor, WguiColorName},
 	components::{
-		Component, ComponentBase, ComponentTrait, DestroyData, RefreshData,
-		button::{self, ComponentButton},
+		self, Component, ComponentBase, ComponentTrait, DestroyData, RefreshData,
+		button::{self, ComponentButton, HoverEffect},
 	},
 	event::CallbackDataCommon,
 	i18n::Translation,
@@ -22,8 +22,9 @@ use taffy::{
 
 pub struct Entry {
 	pub sprite_src: Option<AssetPathRc>,
-	pub text: Translation,
+	pub text: Option<Translation>,
 	pub name: Rc<str>,
+	pub tooltip: Option<components::tooltip::TooltipInfo>,
 }
 
 pub enum TabsType {
@@ -111,6 +112,10 @@ impl ComponentTabs {
 	pub fn on_select(&self, callback: TabSelectCallback) {
 		self.state.borrow_mut().on_select = Some(callback);
 	}
+
+	pub fn select_entry(&self, common: &mut CallbackDataCommon, name: &str) {
+		self.state.borrow_mut().select_entry(common, &name.into());
+	}
 }
 
 pub fn construct(ess: &mut ConstructEssentials, params: Params) -> anyhow::Result<(WidgetPair, Rc<ComponentTabs>)> {
@@ -124,6 +129,7 @@ pub fn construct(ess: &mut ConstructEssentials, params: Params) -> anyhow::Resul
 	};
 	style.flex_wrap = taffy::FlexWrap::NoWrap;
 	style.align_items = Some(AlignItems::CENTER);
+	style.gap = length(2.0_f32);
 	style.padding = length(4.0_f32);
 
 	let (root, _) = ess.layout.add_child(
@@ -161,7 +167,7 @@ pub fn construct(ess: &mut ConstructEssentials, params: Params) -> anyhow::Resul
 				parent: root.id,
 			},
 			button::Params {
-				text: Some(entry.text),
+				text: entry.text,
 				sprite_src,
 				style: taffy::Style {
 					min_size: button_min_size,
@@ -176,6 +182,8 @@ pub fn construct(ess: &mut ConstructEssentials, params: Params) -> anyhow::Resul
 				hover_border_color: params.hover_border_color,
 				sticky_color: params.sticky_color,
 				sticky_border_color: params.sticky_border_color,
+				tooltip: entry.tooltip,
+				hover_effect: HoverEffect::None,
 				..Default::default()
 			},
 		)?;

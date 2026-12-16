@@ -32,14 +32,12 @@
 		"BLENDING_ADDITIVE": "Mezcla aditiva",
 		"BLOCK_INPUT": "Bloquear entrada del juego",
 		"CURVATURE": "Curvatura",
-		"DELETE": "Mantén presionado para eliminar del set actual",
 		"DISABLE_GRAB": "Desactivar agarre",
 		"GLOBAL": "Siempre visible",
 		"HINT_POINT_WINDOW": "Apunta a una ventana para cambiar sus parámetros.\nCuando termines, sal del modo edición usando el botón de la derecha.",
 		"INTERPOLATION": "Interpolación",
 		"KEYBOARD": "Teclado",
 		"LEAVE": "Salir del modo edición",
-		"LOCK_INTERACTION": "Bloquear interacción",
 		"MOVE_PRESS_AND_DRAG": "Mover (presiona y arrastra)",
 		"OPACITY": "Opacidad",
 		"POS_ANCHORED": "Anclado: Se mueve junto con el set. Por defecto.",
@@ -50,7 +48,17 @@
 		"POSITIONING": "Posicionamiento",
 		"RESIZE_PRESS_AND_DRAG": "Redimensionar (presiona y arrastra)",
 		"RESIZE_CORNER": "Arrastrar para redimensionar",
-		"POS_FLOATING": "Flotante: Se mueve independientemente, se guarda con el ancla."
+		"POS_FLOATING": "Flotante: Se mueve independientemente, se guarda con el ancla.",
+		"MISC": "Miscelánea",
+		"GENERAL": "General",
+		"APPEARANCE": "Apariencia",
+		"VARIOUS": "Varios",
+		"FOLLOW_HEAD": "Seguir cabeza",
+		"LEFT_HAND": "Mano izquierda",
+		"RIGHT_HAND": "Mano derecha",
+		"REMOVE": "Eliminar",
+		"GRABBING": "Agarre",
+		"INTERACTION": "Interacción"
 	},
 	"DEFINITIONS": {
 		"ANCHORED": "Anclado",
@@ -183,5 +191,8 @@
 		"SELECT_SCREEN_CAST_FOR": "Seleccionar transmisión de pantalla para la pantalla {DISPLAY}",
 		"CANNOT_CAPTURE_KBD_MOUSE": "¡No se pudo inicializar la captura de teclado/ratón!\nComprueba que tu usuario esté en el grupo 'input'.",
 		"WE_ARE_GRABBING": "¡WayVR tiene el control de tu teclado y ratón!\nPulsa Super+Z para liberarlos."
-	}
+	},
+	"LOCKED": "Bloqueado",
+	"UNLOCKED": "Desbloqueado",
+	"ENABLED": "Activado"
 }
