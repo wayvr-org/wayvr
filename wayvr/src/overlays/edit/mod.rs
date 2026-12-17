@@ -97,6 +97,10 @@ struct EditWidgets {
     id_tab_misc: WidgetID,
 
     // settings
+    cb_additive: Rc<ComponentCheckbox>,
+    cb_align_to_hmd: Rc<ComponentCheckbox>,
+    cb_block_input: Rc<ComponentCheckbox>,
+    cb_global: Rc<ComponentCheckbox>,
     cb_stereo_adjust_mouse: Rc<ComponentCheckbox>,
     cb_stereo_full_frame: Rc<ComponentCheckbox>,
     tabs_grabbing: Rc<ComponentTabs>,
@@ -155,7 +159,7 @@ impl EditModeState {
 type EditModeWrapPanel = GuiPanel<EditModeState>;
 
 impl EditModeWrapPanel {
-    fn update(&mut self) -> anyhow::Result<()> {
+    fn update(&mut self) {
         let layout = &mut self.layout;
         for task in self.state.local_tasks.drain() {
             match task {
@@ -164,8 +168,6 @@ impl EditModeWrapPanel {
                 }
             }
         }
-
-        Ok(())
     }
 }
 
@@ -261,7 +263,7 @@ impl OverlayBackend for EditModeBackendWrapper {
         self.panel.resume(app)
     }
     fn should_render(&mut self, app: &mut crate::state::AppState) -> anyhow::Result<ShouldRender> {
-        self.panel.update()?;
+        self.panel.update();
 
         {
             let mut local_tasks = self.panel.state.tasks.borrow_mut();
@@ -606,41 +608,28 @@ fn make_edit_panel(app: &mut AppState) -> anyhow::Result<EditModeWrapPanel> {
         .local_tasks
         .push(LocalTask::SetTabType(current_tab));
 
-    let tabs_categories = panel
-        .parser_state
-        .fetch_component_as::<ComponentTabs>("tabs_categories")?;
+    let id_tab_appearance = panel.parser_state.get_widget_id("tab_appearance")?;
+    let id_tab_general = panel.parser_state.get_widget_id("tab_general")?;
+    let id_tab_misc = panel.parser_state.get_widget_id("tab_misc")?;
 
-    let tabs_positioning = panel
-        .parser_state
-        .fetch_component_as::<ComponentTabs>("tabs_positioning")?;
-    let tabs_stereo = panel
-        .parser_state
-        .fetch_component_as::<ComponentTabs>("tabs_stereo")?;
-    let tabs_grabbing = panel
-        .parser_state
-        .fetch_component_as::<ComponentTabs>("tabs_grabbing")?;
-    let tabs_interaction = panel
-        .parser_state
-        .fetch_component_as::<ComponentTabs>("tabs_interaction")?;
-    let cb_stereo_full_frame = panel
-        .parser_state
-        .fetch_component_as::<ComponentCheckbox>("cb_stereo_full_frame")?;
-    let cb_stereo_adjust_mouse = panel
-        .parser_state
-        .fetch_component_as::<ComponentCheckbox>("cb_stereo_adjust_mouse")?;
-
+    let ps = &mut panel.parser_state;
     let widgets = EditWidgets {
-        cb_stereo_adjust_mouse,
-        cb_stereo_full_frame,
-        id_tab_appearance: panel.parser_state.get_widget_id("tab_appearance")?,
-        id_tab_general: panel.parser_state.get_widget_id("tab_general")?,
-        id_tab_misc: panel.parser_state.get_widget_id("tab_misc")?,
-        tabs_categories,
-        tabs_grabbing,
-        tabs_interaction,
-        tabs_positioning,
-        tabs_stereo,
         current_tab,
+        tabs_categories: ps.fetch_component_as::<ComponentTabs>("tabs_categories")?,
+        id_tab_general,
+        id_tab_appearance,
+        id_tab_misc,
+        cb_additive: ps.fetch_component_as::<ComponentCheckbox>("cb_additive")?,
+        cb_align_to_hmd: ps.fetch_component_as::<ComponentCheckbox>("cb_align_to_hmd")?,
+        cb_block_input: ps.fetch_component_as::<ComponentCheckbox>("cb_block_input")?,
+        cb_global: ps.fetch_component_as::<ComponentCheckbox>("cb_global")?,
+        cb_stereo_adjust_mouse: ps
+            .fetch_component_as::<ComponentCheckbox>("cb_stereo_adjust_mouse")?,
+        cb_stereo_full_frame: ps.fetch_component_as::<ComponentCheckbox>("cb_stereo_full_frame")?,
+        tabs_grabbing: ps.fetch_component_as::<ComponentTabs>("tabs_grabbing")?,
+        tabs_interaction: ps.fetch_component_as::<ComponentTabs>("tabs_interaction")?,
+        tabs_positioning: ps.fetch_component_as::<ComponentTabs>("tabs_positioning")?,
+        tabs_stereo: ps.fetch_component_as::<ComponentTabs>("tabs_stereo")?,
     };
 
     panel.state.widgets = Some(widgets);
@@ -653,11 +642,8 @@ fn make_edit_panel(app: &mut AppState) -> anyhow::Result<EditModeWrapPanel> {
         &["none", "pos", "alpha", "curve", "stereo", "mouse"],
     )?;
 
-    set_up_checkbox(&mut panel, "additive_box", cb_assign_additive)?;
-    set_up_checkbox(&mut panel, "align_box", cb_assign_align)?;
     set_up_checkbox(&mut panel, "global_box", cb_assign_global)?;
     set_up_checkbox(&mut panel, "angle_fade_box", cb_assign_angle_fade)?;
-    set_up_checkbox(&mut panel, "block_input_box", cb_assign_block_input)?;
     set_up_checkbox(
         &mut panel,
         "stereo_full_frame_box",
@@ -683,29 +669,56 @@ fn str_to_bool(s: &str) -> bool {
     s != "0"
 }
 
-fn handle_tabs_bool<T: Fn(&mut OverlayWindowState, /* flag */ bool) + Send + 'static + Clone>(
+type BoolSelFunc = fn(&mut OverlayWindowState) -> &mut bool;
+
+fn set_bool_flag(id: OverlayID, tasks: &Rc<RefCell<TaskContainer>>, func: BoolSelFunc, flag: bool) {
+    tasks
+        .borrow_mut()
+        .enqueue(TaskType::Overlay(OverlayTask::Modify(
+            OverlaySelector::Id(id),
+            Box::new(move |_app, owc| {
+                let state = owc.active_state.as_mut().unwrap(); //want panic
+                *func(state) = flag;
+            }),
+        )));
+}
+
+fn handle_tabs_bool(
     com: &mut CallbackDataCommon<'_>,
     tasks: &Rc<RefCell<TaskContainer>>,
     id: OverlayID,
     tabs: &Rc<ComponentTabs>,
-    cur_state: bool,
-    func: T,
+    ows: &mut OverlayWindowState,
+    func: BoolSelFunc,
 ) {
+    let cur_state = *func(ows);
     tabs.select_entry(com, bool_to_str(cur_state), false);
     tabs.on_select({
         let tasks = tasks.clone();
         Rc::new(move |_, e| {
             let flag = str_to_bool(&e.name);
-            let func = func.clone();
-            tasks
-                .borrow_mut()
-                .enqueue(TaskType::Overlay(OverlayTask::Modify(
-                    OverlaySelector::Id(id),
-                    Box::new(move |_app, owc| {
-                        let state = owc.active_state.as_mut().unwrap(); //want panic
-                        func(state, flag);
-                    }),
-                )));
+            set_bool_flag(id, &tasks, func, flag);
+            Ok(())
+        })
+    });
+}
+
+fn handle_checkbox(
+    com: &mut CallbackDataCommon<'_>,
+    tasks: &Rc<RefCell<TaskContainer>>,
+    id: OverlayID,
+    cb: &Rc<ComponentCheckbox>,
+    ows: &mut OverlayWindowState,
+    func: BoolSelFunc,
+) {
+    let cur_state = *func(ows);
+    cb.set_checked(com, cur_state);
+    cb.on_toggle({
+        let tasks = tasks.clone();
+        Box::new(move |_, e| {
+            let func = func;
+            let flag = e.checked;
+            set_bool_flag(id, &tasks, func, flag);
             Ok(())
         })
     });
@@ -741,10 +754,8 @@ fn reset_panel(
         &tasks,
         id,
         &widgets.tabs_grabbing,
-        state.grabbable,
-        |state, n| {
-            state.grabbable = n;
-        },
+        state,
+        |state| &mut state.grabbable,
     );
 
     handle_tabs_bool(
@@ -752,16 +763,31 @@ fn reset_panel(
         &tasks,
         id,
         &widgets.tabs_interaction,
-        state.interactable,
-        |state, n| {
-            state.interactable = n;
-        },
+        state,
+        |state| &mut state.interactable,
     );
 
-    let c = panel
-        .parser_state
-        .fetch_component_as::<ComponentButton>("top_grab")?;
-    c.set_sticky_state(&mut com, !state.grabbable);
+    handle_checkbox(
+        &mut com,
+        &tasks,
+        id,
+        &widgets.cb_align_to_hmd,
+        state,
+        |state| &mut state.align_to_hmd,
+    );
+
+    handle_checkbox(
+        &mut com,
+        &tasks,
+        id,
+        &widgets.cb_block_input,
+        state,
+        |state| &mut state.block_input,
+    );
+
+    handle_checkbox(&mut com, &tasks, id, &widgets.cb_additive, state, |state| {
+        &mut state.additive
+    });
 
     let c = panel
         .parser_state
@@ -780,16 +806,6 @@ fn reset_panel(
 
     let c = panel
         .parser_state
-        .fetch_component_as::<ComponentCheckbox>("additive_box")?;
-    c.set_checked(&mut com, state.additive);
-
-    let c = panel
-        .parser_state
-        .fetch_component_as::<ComponentCheckbox>("align_box")?;
-    c.set_checked(&mut com, state.align_to_hmd);
-
-    let c = panel
-        .parser_state
         .fetch_component_as::<ComponentCheckbox>("global_box")?;
     c.set_checked(&mut com, owc.global);
 
@@ -797,11 +813,6 @@ fn reset_panel(
         .parser_state
         .fetch_component_as::<ComponentCheckbox>("angle_fade_box")?;
     c.set_checked(&mut com, state.angle_fade);
-
-    let c = panel
-        .parser_state
-        .fetch_component_as::<ComponentCheckbox>("block_input_box")?;
-    c.set_checked(&mut com, state.block_input);
 
     panel.state.pos.reset(&mut com, &state.positioning.into());
     panel.state.tabs.reset(&mut com);
@@ -897,17 +908,6 @@ fn cb_assign_curve(_app: &mut AppState, owc: &mut OverlayWindowConfig, curvature
     };
 }
 
-const fn cb_assign_additive(_app: &mut AppState, owc: &mut OverlayWindowConfig, additive: bool) {
-    owc.dirty = true;
-    owc.active_state.as_mut().unwrap().additive = additive;
-}
-
-const fn cb_assign_align(_app: &mut AppState, owc: &mut OverlayWindowConfig, align: bool) {
-    owc.dirty = true;
-    let active_state = owc.active_state.as_mut().unwrap();
-    active_state.align_to_hmd = align;
-}
-
 const fn cb_assign_global(_app: &mut AppState, owc: &mut OverlayWindowConfig, global: bool) {
     owc.global = global;
 }
@@ -918,14 +918,6 @@ const fn cb_assign_angle_fade(
     angle_fade: bool,
 ) {
     owc.active_state.as_mut().unwrap().angle_fade = angle_fade;
-}
-
-const fn cb_assign_block_input(
-    _app: &mut AppState,
-    owc: &mut OverlayWindowConfig,
-    block_input: bool,
-) {
-    owc.active_state.as_mut().unwrap().block_input = block_input;
 }
 
 fn cb_assign_stereo_full_frame(
