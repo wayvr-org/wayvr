@@ -108,6 +108,10 @@
                 <label translation="EDIT_MODE.CURVATURE" />
                 <Slider id="slider_curve" width="200" height="16" min_value="0" max_value="0.5" value="0.15" step="0.01" />
               </RectBg>
+
+              <RectBg>
+                <CheckBox id="cb_additive" translation="EDIT_MODE.BLENDING_ADDITIVE" tooltip="EDIT_MODE.ALPHA_BLEND_MODE" />
+              </RectBg>
             </div>
 
             <!-- MISC TAB -->
@@ -120,8 +124,8 @@
                   <Tab name="topbottom" sprite_src_builtin="@/edit/3d_topbottom.svg" tooltip="EDIT_MODE.STEREO_3D_MODE.SPLIT_TOP_BOTTOM" />
                   <Tab name="bottomtop" sprite_src_builtin="@/edit/3d_bottomtop.svg" tooltip="EDIT_MODE.STEREO_3D_MODE.SPLIT_BOTTOM_TOP" />
                 </Tabs>
-                <CheckBox id="cb_stereo_full_frame" translation="EDIT_MODE.STEREO_3D_MODE.FULL_FRAME" tooltip_side="top" />
-                <CheckBox id="cb_stereo_adjust_mouse" translation="EDIT_MODE.STEREO_3D_MODE.ADJUST_MOUSE" tooltip_side="top" />
+                <CheckBox id="cb_stereo_full_frame" translation="EDIT_MODE.STEREO_3D_MODE.FULL_FRAME" />
+                <CheckBox id="cb_stereo_adjust_mouse" translation="EDIT_MODE.STEREO_3D_MODE.ADJUST_MOUSE" />
               </TabsHelper>
               <div flex_direction="column" gap="8">
                 <RectBg>
@@ -188,8 +192,6 @@
               </div>
               <div id="tab_alpha" display="none" height="100" padding="8" gap="8" justify_content="center" align_items="center">
                 <div width="100%" padding="8" gap="8" justify_content="center" align_items="center">
-                  <CheckBox id="additive_box" translation="EDIT_MODE.BLENDING_ADDITIVE" tooltip="EDIT_MODE.ALPHA_BLEND_MODE" tooltip_side="bottom" />
-                  <CheckBox id="angle_fade_box" translation="EDIT_MODE.ANGLE_FADE" tooltip="EDIT_MODE.ANGLE_FADE_HELP" tooltip_side="bottom" />
                 </div>
               </div>
               <div id="tab_curve" display="none" height="100" flex_direction="column">
@@ -210,7 +212,7 @@
     <!-- limbo -->
     <div display="none">
       <!-- <BarButton sticky="0" id="top_lock" sprite_src_builtin="@/edit/lock_open.svg" tooltip="EDIT_MODE.LOCK_INTERACTION" release="::EditModeToggleLock" /> -->
-      <BarButton sticky="1" id="top_grab" sprite_src_builtin="@/edit/disable-grab.svg" tooltip="EDIT_MODE.DISABLE_GRAB" release="::EditModeToggleGrab" />
+      <!-- <BarButton sticky="1" id="top_grab" sprite_src_builtin="@/edit/disable-grab.svg" tooltip="EDIT_MODE.DISABLE_GRAB" release="::EditModeToggleGrab" /> -->
       <BarButton sticky="0" id="top_pos" sprite_src_builtin="@/edit/anchor.svg" tooltip="EDIT_MODE.POSITIONING" release="::EditModeTab pos" />
       <BarButton sticky="0" id="top_alpha" sprite_src_builtin="@/edit/fade.svg" tooltip="EDIT_MODE.OPACITY" release="::EditModeTab alpha" />
       <BarButton sticky="0" id="top_curve" sprite_src_builtin="@/edit/curve.svg" tooltip="EDIT_MODE.ADJUST_CURVATURE" release="::EditModeTab curve" />
@@ -239,8 +241,10 @@
       <CheckBox id="stereo_full_frame_box" translation="EDIT_MODE.STEREO_3D_MODE.FULL_FRAME" tooltip_side="top" />
       <CheckBox id="stereo_adjust_mouse_box" translation="EDIT_MODE.STEREO_3D_MODE.ADJUST_MOUSE" tooltip_side="top" />
       <CheckBox id="global_box" translation="EDIT_MODE.GLOBAL" tooltip_side="bottom" />
-      <CheckBox id="align_box" translation="EDIT_MODE.ALIGN_TO_HMD" tooltip_side="bottom" />
-      <CheckBox id="block_input_box" translation="EDIT_MODE.BLOCK_INPUT" tooltip_side="bottom" />
+      <!-- <CheckBox id="align_box" translation="EDIT_MODE.ALIGN_TO_HMD" tooltip_side="bottom" /> -->
+      <!-- <CheckBox id="block_input_box" translation="EDIT_MODE.BLOCK_INPUT" tooltip_side="bottom" /> -->
+      <!-- <CheckBox id="additive_box" translation="EDIT_MODE.BLENDING_ADDITIVE" tooltip="EDIT_MODE.ALPHA_BLEND_MODE" tooltip_side="bottom" /> -->
+      <CheckBox id="angle_fade_box" translation="EDIT_MODE.ANGLE_FADE" tooltip="EDIT_MODE.ANGLE_FADE_HELP" tooltip_side="bottom" />
     </div>
     
   </elements>

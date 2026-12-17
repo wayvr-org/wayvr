@@ -42,6 +42,7 @@ pub fn parse_component_tabs<'a>(
 
 	for pair in attribs {
 		let (key, value) = (pair.attrib.as_ref(), pair.value.as_ref());
+		#[allow(clippy::single_match_else)]
 		match key {
 			"type" => match value {
 				"horizontal" => tabs_type = TabsType::Horizontal,
