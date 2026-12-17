@@ -92,13 +92,13 @@ impl ComponentTrait for ComponentTabs {
 }
 
 impl State {
-	fn select_entry(&mut self, common: &mut CallbackDataCommon, name: &Rc<str>) {
+	fn select_entry(&mut self, common: &mut CallbackDataCommon, name: &Rc<str>, dispatch: bool) {
 		for entry in &self.mounted_entries {
 			entry.button.set_sticky_state(common, *entry.name == **name);
 		}
 		self.selected_entry_name = name.clone();
 
-		if let Some(on_select) = self.on_select.clone() {
+		if dispatch && let Some(on_select) = self.on_select.clone() {
 			let evt = TabSelectEvent { name: name.clone() };
 			common.alterables.dispatch(Box::new(move |common| {
 				(*on_select)(common, evt)?;
@@ -113,8 +113,8 @@ impl ComponentTabs {
 		self.state.borrow_mut().on_select = Some(callback);
 	}
 
-	pub fn select_entry(&self, common: &mut CallbackDataCommon, name: &str) {
-		self.state.borrow_mut().select_entry(common, &name.into());
+	pub fn select_entry(&self, common: &mut CallbackDataCommon, name: &str, dispatch: bool) {
+		self.state.borrow_mut().select_entry(common, &name.into(), dispatch);
 	}
 }
 
@@ -209,7 +209,7 @@ pub fn construct(ess: &mut ConstructEssentials, params: Params) -> anyhow::Resul
 			let entry_name = entry.name.clone();
 			let state = state.clone();
 			Rc::new(move |common, _| {
-				state.borrow_mut().select_entry(common, &entry_name);
+				state.borrow_mut().select_entry(common, &entry_name, true);
 				Ok(())
 			})
 		});
