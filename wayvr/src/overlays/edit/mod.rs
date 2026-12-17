@@ -12,8 +12,8 @@ use slotmap::Key;
 use strum::{AsRefStr, EnumString};
 use wgui::{
     components::{
-        ComponentTrait, button::ComponentButton, checkbox::ComponentCheckbox,
-        slider::ComponentSlider, tabs::ComponentTabs,
+        button::ComponentButton, checkbox::ComponentCheckbox, slider::ComponentSlider,
+        tabs::ComponentTabs,
     },
     event::{CallbackDataCommon, EventCallback, StyleSetRequest},
     i18n::Translation,
@@ -23,7 +23,10 @@ use wgui::{
     task::Tasks,
     widget::EventResult,
 };
-use wlx_common::overlays::{BackendAttrib, BackendAttribValue, MouseTransform, StereoMode};
+use wlx_common::{
+    overlays::{BackendAttrib, BackendAttribValue, MouseTransform, StereoMode},
+    windowing::OverlayWindowState,
+};
 
 use crate::{
     attrib_value,
@@ -36,7 +39,6 @@ use crate::{
         button::{BUTTON_EVENT_SUFFIX, BUTTON_EVENTS},
     },
     overlays::edit::{
-        lock::InteractLockHandler,
         mouse::new_mouse_tab_handler,
         pos::{PosTabState, new_pos_tab_handler},
         sprite_tab::SpriteTabHandler,
@@ -52,7 +54,6 @@ use crate::{
     },
 };
 
-mod lock;
 mod mouse;
 mod pos;
 mod sprite_tab;
@@ -85,24 +86,23 @@ enum LocalTask {
     SetTabType(TabType),
 }
 
-#[derive(Default)]
 struct EditWidgets {
     current_tab: TabType,
 
-    id_tabs_categories: WidgetID,
+    tabs_categories: Rc<ComponentTabs>,
 
     // top tabs
     id_tab_general: WidgetID,
     id_tab_appearance: WidgetID,
     id_tab_misc: WidgetID,
 
-    // option tabs
-    id_tabs_stereo: WidgetID,
-    id_tabs_positioning: WidgetID,
-    id_tabs_grabbing: WidgetID,
-    id_tabs_interaction: WidgetID,
-    id_cb_stereo_full_frame: WidgetID,
-    id_cb_stereo_adjust_mouse: WidgetID,
+    // settings
+    cb_stereo_adjust_mouse: Rc<ComponentCheckbox>,
+    cb_stereo_full_frame: Rc<ComponentCheckbox>,
+    tabs_grabbing: Rc<ComponentTabs>,
+    tabs_interaction: Rc<ComponentTabs>,
+    tabs_positioning: Rc<ComponentTabs>,
+    tabs_stereo: Rc<ComponentTabs>,
 }
 
 struct EditModeState {
@@ -111,27 +111,31 @@ struct EditModeState {
 
     id: Rc<RefCell<OverlayID>>,
     tabs: ButtonPaneTabSwitcher,
-    lock: InteractLockHandler,
     pos: SpriteTabHandler<PosTabState>,
     stereo: SpriteTabHandler<StereoMode>,
     mouse: SpriteTabHandler<MouseTransform>,
     resize: ResizeState,
 
-    widgets: EditWidgets,
+    // FIXME: late initialization
+    widgets: Option<EditWidgets>,
 }
 
 impl EditModeState {
     fn switch_tab(&mut self, layout: &mut Layout, tab_type: TabType) {
-        self.widgets.current_tab = tab_type;
+        let Some(widgets) = &mut self.widgets else {
+            return;
+        };
+
+        widgets.current_tab = tab_type;
 
         let set_visible = |id: WidgetID, target: TabType| {
             let task = LayoutTask::SetWidgetVisible(id, tab_type == target);
             layout.tasks.push(task);
         };
 
-        set_visible(self.widgets.id_tab_general, TabType::General);
-        set_visible(self.widgets.id_tab_appearance, TabType::Appearance);
-        set_visible(self.widgets.id_tab_misc, TabType::Misc);
+        set_visible(widgets.id_tab_general, TabType::General);
+        set_visible(widgets.id_tab_appearance, TabType::Appearance);
+        set_visible(widgets.id_tab_misc, TabType::Misc);
     }
 
     fn resize_end(&mut self, app: &mut AppState) {
@@ -431,7 +435,6 @@ fn make_edit_panel(app: &mut AppState) -> anyhow::Result<EditModeWrapPanel> {
         id: Rc::new(RefCell::new(OverlayID::null())),
         tasks: Rc::new(RefCell::new(TaskContainer::new())),
         tabs: ButtonPaneTabSwitcher::default(),
-        lock: InteractLockHandler::default(),
         pos: SpriteTabHandler::default(),
         stereo: SpriteTabHandler::default(),
         mouse: SpriteTabHandler::default(),
@@ -462,17 +465,6 @@ fn make_edit_panel(app: &mut AppState) -> anyhow::Result<EditModeWrapPanel> {
                 let button = button.clone();
 
                 let callback: EventCallback<AppState, EditModeState> = match command {
-                    "::EditModeToggleLock" => Box::new(move |common, data, app, state| {
-                        if !test_button(data) || !test_duration(&button, app) {
-                            return Ok(EventResult::Pass);
-                        }
-
-                        let sel = OverlaySelector::Id(*state.id.borrow());
-                        let task = state.lock.toggle(common);
-                        app.tasks
-                            .enqueue(TaskType::Overlay(OverlayTask::Modify(sel, task)));
-                        Ok(EventResult::Consumed)
-                    }),
                     "::EditModeToggleGrab" => Box::new(move |_common, data, app, state| {
                         if !test_button(data) || !test_duration(&button, app) {
                             return Ok(EventResult::Pass);
@@ -637,39 +629,25 @@ fn make_edit_panel(app: &mut AppState) -> anyhow::Result<EditModeWrapPanel> {
         .parser_state
         .fetch_component_as::<ComponentCheckbox>("cb_stereo_adjust_mouse")?;
 
-    {
-        let mut com = panel.layout.common();
-
-        tabs_categories.select_entry(&mut com, current_tab.as_ref());
-        tabs_categories.on_select({
-            let tasks = panel.state.local_tasks.clone();
-            Rc::new(move |_, e| {
-                tasks.push(LocalTask::SetTabType(TabType::from_str(&e.name)?));
-                Ok(())
-            })
-        });
-    }
-
     let widgets = EditWidgets {
-        id_cb_stereo_adjust_mouse: cb_stereo_adjust_mouse.base().get_id(),
-        id_cb_stereo_full_frame: cb_stereo_full_frame.base().get_id(),
+        cb_stereo_adjust_mouse,
+        cb_stereo_full_frame,
         id_tab_appearance: panel.parser_state.get_widget_id("tab_appearance")?,
         id_tab_general: panel.parser_state.get_widget_id("tab_general")?,
         id_tab_misc: panel.parser_state.get_widget_id("tab_misc")?,
-        id_tabs_categories: tabs_categories.base().get_id(),
-        id_tabs_grabbing: tabs_grabbing.base().get_id(),
-        id_tabs_interaction: tabs_interaction.base().get_id(),
-        id_tabs_positioning: tabs_positioning.base().get_id(),
-        id_tabs_stereo: tabs_stereo.base().get_id(),
+        tabs_categories,
+        tabs_grabbing,
+        tabs_interaction,
+        tabs_positioning,
+        tabs_stereo,
         current_tab,
     };
 
-    panel.state.widgets = widgets;
+    panel.state.widgets = Some(widgets);
 
     panel.state.pos = new_pos_tab_handler(&mut panel)?;
     panel.state.stereo = new_stereo_tab_handler(&mut panel)?;
     panel.state.mouse = new_mouse_tab_handler(&mut panel)?;
-    panel.state.lock = InteractLockHandler::new(&mut panel)?;
     panel.state.tabs = ButtonPaneTabSwitcher::new(
         &mut panel,
         &["none", "pos", "alpha", "curve", "stereo", "mouse"],
@@ -697,6 +675,42 @@ fn make_edit_panel(app: &mut AppState) -> anyhow::Result<EditModeWrapPanel> {
     Ok(panel)
 }
 
+const fn bool_to_str(b: bool) -> &'static str {
+    if b { "1" } else { "0" }
+}
+
+fn str_to_bool(s: &str) -> bool {
+    s != "0"
+}
+
+fn handle_tabs_bool<T: Fn(&mut OverlayWindowState, /* flag */ bool) + Send + 'static + Clone>(
+    com: &mut CallbackDataCommon<'_>,
+    tasks: &Rc<RefCell<TaskContainer>>,
+    id: OverlayID,
+    tabs: &Rc<ComponentTabs>,
+    cur_state: bool,
+    func: T,
+) {
+    tabs.select_entry(com, bool_to_str(cur_state), false);
+    tabs.on_select({
+        let tasks = tasks.clone();
+        Rc::new(move |_, e| {
+            let flag = str_to_bool(&e.name);
+            let func = func.clone();
+            tasks
+                .borrow_mut()
+                .enqueue(TaskType::Overlay(OverlayTask::Modify(
+                    OverlaySelector::Id(id),
+                    Box::new(move |_app, owc| {
+                        let state = owc.active_state.as_mut().unwrap(); //want panic
+                        func(state, flag);
+                    }),
+                )));
+            Ok(())
+        })
+    });
+}
+
 fn reset_panel(
     panel: &mut EditModeWrapPanel,
     id: OverlayID,
@@ -704,8 +718,45 @@ fn reset_panel(
 ) -> anyhow::Result<()> {
     *panel.state.id.borrow_mut() = id;
     let state = owc.active_state.as_mut().unwrap();
+    let tasks = panel.state.tasks.clone();
 
     let mut com = panel.layout.common();
+
+    let widgets = panel.state.widgets.as_ref().unwrap() /* wants panic */;
+
+    widgets
+        .tabs_categories
+        .select_entry(&mut com, widgets.current_tab.as_ref(), false);
+
+    widgets.tabs_categories.on_select({
+        let tasks = panel.state.local_tasks.clone();
+        Rc::new(move |_, e| {
+            tasks.push(LocalTask::SetTabType(TabType::from_str(&e.name)?));
+            Ok(())
+        })
+    });
+
+    handle_tabs_bool(
+        &mut com,
+        &tasks,
+        id,
+        &widgets.tabs_grabbing,
+        state.grabbable,
+        |state, n| {
+            state.grabbable = n;
+        },
+    );
+
+    handle_tabs_bool(
+        &mut com,
+        &tasks,
+        id,
+        &widgets.tabs_interaction,
+        state.interactable,
+        |state, n| {
+            state.interactable = n;
+        },
+    );
 
     let c = panel
         .parser_state
@@ -753,7 +804,6 @@ fn reset_panel(
     c.set_checked(&mut com, state.block_input);
 
     panel.state.pos.reset(&mut com, &state.positioning.into());
-    panel.state.lock.reset(&mut com, state.interactable);
     panel.state.tabs.reset(&mut com);
 
     if let Some(stereo) = attrib_value!(

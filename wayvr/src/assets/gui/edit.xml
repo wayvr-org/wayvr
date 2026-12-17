@@ -209,7 +209,7 @@
 
     <!-- limbo -->
     <div display="none">
-      <BarButton sticky="0" id="top_lock" sprite_src_builtin="@/edit/lock_open.svg" tooltip="EDIT_MODE.LOCK_INTERACTION" release="::EditModeToggleLock" />
+      <!-- <BarButton sticky="0" id="top_lock" sprite_src_builtin="@/edit/lock_open.svg" tooltip="EDIT_MODE.LOCK_INTERACTION" release="::EditModeToggleLock" /> -->
       <BarButton sticky="1" id="top_grab" sprite_src_builtin="@/edit/disable-grab.svg" tooltip="EDIT_MODE.DISABLE_GRAB" release="::EditModeToggleGrab" />
       <BarButton sticky="0" id="top_pos" sprite_src_builtin="@/edit/anchor.svg" tooltip="EDIT_MODE.POSITIONING" release="::EditModeTab pos" />
       <BarButton sticky="0" id="top_alpha" sprite_src_builtin="@/edit/fade.svg" tooltip="EDIT_MODE.OPACITY" release="::EditModeTab alpha" />
