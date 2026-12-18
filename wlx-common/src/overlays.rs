@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use idmap_derive::IntegerId;
 use serde::{Deserialize, Serialize};
+use strum::{AsRefStr, EnumString};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, IntegerId, Serialize, Deserialize)]
 pub enum ToastTopic {
