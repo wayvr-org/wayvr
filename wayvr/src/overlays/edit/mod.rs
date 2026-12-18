@@ -7,6 +7,7 @@ use std::{
     time::{Duration, Instant},
 };
 
+use anyhow::Context;
 use glam::{Vec2, vec2};
 use slotmap::Key;
 use strum::{AsRefStr, EnumString};
@@ -16,17 +17,13 @@ use wgui::{
         tabs::ComponentTabs,
     },
     event::{CallbackDataCommon, EventCallback, StyleSetRequest},
-    i18n::Translation,
     layout::{Layout, LayoutTask, WidgetID},
     parser::Fetchable,
     taffy::Display,
     task::Tasks,
     widget::EventResult,
 };
-use wlx_common::{
-    overlays::{BackendAttrib, BackendAttribValue, MouseTransform, StereoMode},
-    windowing::OverlayWindowState,
-};
+use wlx_common::overlays::{BackendAttrib, BackendAttribValue, MouseTransform, StereoMode};
 
 use crate::{
     attrib_value,
@@ -39,11 +36,10 @@ use crate::{
         button::{BUTTON_EVENT_SUFFIX, BUTTON_EVENTS},
     },
     overlays::edit::{
+        attrib::AttribTabKey,
         mouse::new_mouse_tab_handler,
         pos::{PosTabState, new_pos_tab_handler},
         sprite_tab::SpriteTabHandler,
-        stereo::{get_stereo_full_frame_translation, new_stereo_tab_handler},
-        tab::ButtonPaneTabSwitcher,
     },
     state::AppState,
     subsystem::hid::WheelDelta,
@@ -54,10 +50,10 @@ use crate::{
     },
 };
 
+pub mod attrib;
 mod mouse;
 mod pos;
 mod sprite_tab;
-mod stereo;
 pub mod tab;
 
 enum ResizeState {
@@ -99,6 +95,7 @@ struct EditWidgets {
     // settings
     cb_additive: Rc<ComponentCheckbox>,
     cb_align_to_hmd: Rc<ComponentCheckbox>,
+    cb_angle_fade: Rc<ComponentCheckbox>,
     cb_block_input: Rc<ComponentCheckbox>,
     cb_global: Rc<ComponentCheckbox>,
     cb_stereo_adjust_mouse: Rc<ComponentCheckbox>,
@@ -113,10 +110,8 @@ struct EditModeState {
     tasks: Rc<RefCell<TaskContainer>>,
     local_tasks: Tasks<LocalTask>,
 
-    id: Rc<RefCell<OverlayID>>,
-    tabs: ButtonPaneTabSwitcher,
+    id: OverlayID,
     pos: SpriteTabHandler<PosTabState>,
-    stereo: SpriteTabHandler<StereoMode>,
     mouse: SpriteTabHandler<MouseTransform>,
     resize: ResizeState,
 
@@ -434,11 +429,9 @@ impl OverlayBackend for EditModeBackendWrapper {
 #[allow(clippy::too_many_lines)]
 fn make_edit_panel(app: &mut AppState) -> anyhow::Result<EditModeWrapPanel> {
     let state = EditModeState {
-        id: Rc::new(RefCell::new(OverlayID::null())),
+        id: OverlayID::null(),
         tasks: Rc::new(RefCell::new(TaskContainer::new())),
-        tabs: ButtonPaneTabSwitcher::default(),
         pos: SpriteTabHandler::default(),
-        stereo: SpriteTabHandler::default(),
         mouse: SpriteTabHandler::default(),
         resize: ResizeState::None,
         widgets: Default::default(),
@@ -467,32 +460,6 @@ fn make_edit_panel(app: &mut AppState) -> anyhow::Result<EditModeWrapPanel> {
                 let button = button.clone();
 
                 let callback: EventCallback<AppState, EditModeState> = match command {
-                    "::EditModeToggleGrab" => Box::new(move |_common, data, app, state| {
-                        if !test_button(data) || !test_duration(&button, app) {
-                            return Ok(EventResult::Pass);
-                        }
-
-                        let sel = OverlaySelector::Id(*state.id.borrow());
-                        app.tasks.enqueue(TaskType::Overlay(OverlayTask::Modify(
-                            sel,
-                            Box::new(|_app, owc| {
-                                let state = owc.active_state.as_mut().unwrap(); //want panic
-                                state.grabbable = !state.grabbable;
-                            }),
-                        )));
-                        Ok(EventResult::Consumed)
-                    }),
-                    "::EditModeTab" => {
-                        let tab_name = args.next().unwrap().to_owned();
-                        Box::new(move |common, data, app, state| {
-                            if !test_button(data) || !test_duration(&button, app) {
-                                return Ok(EventResult::Pass);
-                            }
-
-                            state.tabs.tab_button_clicked(common, &tab_name);
-                            Ok(EventResult::Consumed)
-                        })
-                    }
                     "::EditModeSetPos" => {
                         let key = args.next().unwrap().to_owned();
                         Box::new(move |common, data, app, state| {
@@ -500,42 +467,10 @@ fn make_edit_panel(app: &mut AppState) -> anyhow::Result<EditModeWrapPanel> {
                                 return Ok(EventResult::Pass);
                             }
 
-                            let sel = OverlaySelector::Id(*state.id.borrow());
+                            let sel = OverlaySelector::Id(state.id);
                             let task = state.pos.button_clicked(common, &key);
                             app.tasks
                                 .enqueue(TaskType::Overlay(OverlayTask::Modify(sel, task)));
-                            Ok(EventResult::Consumed)
-                        })
-                    }
-                    "::EditModeSetStereo" => {
-                        let key = args.next().unwrap().to_owned();
-                        Box::new(move |common, data, app, state| {
-                            if !test_button(data) || !test_duration(&button, app) {
-                                return Ok(EventResult::Pass);
-                            }
-
-                            let sel = OverlaySelector::Id(*state.id.borrow());
-                            let task = state.stereo.button_clicked(common, &key);
-                            app.tasks
-                                .enqueue(TaskType::Overlay(OverlayTask::Modify(sel, task)));
-                            Ok(EventResult::Consumed)
-                        })
-                    }
-                    "::EditModeSetStereoFullFrame" => {
-                        let full_frame = args.next().unwrap().parse::<bool>().unwrap();
-                        Box::new(move |_common, data, app, state| {
-                            if !test_button(data) || !test_duration(&button, app) {
-                                return Ok(EventResult::Pass);
-                            }
-
-                            let sel = OverlaySelector::Id(*state.id.borrow());
-                            app.tasks.enqueue(TaskType::Overlay(OverlayTask::Modify(
-                                sel,
-                                Box::new(move |app, owc| {
-                                    let attrib = BackendAttribValue::StereoFullFrame(full_frame);
-                                    owc.backend.set_attrib(app, attrib);
-                                }),
-                            )));
                             Ok(EventResult::Consumed)
                         })
                     }
@@ -546,7 +481,7 @@ fn make_edit_panel(app: &mut AppState) -> anyhow::Result<EditModeWrapPanel> {
                                 return Ok(EventResult::Pass);
                             }
 
-                            let sel = OverlaySelector::Id(*state.id.borrow());
+                            let sel = OverlaySelector::Id(state.id);
                             let task = state.mouse.button_clicked(common, &key);
                             app.tasks
                                 .enqueue(TaskType::Overlay(OverlayTask::Modify(sel, task)));
@@ -559,7 +494,7 @@ fn make_edit_panel(app: &mut AppState) -> anyhow::Result<EditModeWrapPanel> {
                         }
 
                         app.tasks.enqueue(TaskType::Overlay(OverlayTask::Modify(
-                            OverlaySelector::Id(*state.id.borrow()),
+                            OverlaySelector::Id(state.id),
                             Box::new(move |_app, owc| {
                                 owc.active_state = None;
                             }),
@@ -571,7 +506,7 @@ fn make_edit_panel(app: &mut AppState) -> anyhow::Result<EditModeWrapPanel> {
                             return Ok(EventResult::Pass);
                         }
                         state.resize = ResizeState::Start {
-                            overlay_id: *state.id.borrow(),
+                            overlay_id: state.id,
                         };
                         Ok(EventResult::Consumed)
                     }),
@@ -620,6 +555,7 @@ fn make_edit_panel(app: &mut AppState) -> anyhow::Result<EditModeWrapPanel> {
         id_tab_appearance,
         id_tab_misc,
         cb_additive: ps.fetch_component_as::<ComponentCheckbox>("cb_additive")?,
+        cb_angle_fade: ps.fetch_component_as::<ComponentCheckbox>("cb_angle_fade")?,
         cb_align_to_hmd: ps.fetch_component_as::<ComponentCheckbox>("cb_align_to_hmd")?,
         cb_block_input: ps.fetch_component_as::<ComponentCheckbox>("cb_block_input")?,
         cb_global: ps.fetch_component_as::<ComponentCheckbox>("cb_global")?,
@@ -635,30 +571,22 @@ fn make_edit_panel(app: &mut AppState) -> anyhow::Result<EditModeWrapPanel> {
     panel.state.widgets = Some(widgets);
 
     panel.state.pos = new_pos_tab_handler(&mut panel)?;
-    panel.state.stereo = new_stereo_tab_handler(&mut panel)?;
     panel.state.mouse = new_mouse_tab_handler(&mut panel)?;
-    panel.state.tabs = ButtonPaneTabSwitcher::new(
-        &mut panel,
-        &["none", "pos", "alpha", "curve", "stereo", "mouse"],
-    )?;
 
-    set_up_checkbox(&mut panel, "global_box", cb_assign_global)?;
-    set_up_checkbox(&mut panel, "angle_fade_box", cb_assign_angle_fade)?;
-    set_up_checkbox(
-        &mut panel,
-        "stereo_full_frame_box",
-        cb_assign_stereo_full_frame,
-    )?;
-    set_up_checkbox(
-        &mut panel,
-        "stereo_adjust_mouse_box",
-        cb_assign_stereo_adjust_mouse,
-    )?;
     set_up_slider(&mut panel, "lerp_slider", cb_assign_lerp)?;
     set_up_slider(&mut panel, "alpha_slider", cb_assign_alpha)?;
     set_up_slider(&mut panel, "curve_slider", cb_assign_curve)?;
 
     Ok(panel)
+}
+
+pub const fn get_stereo_full_frame_translation(stereo: StereoMode) -> &'static str {
+    match stereo {
+        StereoMode::LeftRight | StereoMode::RightLeft => "EDIT_MODE.STEREO_3D_MODE.FULL_FRAME_SBS",
+        StereoMode::TopBottom => "EDIT_MODE.STEREO_3D_MODE.FULL_FRAME_TAB",
+        StereoMode::BottomTop => "EDIT_MODE.STEREO_3D_MODE.FULL_FRAME_BAT",
+        StereoMode::None => "EDIT_MODE.STEREO_3D_MODE.FULL_FRAME",
+    }
 }
 
 const fn bool_to_str(b: bool) -> &'static str {
@@ -669,16 +597,17 @@ fn str_to_bool(s: &str) -> bool {
     s != "0"
 }
 
-type BoolSelFunc = fn(&mut OverlayWindowState) -> &mut bool;
+type BoolMutFunc = fn(&mut OverlayWindowConfig) -> Option<&mut bool>;
 
-fn set_bool_flag(id: OverlayID, tasks: &Rc<RefCell<TaskContainer>>, func: BoolSelFunc, flag: bool) {
+fn set_bool_flag(id: OverlayID, tasks: &Rc<RefCell<TaskContainer>>, func: BoolMutFunc, flag: bool) {
     tasks
         .borrow_mut()
         .enqueue(TaskType::Overlay(OverlayTask::Modify(
             OverlaySelector::Id(id),
             Box::new(move |_app, owc| {
-                let state = owc.active_state.as_mut().unwrap(); //want panic
-                *func(state) = flag;
+                if let Some(f) = func(owc) {
+                    *f = flag;
+                }
             }),
         )));
 }
@@ -688,11 +617,15 @@ fn handle_tabs_bool(
     tasks: &Rc<RefCell<TaskContainer>>,
     id: OverlayID,
     tabs: &Rc<ComponentTabs>,
-    ows: &mut OverlayWindowState,
-    func: BoolSelFunc,
+    owc: &mut OverlayWindowConfig,
+    func: BoolMutFunc,
 ) {
-    let cur_state = *func(ows);
-    tabs.select_entry(com, bool_to_str(cur_state), false);
+    let Some(cur_state) = func(owc) else {
+        debug_assert!(false);
+        return;
+    };
+
+    tabs.select_entry(com, bool_to_str(*cur_state), false);
     tabs.on_select({
         let tasks = tasks.clone();
         Rc::new(move |_, e| {
@@ -703,20 +636,23 @@ fn handle_tabs_bool(
     });
 }
 
-fn handle_checkbox(
+fn handle_checkbox_bool(
     com: &mut CallbackDataCommon<'_>,
     tasks: &Rc<RefCell<TaskContainer>>,
     id: OverlayID,
     cb: &Rc<ComponentCheckbox>,
-    ows: &mut OverlayWindowState,
-    func: BoolSelFunc,
+    owc: &mut OverlayWindowConfig,
+    func: BoolMutFunc,
 ) {
-    let cur_state = *func(ows);
-    cb.set_checked(com, cur_state);
+    let Some(cur_state) = func(owc) else {
+        debug_assert!(false);
+        return;
+    };
+
+    cb.set_checked(com, *cur_state);
     cb.on_toggle({
         let tasks = tasks.clone();
         Box::new(move |_, e| {
-            let func = func;
             let flag = e.checked;
             set_bool_flag(id, &tasks, func, flag);
             Ok(())
@@ -724,13 +660,89 @@ fn handle_checkbox(
     });
 }
 
+type AttribFunc<V> = fn(V) -> BackendAttribValue;
+
+fn enqueue_set_attrib<V: Copy + Send + 'static>(
+    tasks: &Rc<RefCell<TaskContainer>>,
+    id: OverlayID,
+    value: V,
+    func: AttribFunc<V>,
+) {
+    tasks
+        .borrow_mut()
+        .enqueue(TaskType::Overlay(OverlayTask::Modify(
+            OverlaySelector::Id(id),
+            Box::new(move |app, owc| {
+                owc.backend.set_attrib(app, func(value));
+            }),
+        )));
+}
+
+fn handle_checkbox_attrib(
+    com: &mut CallbackDataCommon<'_>,
+    tasks: &Rc<RefCell<TaskContainer>>,
+    id: OverlayID,
+    cb: &Rc<ComponentCheckbox>,
+    cur_state: bool,
+    func: AttribFunc<bool>,
+) {
+    cb.set_checked(com, cur_state);
+    let tasks = tasks.clone();
+    cb.on_toggle(Box::new(move |_, e| {
+        enqueue_set_attrib(&tasks, id, e.checked, func);
+        Ok(())
+    }));
+}
+
+macro_rules! checkbox_attrib {
+    ($com:expr, $tasks:expr, $id:expr, $owc:expr, $cb:expr, $name:ident) => {
+        if let Some(cur) = crate::attrib_value!(
+            $owc.backend.get_attrib(BackendAttrib::$name),
+            BackendAttribValue::$name
+        ) {
+            handle_checkbox_attrib($com, $tasks, $id, $cb, cur, BackendAttribValue::$name);
+        }
+    };
+}
+
+fn handle_tabs_attrib<V: AttribTabKey>(
+    com: &mut CallbackDataCommon<'_>,
+    tasks: &Rc<RefCell<TaskContainer>>,
+    id: OverlayID,
+    tabs: &Rc<ComponentTabs>,
+    cur: V,
+    func: AttribFunc<V>,
+) {
+    tabs.select_entry(com, cur.tab_key(), false);
+    let tasks = tasks.clone();
+    tabs.on_select(Rc::new(move |_, e| {
+        enqueue_set_attrib(
+            &tasks,
+            id,
+            V::from_tab_key(&e.name).context("attrib by key not found")?,
+            func,
+        );
+        Ok(())
+    }));
+}
+
+macro_rules! tabs_attrib {
+    ($com:expr, $tasks:expr, $id:expr, $owc:expr, $tabs:expr, $name:ident) => {
+        if let Some(cur) = crate::attrib_value!(
+            $owc.backend.get_attrib(BackendAttrib::$name),
+            BackendAttribValue::$name
+        ) {
+            handle_tabs_attrib($com, $tasks, $id, $tabs, cur, BackendAttribValue::$name);
+        }
+    };
+}
+
 fn reset_panel(
     panel: &mut EditModeWrapPanel,
     id: OverlayID,
     owc: &mut OverlayWindowConfig,
 ) -> anyhow::Result<()> {
-    *panel.state.id.borrow_mut() = id;
-    let state = owc.active_state.as_mut().unwrap();
+    panel.state.id = id;
     let tasks = panel.state.tasks.clone();
 
     let mut com = panel.layout.common();
@@ -749,45 +761,60 @@ fn reset_panel(
         })
     });
 
-    handle_tabs_bool(
-        &mut com,
-        &tasks,
-        id,
-        &widgets.tabs_grabbing,
-        state,
-        |state| &mut state.grabbable,
-    );
+    handle_tabs_bool(&mut com, &tasks, id, &widgets.tabs_grabbing, owc, |owc| {
+        owc.active_state.as_mut().map(|s| &mut s.grabbable)
+    });
 
     handle_tabs_bool(
         &mut com,
         &tasks,
         id,
         &widgets.tabs_interaction,
-        state,
-        |state| &mut state.interactable,
+        owc,
+        |owc| owc.active_state.as_mut().map(|s| &mut s.interactable),
     );
 
-    handle_checkbox(
-        &mut com,
-        &tasks,
-        id,
-        &widgets.cb_align_to_hmd,
-        state,
-        |state| &mut state.align_to_hmd,
-    );
-
-    handle_checkbox(
-        &mut com,
-        &tasks,
-        id,
-        &widgets.cb_block_input,
-        state,
-        |state| &mut state.block_input,
-    );
-
-    handle_checkbox(&mut com, &tasks, id, &widgets.cb_additive, state, |state| {
-        &mut state.additive
+    handle_checkbox_bool(&mut com, &tasks, id, &widgets.cb_align_to_hmd, owc, |owc| {
+        owc.active_state.as_mut().map(|s| &mut s.align_to_hmd)
     });
+
+    handle_checkbox_bool(&mut com, &tasks, id, &widgets.cb_block_input, owc, |owc| {
+        owc.active_state.as_mut().map(|s| &mut s.block_input)
+    });
+
+    handle_checkbox_bool(&mut com, &tasks, id, &widgets.cb_additive, owc, |owc| {
+        owc.active_state.as_mut().map(|s| &mut s.additive)
+    });
+
+    handle_checkbox_bool(&mut com, &tasks, id, &widgets.cb_global, owc, |owc| {
+        Some(&mut owc.global)
+    });
+
+    handle_checkbox_bool(&mut com, &tasks, id, &widgets.cb_angle_fade, owc, |owc| {
+        owc.active_state.as_mut().map(|s| &mut s.angle_fade)
+    });
+
+    checkbox_attrib!(
+        &mut com,
+        &tasks,
+        id,
+        owc,
+        &widgets.cb_stereo_adjust_mouse,
+        StereoAdjustMouse
+    );
+
+    checkbox_attrib!(
+        &mut com,
+        &tasks,
+        id,
+        owc,
+        &widgets.cb_stereo_full_frame,
+        StereoFullFrame
+    );
+
+    tabs_attrib!(&mut com, &tasks, id, owc, &widgets.tabs_stereo, Stereo);
+
+    let state = owc.active_state.as_mut().unwrap();
 
     let c = panel
         .parser_state
@@ -804,64 +831,23 @@ fn reset_panel(
         .fetch_component_as::<ComponentSlider>("curve_slider")?;
     c.set_value_primary(&mut com, state.curvature.unwrap_or(0.0));
 
-    let c = panel
-        .parser_state
-        .fetch_component_as::<ComponentCheckbox>("global_box")?;
-    c.set_checked(&mut com, owc.global);
-
-    let c = panel
-        .parser_state
-        .fetch_component_as::<ComponentCheckbox>("angle_fade_box")?;
-    c.set_checked(&mut com, state.angle_fade);
-
     panel.state.pos.reset(&mut com, &state.positioning.into());
-    panel.state.tabs.reset(&mut com);
 
-    if let Some(stereo) = attrib_value!(
-        owc.backend.get_attrib(BackendAttrib::Stereo),
-        BackendAttribValue::Stereo
-    ) {
-        panel.state.tabs.set_tab_visible(&mut com, "stereo", true);
-        panel.state.stereo.reset(&mut com, &stereo);
-
-        // Set the checkbox label based on stereo mode
-        let translation = get_stereo_full_frame_translation(stereo);
-        let c = panel
-            .parser_state
-            .fetch_component_as::<ComponentCheckbox>("stereo_full_frame_box")?;
-        c.set_text(&mut com, Translation::from_translation_key(translation));
-    } else {
-        panel.state.tabs.set_tab_visible(&mut com, "stereo", false);
-    }
+    // TODO?
+    // Set the checkbox label based on stereo mode
+    // let c = panel
+    //     .parser_state
+    //     .fetch_component_as::<ComponentCheckbox>("stereo_full_frame_box")?;
+    // c.set_text(&mut com, Translation::from_translation_key(translation));
 
     if let Some(mouse) = attrib_value!(
         owc.backend.get_attrib(BackendAttrib::MouseTransform),
         BackendAttribValue::MouseTransform
     ) {
-        panel.state.tabs.set_tab_visible(&mut com, "mouse", true);
-        panel.state.mouse.reset(&mut com, &mouse);
+        // panel.state.tabs.set_tab_visible(&mut com, "mouse", true);
+        // panel.state.mouse.reset(&mut com, &mouse);
     } else {
-        panel.state.tabs.set_tab_visible(&mut com, "mouse", false);
-    }
-
-    if let Some(full_frame) = attrib_value!(
-        owc.backend.get_attrib(BackendAttrib::StereoFullFrame),
-        BackendAttribValue::StereoFullFrame
-    ) {
-        let c = panel
-            .parser_state
-            .fetch_component_as::<ComponentCheckbox>("stereo_full_frame_box")?;
-        c.set_checked(&mut com, full_frame);
-    }
-
-    if let Some(adjust_mouse) = attrib_value!(
-        owc.backend.get_attrib(BackendAttrib::StereoAdjustMouse),
-        BackendAttribValue::StereoAdjustMouse
-    ) {
-        let c = panel
-            .parser_state
-            .fetch_component_as::<ComponentCheckbox>("stereo_adjust_mouse_box")?;
-        c.set_checked(&mut com, adjust_mouse);
+        // panel.state.tabs.set_tab_visible(&mut com, "mouse", false);
     }
 
     let resizable = attrib_value!(
@@ -908,38 +894,6 @@ fn cb_assign_curve(_app: &mut AppState, owc: &mut OverlayWindowConfig, curvature
     };
 }
 
-const fn cb_assign_global(_app: &mut AppState, owc: &mut OverlayWindowConfig, global: bool) {
-    owc.global = global;
-}
-
-const fn cb_assign_angle_fade(
-    _app: &mut AppState,
-    owc: &mut OverlayWindowConfig,
-    angle_fade: bool,
-) {
-    owc.active_state.as_mut().unwrap().angle_fade = angle_fade;
-}
-
-fn cb_assign_stereo_full_frame(
-    app: &mut AppState,
-    owc: &mut OverlayWindowConfig,
-    full_frame: bool,
-) {
-    owc.dirty = true;
-    let attrib = BackendAttribValue::StereoFullFrame(full_frame);
-    owc.backend.set_attrib(app, attrib);
-}
-
-fn cb_assign_stereo_adjust_mouse(
-    app: &mut AppState,
-    owc: &mut OverlayWindowConfig,
-    adjust_mouse: bool,
-) {
-    owc.dirty = true;
-    let attrib = BackendAttribValue::StereoAdjustMouse(adjust_mouse);
-    owc.backend.set_attrib(app, attrib);
-}
-
 fn set_up_slider(
     panel: &mut EditModeWrapPanel,
     id: &str,
@@ -949,39 +903,15 @@ fn set_up_slider(
         .parser_state
         .fetch_component_as::<ComponentSlider>(id)?;
     let tasks = panel.state.tasks.clone();
-    let overlay_id = panel.state.id.clone();
+    let overlay_id = panel.state.id;
     slider.on_value_changed(Box::new(move |_common, e| {
         let mut tasks = tasks.borrow_mut();
         let e_value = e.value;
 
         tasks.enqueue(TaskType::Overlay(OverlayTask::Modify(
-            OverlaySelector::Id(*overlay_id.borrow()),
+            OverlaySelector::Id(overlay_id),
             Box::new(move |app, owc| callback(app, owc, e_value)),
         )));
-    }));
-
-    Ok(())
-}
-
-fn set_up_checkbox(
-    panel: &mut EditModeWrapPanel,
-    id: &str,
-    callback: fn(&mut AppState, &mut OverlayWindowConfig, bool),
-) -> anyhow::Result<()> {
-    let checkbox = panel
-        .parser_state
-        .fetch_component_as::<ComponentCheckbox>(id)?;
-    let tasks = panel.state.tasks.clone();
-    let overlay_id = panel.state.id.clone();
-    checkbox.on_toggle(Box::new(move |_common, e| {
-        let mut tasks = tasks.borrow_mut();
-        let e_checked = e.checked;
-
-        tasks.enqueue(TaskType::Overlay(OverlayTask::Modify(
-            OverlaySelector::Id(*overlay_id.borrow()),
-            Box::new(move |app, owc| callback(app, owc, e_checked)),
-        )));
-        Ok(())
     }));
 
     Ok(())
