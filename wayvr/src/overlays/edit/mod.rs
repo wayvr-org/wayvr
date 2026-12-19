@@ -13,7 +13,9 @@ use slotmap::Key;
 use strum::{AsRefStr, EnumString};
 use wgui::{
     components::{
-        button::ComponentButton, checkbox::ComponentCheckbox, slider::ComponentSlider,
+        button::ComponentButton,
+        checkbox::ComponentCheckbox,
+        slider::{self, ComponentSlider},
         tabs::ComponentTabs,
     },
     event::{CallbackDataCommon, EventCallback, StyleSetRequest},
@@ -54,7 +56,6 @@ pub mod attrib;
 mod mouse;
 mod pos;
 mod sprite_tab;
-pub mod tab;
 
 enum ResizeState {
     None,
@@ -100,6 +101,9 @@ struct EditWidgets {
     cb_global: Rc<ComponentCheckbox>,
     cb_stereo_adjust_mouse: Rc<ComponentCheckbox>,
     cb_stereo_full_frame: Rc<ComponentCheckbox>,
+    slider_alpha: Rc<ComponentSlider>,
+    slider_curve: Rc<ComponentSlider>,
+    slider_lerp: Rc<ComponentSlider>,
     tabs_grabbing: Rc<ComponentTabs>,
     tabs_interaction: Rc<ComponentTabs>,
     tabs_positioning: Rc<ComponentTabs>,
@@ -555,13 +559,16 @@ fn make_edit_panel(app: &mut AppState) -> anyhow::Result<EditModeWrapPanel> {
         id_tab_appearance,
         id_tab_misc,
         cb_additive: ps.fetch_component_as::<ComponentCheckbox>("cb_additive")?,
-        cb_angle_fade: ps.fetch_component_as::<ComponentCheckbox>("cb_angle_fade")?,
         cb_align_to_hmd: ps.fetch_component_as::<ComponentCheckbox>("cb_align_to_hmd")?,
+        cb_angle_fade: ps.fetch_component_as::<ComponentCheckbox>("cb_angle_fade")?,
         cb_block_input: ps.fetch_component_as::<ComponentCheckbox>("cb_block_input")?,
         cb_global: ps.fetch_component_as::<ComponentCheckbox>("cb_global")?,
         cb_stereo_adjust_mouse: ps
             .fetch_component_as::<ComponentCheckbox>("cb_stereo_adjust_mouse")?,
         cb_stereo_full_frame: ps.fetch_component_as::<ComponentCheckbox>("cb_stereo_full_frame")?,
+        slider_alpha: ps.fetch_component_as::<ComponentSlider>("slider_alpha")?,
+        slider_curve: ps.fetch_component_as::<ComponentSlider>("slider_curve")?,
+        slider_lerp: ps.fetch_component_as::<ComponentSlider>("slider_lerp")?,
         tabs_grabbing: ps.fetch_component_as::<ComponentTabs>("tabs_grabbing")?,
         tabs_interaction: ps.fetch_component_as::<ComponentTabs>("tabs_interaction")?,
         tabs_positioning: ps.fetch_component_as::<ComponentTabs>("tabs_positioning")?,
@@ -572,10 +579,6 @@ fn make_edit_panel(app: &mut AppState) -> anyhow::Result<EditModeWrapPanel> {
 
     panel.state.pos = new_pos_tab_handler(&mut panel)?;
     panel.state.mouse = new_mouse_tab_handler(&mut panel)?;
-
-    set_up_slider(&mut panel, "lerp_slider", cb_assign_lerp)?;
-    set_up_slider(&mut panel, "alpha_slider", cb_assign_alpha)?;
-    set_up_slider(&mut panel, "curve_slider", cb_assign_curve)?;
 
     Ok(panel)
 }
@@ -597,76 +600,53 @@ fn str_to_bool(s: &str) -> bool {
     s != "0"
 }
 
-type BoolMutFunc = fn(&mut OverlayWindowConfig) -> Option<&mut bool>;
+// T: either bool or float
+type FuncMut<T> = fn(&mut OverlayWindowConfig) -> Option<&mut T>;
+type FuncGet<T> = fn(&OverlayWindowConfig) -> Option<T>;
+type FuncSet<T> = fn(&mut OverlayWindowConfig, T);
 
-fn set_bool_flag(id: OverlayID, tasks: &Rc<RefCell<TaskContainer>>, func: BoolMutFunc, flag: bool) {
+type FuncAttrib<V> = fn(V) -> BackendAttribValue;
+
+fn enqueue_set_value<T: Copy + Send + 'static>(
+    id: OverlayID,
+    tasks: &Rc<RefCell<TaskContainer>>,
+    func: FuncMut<T>,
+    value: T,
+) {
     tasks
         .borrow_mut()
         .enqueue(TaskType::Overlay(OverlayTask::Modify(
             OverlaySelector::Id(id),
             Box::new(move |_app, owc| {
-                if let Some(f) = func(owc) {
-                    *f = flag;
+                if let Some(v) = func(owc) {
+                    *v = value;
+                    owc.dirty = true;
                 }
             }),
         )));
 }
 
-fn handle_tabs_bool(
-    com: &mut CallbackDataCommon<'_>,
-    tasks: &Rc<RefCell<TaskContainer>>,
+fn enqueue_set_value_setter<T: Copy + Send + 'static>(
     id: OverlayID,
-    tabs: &Rc<ComponentTabs>,
-    owc: &mut OverlayWindowConfig,
-    func: BoolMutFunc,
-) {
-    let Some(cur_state) = func(owc) else {
-        debug_assert!(false);
-        return;
-    };
-
-    tabs.select_entry(com, bool_to_str(*cur_state), false);
-    tabs.on_select({
-        let tasks = tasks.clone();
-        Rc::new(move |_, e| {
-            let flag = str_to_bool(&e.name);
-            set_bool_flag(id, &tasks, func, flag);
-            Ok(())
-        })
-    });
-}
-
-fn handle_checkbox_bool(
-    com: &mut CallbackDataCommon<'_>,
     tasks: &Rc<RefCell<TaskContainer>>,
-    id: OverlayID,
-    cb: &Rc<ComponentCheckbox>,
-    owc: &mut OverlayWindowConfig,
-    func: BoolMutFunc,
+    func_set: FuncSet<T>,
+    value: T,
 ) {
-    let Some(cur_state) = func(owc) else {
-        debug_assert!(false);
-        return;
-    };
-
-    cb.set_checked(com, *cur_state);
-    cb.on_toggle({
-        let tasks = tasks.clone();
-        Box::new(move |_, e| {
-            let flag = e.checked;
-            set_bool_flag(id, &tasks, func, flag);
-            Ok(())
-        })
-    });
+    tasks
+        .borrow_mut()
+        .enqueue(TaskType::Overlay(OverlayTask::Modify(
+            OverlaySelector::Id(id),
+            Box::new(move |_app, owc| {
+                func_set(owc, value);
+            }),
+        )));
 }
-
-type AttribFunc<V> = fn(V) -> BackendAttribValue;
 
 fn enqueue_set_attrib<V: Copy + Send + 'static>(
     tasks: &Rc<RefCell<TaskContainer>>,
     id: OverlayID,
     value: V,
-    func: AttribFunc<V>,
+    func: FuncAttrib<V>,
 ) {
     tasks
         .borrow_mut()
@@ -678,13 +658,87 @@ fn enqueue_set_attrib<V: Copy + Send + 'static>(
         )));
 }
 
+fn handle_slider(
+    com: &mut CallbackDataCommon<'_>,
+    tasks: &Rc<RefCell<TaskContainer>>,
+    id: OverlayID,
+    slider: &Rc<ComponentSlider>,
+    owc: &mut OverlayWindowConfig,
+    func_get: FuncGet<f32>,
+    func_set: FuncSet<f32>,
+) {
+    let Some(cur_state) = func_get(owc) else {
+        return;
+    };
+
+    slider.set_value_primary(com, cur_state);
+
+    slider.on_value_changed({
+        let tasks = tasks.clone();
+        Box::new(move |_, e| {
+            if e.index != slider::ValueIndex::Primary {
+                return;
+            }
+            enqueue_set_value_setter(id, &tasks, func_set, e.value);
+        })
+    });
+}
+
+fn handle_tabs_bool(
+    com: &mut CallbackDataCommon<'_>,
+    tasks: &Rc<RefCell<TaskContainer>>,
+    id: OverlayID,
+    tabs: &Rc<ComponentTabs>,
+    owc: &mut OverlayWindowConfig,
+    func: FuncMut<bool>,
+) {
+    let Some(cur_state) = func(owc) else {
+        debug_assert!(false);
+        return;
+    };
+
+    tabs.select_entry(com, bool_to_str(*cur_state), false);
+    tabs.on_select({
+        let tasks = tasks.clone();
+        Rc::new(move |_, e| {
+            let flag = str_to_bool(&e.name);
+            enqueue_set_value(id, &tasks, func, flag);
+            Ok(())
+        })
+    });
+}
+
+fn handle_checkbox_bool(
+    com: &mut CallbackDataCommon<'_>,
+    tasks: &Rc<RefCell<TaskContainer>>,
+    id: OverlayID,
+    cb: &Rc<ComponentCheckbox>,
+    owc: &mut OverlayWindowConfig,
+    func: FuncMut<bool>,
+) {
+    let Some(cur_state) = func(owc) else {
+        debug_assert!(false);
+        return;
+    };
+
+    cb.set_checked(com, *cur_state);
+    cb.on_toggle({
+        let tasks = tasks.clone();
+        Box::new(move |_, e| {
+            let flag = e.checked;
+            enqueue_set_value(id, &tasks, func, flag);
+            Ok(())
+        })
+    });
+}
+
 fn handle_checkbox_attrib(
     com: &mut CallbackDataCommon<'_>,
     tasks: &Rc<RefCell<TaskContainer>>,
     id: OverlayID,
     cb: &Rc<ComponentCheckbox>,
     cur_state: bool,
-    func: AttribFunc<bool>,
+    func: FuncAttrib<bool>,
 ) {
     cb.set_checked(com, cur_state);
     let tasks = tasks.clone();
@@ -711,7 +765,7 @@ fn handle_tabs_attrib<V: AttribTabKey>(
     id: OverlayID,
     tabs: &Rc<ComponentTabs>,
     cur: V,
-    func: AttribFunc<V>,
+    func: FuncAttrib<V>,
 ) {
     tabs.select_entry(com, cur.tab_key(), false);
     let tasks = tasks.clone();
@@ -794,6 +848,53 @@ fn reset_panel(
         owc.active_state.as_mut().map(|s| &mut s.angle_fade)
     });
 
+    handle_slider(
+        &mut com,
+        &tasks,
+        id,
+        &widgets.slider_alpha,
+        owc,
+        |owc| owc.active_state.as_ref().map(|s| s.alpha),
+        |owc, value| {
+            if let Some(s) = &mut owc.active_state {
+                s.alpha = value;
+            }
+        },
+    );
+
+    handle_slider(
+        &mut com,
+        &tasks,
+        id,
+        &widgets.slider_curve,
+        owc,
+        |owc| owc.active_state.clone().map(|s| s.curvature.unwrap_or(0.0)),
+        |owc, value| {
+            if let Some(s) = &mut owc.active_state {
+                s.curvature = if value < 0.005 { None } else { Some(value) };
+            }
+        },
+    );
+
+    handle_slider(
+        &mut com,
+        &tasks,
+        id,
+        &widgets.slider_lerp,
+        owc,
+        |owc| {
+            let Some(state) = &owc.active_state else {
+                return None;
+            };
+            state.positioning.get_lerp()
+        },
+        |owc, value| {
+            if let Some(s) = &mut owc.active_state {
+                s.positioning = s.positioning.with_lerp(value);
+            }
+        },
+    );
+
     checkbox_attrib!(
         &mut com,
         &tasks,
@@ -816,21 +917,6 @@ fn reset_panel(
 
     let state = owc.active_state.as_mut().unwrap();
 
-    let c = panel
-        .parser_state
-        .fetch_component_as::<ComponentSlider>("lerp_slider")?;
-    c.set_value_primary(&mut com, state.positioning.get_lerp().unwrap_or(1.0));
-
-    let c = panel
-        .parser_state
-        .fetch_component_as::<ComponentSlider>("alpha_slider")?;
-    c.set_value_primary(&mut com, state.alpha);
-
-    let c = panel
-        .parser_state
-        .fetch_component_as::<ComponentSlider>("curve_slider")?;
-    c.set_value_primary(&mut com, state.curvature.unwrap_or(0.0));
-
     panel.state.pos.reset(&mut com, &state.positioning.into());
 
     // TODO?
@@ -840,15 +926,16 @@ fn reset_panel(
     //     .fetch_component_as::<ComponentCheckbox>("stereo_full_frame_box")?;
     // c.set_text(&mut com, Translation::from_translation_key(translation));
 
-    if let Some(mouse) = attrib_value!(
-        owc.backend.get_attrib(BackendAttrib::MouseTransform),
-        BackendAttribValue::MouseTransform
-    ) {
-        // panel.state.tabs.set_tab_visible(&mut com, "mouse", true);
-        // panel.state.mouse.reset(&mut com, &mouse);
-    } else {
-        // panel.state.tabs.set_tab_visible(&mut com, "mouse", false);
-    }
+    // TODO
+    // if let Some(mouse) = attrib_value!(
+    //     owc.backend.get_attrib(BackendAttrib::MouseTransform),
+    //     BackendAttribValue::MouseTransform
+    // ) {
+    // panel.state.tabs.set_tab_visible(&mut com, "mouse", true);
+    // panel.state.mouse.reset(&mut com, &mouse);
+    // } else {
+    // panel.state.tabs.set_tab_visible(&mut com, "mouse", false);
+    // }
 
     let resizable = attrib_value!(
         owc.backend.get_attrib(BackendAttrib::Resizable),
@@ -870,49 +957,6 @@ fn reset_panel(
             Display::None
         }),
     );
-
-    Ok(())
-}
-
-const fn cb_assign_lerp(_app: &mut AppState, owc: &mut OverlayWindowConfig, lerp: f32) {
-    owc.dirty = true;
-    let active_state = owc.active_state.as_mut().unwrap();
-    active_state.positioning = active_state.positioning.with_lerp(lerp);
-}
-
-const fn cb_assign_alpha(_app: &mut AppState, owc: &mut OverlayWindowConfig, alpha: f32) {
-    owc.dirty = true;
-    owc.active_state.as_mut().unwrap().alpha = alpha;
-}
-
-fn cb_assign_curve(_app: &mut AppState, owc: &mut OverlayWindowConfig, curvature: f32) {
-    owc.dirty = true;
-    owc.active_state.as_mut().unwrap().curvature = if curvature < 0.005 {
-        None
-    } else {
-        Some(curvature)
-    };
-}
-
-fn set_up_slider(
-    panel: &mut EditModeWrapPanel,
-    id: &str,
-    callback: fn(&mut AppState, &mut OverlayWindowConfig, f32),
-) -> anyhow::Result<()> {
-    let slider = panel
-        .parser_state
-        .fetch_component_as::<ComponentSlider>(id)?;
-    let tasks = panel.state.tasks.clone();
-    let overlay_id = panel.state.id;
-    slider.on_value_changed(Box::new(move |_common, e| {
-        let mut tasks = tasks.borrow_mut();
-        let e_value = e.value;
-
-        tasks.enqueue(TaskType::Overlay(OverlayTask::Modify(
-            OverlaySelector::Id(overlay_id),
-            Box::new(move |app, owc| callback(app, owc, e_value)),
-        )));
-    }));
 
     Ok(())
 }
