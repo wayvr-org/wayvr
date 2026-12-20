@@ -1,35 +1,23 @@
 <layout version="2">
-  <macro name="button_style"/>
+  <macro name="button_style" />
 
-  <macro name="tab_style" gap="8" align_items="baseline"/>
-
-  <!-- id, tooltip, press, release, sticky -->
-  <template name="BarButton">
-    <Button id="${id}" macro="button_style" tooltip="${tooltip}" _press="${press}" _release="${release}" sticky="${sticky}">
-      <sprite id="${id}_sprite" width="48" height="48" src="${src}" />
-    </Button>
-  </template>
+  <macro name="tab_style" gap="8" align_items="baseline" />
 
   <!-- tooltip, press, release, sprite_src_builtin -->
   <template name="TopButtonTertiary">
-    <Button macro="button_style" tooltip="${tooltip}" _press="${press}" _release="${release}" color="tertiary" border_color="tertiary(rgb-mult-0.5)" hover_color="tertiary(rgb-add-0.2)" hover_border_color="tertiary" sprite_src_builtin="${sprite_src_builtin}"/>
+    <Button macro="button_style" tooltip="${tooltip}" _press="${press}" _release="${release}" color="tertiary" border_color="tertiary(rgb-mult-0.5)" hover_color="tertiary(rgb-add-0.2)" hover_border_color="tertiary" sprite_src_builtin="${sprite_src_builtin}" />
   </template>
 
   <!-- translation, release, sprite_src_builtin -->
   <template name="TopButtonDanger">
     <Button macro="button_style" border_color="danger(rgb-mult-0.5)" color="danger" hover_color="danger(rgb-add-0.2)" hover_border_color="danger"
-      translation="${translation}" _release="${release}" sprite_src_builtin="${sprite_src_builtin}"/>
+      translation="${translation}" _release="${release}" sprite_src_builtin="${sprite_src_builtin}" />
   </template>
 
-  <template name="PosButton">
-    <Button id="${id}" macro="button_style" tooltip="${tooltip}" _press="${press}" _release="${release}" >
-      <sprite id="${id}_sprite" width="40" height="40" src="${src}" />
-    </Button>
-  </template>
-
+  <!-- id -->
   <template name="RectBg">
-    <rectangle flex_direction="column" gap="4" border="2" border_color="outline" round="12" color="background" padding="8">
-      <CHILDREN/>
+    <rectangle id="${id}" flex_direction="column" gap="4" border="2" border_color="outline" round="12" color="background" padding="8">
+      <CHILDREN />
     </rectangle>
   </template>
 
@@ -37,10 +25,10 @@
   <template name="TabsHelper">
     <RectBg align_items="center">
       <div gap="4" align_items="center">
-        <sprite src_builtin="${sprite}" min_width="24" min_height="24"/>
-        <label translation="${translation}"/>
+        <sprite src_builtin="${sprite}" min_width="24" min_height="24" />
+        <label translation="${translation}" />
       </div>
-      <CHILDREN/>
+      <CHILDREN />
     </RectBg>
   </template>
 
@@ -48,8 +36,8 @@
   <template name="TabsBool">
     <TabsHelper translation="${translation}" sprite="${sprite}">
       <Tabs type="horizontal" id="${id}">
-        <Tab name="0" sprite_src_builtin="${sprite_0}" translation="${translation_0}"/>
-        <Tab name="1" sprite_src_builtin="${sprite_1}" translation="${translation_1}"/>
+        <Tab name="0" sprite_src_builtin="${sprite_0}" translation="${translation_0}" />
+        <Tab name="1" sprite_src_builtin="${sprite_1}" translation="${translation_1}" />
       </Tabs>
     </TabsHelper>
   </template>
@@ -64,9 +52,9 @@
       <!-- center settings-->
       <div flex_direction="column" position="absolute" width="100%" height="100%" align_items="center" justify_content="center" padding="8" gap="8">
         <Tabs id="tabs_categories" type="horizontal">
-          <Tab name="General" translation="EDIT_MODE.GENERAL" sprite_src_builtin="@/watch/settings.svg"/>
-          <Tab name="Appearance" translation="EDIT_MODE.APPEARANCE" sprite_src_builtin="@/icons/palette.svg"/>
-          <Tab name="Misc" translation="EDIT_MODE.MISC" sprite_src_builtin="@/icons/blocks.svg"/>
+          <Tab name="General" translation="EDIT_MODE.GENERAL" sprite_src_builtin="@/watch/settings.svg" />
+          <Tab name="Appearance" translation="EDIT_MODE.APPEARANCE" sprite_src_builtin="@/icons/palette.svg" />
+          <Tab name="Misc" translation="EDIT_MODE.MISC" sprite_src_builtin="@/icons/blocks.svg" />
         </Tabs>
         <div max_height="50%" min_height="50%">
           <rectangle border="2" border_color="outline(opacity-0.5)" color="background(opacity-0.5)" padding="8" round="16">
@@ -75,25 +63,30 @@
               <!-- Positioning -->
               <TabsHelper translation="EDIT_MODE.POSITIONING" sprite="@/edit/anchor.svg">
                 <Tabs id="tabs_positioning" type="vertical">
-                  <Tab name="static" translation="DEFINITIONS.STATIC" tooltip="EDIT_MODE.POS_STATIC" sprite_src_builtin="@/edit/pin.svg"/>
-                  <Tab name="anchored" translation="DEFINITIONS.ANCHORED" tooltip="EDIT_MODE.POS_ANCHORED" sprite_src_builtin="@/edit/anchor.svg"/>
-                  <Tab name="floating" translation="DEFINITIONS.FLOATING" tooltip="EDIT_MODE.POS_FLOATING" sprite_src_builtin="@/edit/float.svg"/>
-                  <Tab name="head" translation="EDIT_MODE.FOLLOW_HEAD" tooltip="EDIT_MODE.POS_HMD" sprite_src_builtin="@/watch/hmd.svg"/>
-                  <Tab name="hand_l" translation="EDIT_MODE.LEFT_HAND" tooltip="EDIT_MODE.POS_HAND_L" sprite_src_builtin="@/watch/controller_l.svg"/>
-                  <Tab name="hand_r" translation="EDIT_MODE.RIGHT_HAND" tooltip="EDIT_MODE.POS_HAND_R" sprite_src_builtin="@/watch/controller_r.svg"/>
+                  <Tab name="Static" translation="DEFINITIONS.STATIC" tooltip="EDIT_MODE.POS_STATIC" sprite_src_builtin="@/edit/pin.svg" />
+                  <Tab name="Anchored" translation="DEFINITIONS.ANCHORED" tooltip="EDIT_MODE.POS_ANCHORED" sprite_src_builtin="@/edit/anchor.svg" />
+                  <Tab name="Floating" translation="DEFINITIONS.FLOATING" tooltip="EDIT_MODE.POS_FLOATING" sprite_src_builtin="@/edit/float.svg" />
+                  <Tab name="FollowHead" translation="EDIT_MODE.FOLLOW_HEAD" tooltip="EDIT_MODE.POS_HMD" sprite_src_builtin="@/watch/hmd.svg" />
+                  <Tab name="FollowHandLeft" translation="EDIT_MODE.LEFT_HAND" tooltip="EDIT_MODE.POS_HAND_L" sprite_src_builtin="@/watch/controller_l.svg" />
+                  <Tab name="FollowHandRight" translation="EDIT_MODE.RIGHT_HAND" tooltip="EDIT_MODE.POS_HAND_R" sprite_src_builtin="@/watch/controller_r.svg" />
                 </Tabs>
               </TabsHelper>
 
               <div flex_direction="column" gap="8">
+                <RectBg id="interpolation_parent">
+                  <label translation="EDIT_MODE.INTERPOLATION" />
+                  <Slider id="slider_lerp" width="100%" height="16" min_value="0.05" max_value="1" value="1" step="0.05" />
+                </RectBg>
+
                 <!-- Grabbing -->
                 <TabsBool id="tabs_grabbing" sprite="@/edit/hand.svg" sprite_0="@/edit/close.svg" sprite_1="@/edit/check.svg"
-                  translation="EDIT_MODE.GRABBING" translation_0="DISABLED" translation_1="ENABLED"/>
+                  translation="EDIT_MODE.GRABBING" translation_0="DISABLED" translation_1="ENABLED" />
 
                 <!-- Interaction -->
                 <TabsBool id="tabs_interaction" sprite="@/edit/lock_open.svg" sprite_0="@/edit/lock.svg" sprite_1="@/edit/lock_open.svg"
-                  translation="EDIT_MODE.INTERACTION" translation_0="DISABLED" translation_1="ENABLED"/>
+                  translation="EDIT_MODE.INTERACTION" translation_0="DISABLED" translation_1="ENABLED" />
               </div>
-        
+
               <!-- Anchor -->
             </div>
 
@@ -116,22 +109,37 @@
 
             <!-- MISC TAB -->
             <div id="tab_misc" macro="tab_style">
-              <TabsHelper translation="EDIT_MODE.STEREO_3D_MODE.TITLE" sprite="@/edit/3d.svg">
-                <Tabs id="tabs_stereo" type="horizontal">
-                  <Tab name="None" sprite_src_builtin="@/edit/close.svg" tooltip="DISABLED"/>
-                  <Tab name="LeftRight" sprite_src_builtin="@/edit/3d_leftright.svg" tooltip="EDIT_MODE.STEREO_3D_MODE.SPLIT_LEFT_RIGHT" />
-                  <Tab name="RightLeft" sprite_src_builtin="@/edit/3d_rightleft.svg" tooltip="EDIT_MODE.STEREO_3D_MODE.SPLIT_RIGHT_LEFT" />
-                  <Tab name="TopBottom" sprite_src_builtin="@/edit/3d_topbottom.svg" tooltip="EDIT_MODE.STEREO_3D_MODE.SPLIT_TOP_BOTTOM" />
-                  <Tab name="BottomTop" sprite_src_builtin="@/edit/3d_bottomtop.svg" tooltip="EDIT_MODE.STEREO_3D_MODE.SPLIT_BOTTOM_TOP" />
-                </Tabs>
-                <CheckBox id="cb_stereo_full_frame" translation="EDIT_MODE.STEREO_3D_MODE.FULL_FRAME" />
-                <CheckBox id="cb_stereo_adjust_mouse" translation="EDIT_MODE.STEREO_3D_MODE.ADJUST_MOUSE" />
-              </TabsHelper>
               <div flex_direction="column" gap="8">
-                <RectBg>
-                  <label translation="EDIT_MODE.INTERPOLATION" />
-                  <Slider id="slider_lerp" width="250" height="16" min_value="0.05" max_value="1" value="1" step="0.05" />
-                </RectBg>
+                <!-- 3D Stereo -->
+                <TabsHelper translation="EDIT_MODE.STEREO_3D_MODE.TITLE" sprite="@/edit/3d.svg">
+                  <Tabs id="tabs_stereo" type="horizontal">
+                    <Tab name="None" sprite_src_builtin="@/edit/close.svg" tooltip="DISABLED" />
+                    <Tab name="LeftRight" sprite_src_builtin="@/edit/3d_leftright.svg" tooltip="EDIT_MODE.STEREO_3D_MODE.SPLIT_LEFT_RIGHT" />
+                    <Tab name="RightLeft" sprite_src_builtin="@/edit/3d_rightleft.svg" tooltip="EDIT_MODE.STEREO_3D_MODE.SPLIT_RIGHT_LEFT" />
+                    <Tab name="TopBottom" sprite_src_builtin="@/edit/3d_topbottom.svg" tooltip="EDIT_MODE.STEREO_3D_MODE.SPLIT_TOP_BOTTOM" />
+                    <Tab name="BottomTop" sprite_src_builtin="@/edit/3d_bottomtop.svg" tooltip="EDIT_MODE.STEREO_3D_MODE.SPLIT_BOTTOM_TOP" />
+                  </Tabs>
+                  <CheckBox id="cb_stereo_full_frame" translation="EDIT_MODE.STEREO_3D_MODE.FULL_FRAME" />
+                  <CheckBox id="cb_stereo_adjust_mouse" translation="EDIT_MODE.STEREO_3D_MODE.ADJUST_MOUSE" />
+                </TabsHelper>
+
+                <!-- Mouse fixes -->
+                <TabsHelper translation="EDIT_MODE.MOUSE_FIXES" sprite="@/edit/mouse.svg">
+                  <Tabs id="tabs_mouse_fixes" type="horizontal">
+                    <Tab name="Default" sprite_src_builtin="@/edit/close.svg" tooltip="DEFAULT" />
+                    <Tab name="Normal" sprite_src_builtin="@/edit/normal.svg" tooltip="EDIT_MODE.MOUSE.NORMAL" />
+                    <Tab name="Rotate90" sprite_src_builtin="@/edit/rotate90.svg" tooltip="EDIT_MODE.MOUSE.ROTATE90" />
+                    <Tab name="Rotate180" sprite_src_builtin="@/edit/rotate180.svg" tooltip="EDIT_MODE.MOUSE.ROTATE180" />
+                    <Tab name="Rotate270" sprite_src_builtin="@/edit/rotate270.svg" tooltip="EDIT_MODE.MOUSE.ROTATE270" />
+                    <Tab name="Flipped" sprite_src_builtin="@/edit/flipped.svg" tooltip="EDIT_MODE.MOUSE.FLIPPED" />
+                    <Tab name="Flipped90" sprite_src_builtin="@/edit/flip90.svg" tooltip="EDIT_MODE.MOUSE.FLIP90" />
+                    <Tab name="Flipped180" sprite_src_builtin="@/edit/flip180.svg" tooltip="EDIT_MODE.MOUSE.FLIP180" />
+                    <Tab name="Flipped270" sprite_src_builtin="@/edit/flip270.svg" tooltip="EDIT_MODE.MOUSE.FLIP270" />
+                  </Tabs>
+                </TabsHelper>
+              </div>
+
+              <div flex_direction="column" gap="8">
                 <RectBg>
                   <CheckBox id="cb_global" translation="EDIT_MODE.GLOBAL" />
                   <CheckBox id="cb_align_to_hmd" translation="EDIT_MODE.ALIGN_TO_HMD" />
@@ -162,10 +170,6 @@
                 <div padding="8" gap="8" justify_content="center" align_items="center">
                 </div>
                 <div flex_direction="row" gap="8" justify_content="center" align_items="center">
-                  <div id="pos_interpolation" gap="6">
-                    <!-- DONE -->
-                    <label translation="EDIT_MODE.INTERPOLATION" />
-                  </div>
                   <div id="pos_global" gap="16" justify_content="center" align_items="center">
                   </div>
                 </div>
@@ -189,57 +193,5 @@
       </rectangle>
     </div>
 
-    <!-- limbo -->
-    <div display="none">
-      <!-- <BarButton sticky="0" id="top_lock" sprite_src_builtin="@/edit/lock_open.svg" tooltip="EDIT_MODE.LOCK_INTERACTION" release="::EditModeToggleLock" /> -->
-      <!-- <BarButton sticky="1" id="top_grab" sprite_src_builtin="@/edit/disable-grab.svg" tooltip="EDIT_MODE.DISABLE_GRAB" release="::EditModeToggleGrab" /> -->
-      <!-- <Slider id="lerp_slider" width="250" height="16" min_value="0.05" max_value="1" value="1" step="0.05" /> -->
-      <BarButton sticky="0" id="top_pos" sprite_src_builtin="@/edit/anchor.svg" tooltip="EDIT_MODE.POSITIONING" release="::EditModeTab pos" />
-      <BarButton sticky="0" id="top_alpha" sprite_src_builtin="@/edit/fade.svg" tooltip="EDIT_MODE.OPACITY" release="::EditModeTab alpha" />
-      <BarButton sticky="0" id="top_curve" sprite_src_builtin="@/edit/curve.svg" tooltip="EDIT_MODE.ADJUST_CURVATURE" release="::EditModeTab curve" />
-      <BarButton sticky="0" id="top_stereo" sprite_src_builtin="@/edit/3d.svg" tooltip="EDIT_MODE.STEREO_3D_MODE.TITLE" release="::EditModeTab stereo" />
-      <BarButton sticky="0" id="top_mouse" sprite_src_builtin="@/edit/normal.svg" tooltip="EDIT_MODE.MOUSE.TITLE" release="::EditModeTab mouse" />
-
-      <PosButton id="pos_static" src="@/edit/pin.svg" tooltip="EDIT_MODE.POS_STATIC" press="::EditModeSetPos static" />
-      <PosButton id="pos_anchored" src="@/edit/anchor.svg" tooltip="EDIT_MODE.POS_ANCHORED" press="::EditModeSetPos anchored" />
-      <PosButton id="pos_floating" src="@/edit/float.svg" tooltip="EDIT_MODE.POS_FLOATING" press="::EditModeSetPos floating" />
-      <PosButton id="pos_hmd" src="@/watch/hmd.svg" tooltip="EDIT_MODE.POS_HMD" press="::EditModeSetPos hmd" />
-      <PosButton id="pos_hand_l" src="@/watch/controller_l.svg" tooltip="EDIT_MODE.POS_HAND_L" press="::EditModeSetPos hand_l" />
-      <PosButton id="pos_hand_r" src="@/watch/controller_r.svg" tooltip="EDIT_MODE.POS_HAND_R" press="::EditModeSetPos hand_r" />
-      <!-- <div width="100%" padding="8" gap="8" justify_content="center" align_items="center"> -->
-      <!-- <label translation="EDIT_MODE.OPACITY" /> -->
-      <!-- <Slider id="alpha_slider" width="200" height="16" min_value="0.1" max_value="1" value="1" step="0.05" /> -->
-      <!-- </div> -->
-      <!-- <Slider id="curve_slider" width="250" height="16" min_value="0" max_value="0.5" value="0.15" step="0.01" /> -->
-      <!-- <PosButton id="stereo_none" src="@/edit/close.svg" tooltip="DISABLED" press="::EditModeSetStereo none" /> -->
-      <!-- <PosButton id="stereo_leftright" src="@/edit/3d_leftright.svg" tooltip="EDIT_MODE.STEREO_3D_MODE.SPLIT_LEFT_RIGHT" press="::EditModeSetStereo leftright" /> -->
-      <!-- <PosButton id="stereo_rightleft" src="@/edit/3d_rightleft.svg" tooltip="EDIT_MODE.STEREO_3D_MODE.SPLIT_RIGHT_LEFT" press="::EditModeSetStereo rightleft" /> -->
-      <!-- <PosButton id="stereo_topbottom" src="@/edit/3d_topbottom.svg" tooltip="EDIT_MODE.STEREO_3D_MODE.SPLIT_TOP_BOTTOM" press="::EditModeSetStereo topbottom" /> -->
-      <!-- <PosButton id="stereo_bottomtop" src="@/edit/3d_bottomtop.svg" tooltip="EDIT_MODE.STEREO_3D_MODE.SPLIT_BOTTOM_TOP" press="::EditModeSetStereo bottomtop" /> -->
-      <!-- <CheckBox id="stereo_full_frame_box" translation="EDIT_MODE.STEREO_3D_MODE.FULL_FRAME" tooltip_side="top" /> -->
-      <!-- <CheckBox id="stereo_adjust_mouse_box" translation="EDIT_MODE.STEREO_3D_MODE.ADJUST_MOUSE" tooltip_side="top" /> -->
-      <!-- <CheckBox id="global_box" translation="EDIT_MODE.GLOBAL" tooltip_side="bottom" /> -->
-      <!-- <CheckBox id="align_box" translation="EDIT_MODE.ALIGN_TO_HMD" tooltip_side="bottom" /> -->
-      <!-- <CheckBox id="block_input_box" translation="EDIT_MODE.BLOCK_INPUT" tooltip_side="bottom" /> -->
-      <!-- <CheckBox id="additive_box" translation="EDIT_MODE.BLENDING_ADDITIVE" tooltip="EDIT_MODE.ALPHA_BLEND_MODE" tooltip_side="bottom" /> -->
-      <!-- <CheckBox id="angle_fade_box" translation="EDIT_MODE.ANGLE_FADE" tooltip="EDIT_MODE.ANGLE_FADE_HELP" tooltip_side="bottom" /> -->
-      <div display="none" height="100" flex_direction="column">
-        <div padding_left="8" padding_right="8" gap="8" justify_content="center" align_items="center">
-          <PosButton id="mouse_default" src="@/edit/close.svg" tooltip="DEFAULT" press="::EditModeSetMouse default" />
-          <PosButton id="mouse_normal" src="@/edit/normal.svg" tooltip="EDIT_MODE.MOUSE.NORMAL" press="::EditModeSetMouse normal" />
-          <PosButton id="mouse_rotate90" src="@/edit/rotate90.svg" tooltip="EDIT_MODE.MOUSE.ROTATE90" press="::EditModeSetMouse rotate90" />
-          <PosButton id="mouse_rotate180" src="@/edit/rotate180.svg" tooltip="EDIT_MODE.MOUSE.ROTATE180" press="::EditModeSetMouse rotate180" />
-          <PosButton id="mouse_rotate270" src="@/edit/rotate270.svg" tooltip="EDIT_MODE.MOUSE.ROTATE270" press="::EditModeSetMouse rotate270" />
-          <PosButton id="mouse_flipped" src="@/edit/flipped.svg" tooltip="EDIT_MODE.MOUSE.FLIPPED" press="::EditModeSetMouse flipped" />
-          <PosButton id="mouse_flip90" src="@/edit/flip90.svg" tooltip="EDIT_MODE.MOUSE.FLIP90" press="::EditModeSetMouse flip90" />
-          <PosButton id="mouse_flip180" src="@/edit/flip180.svg" tooltip="EDIT_MODE.MOUSE.FLIP180" press="::EditModeSetMouse flip180" />
-          <PosButton id="mouse_flip270" src="@/edit/flip270.svg" tooltip="EDIT_MODE.MOUSE.FLIP270" press="::EditModeSetMouse flip270" />
-        </div>
-        <div justify_content="center" align_items="center">
-          <label align="center" translation="EDIT_MODE.MOUSE.WRONG_SCREEN_SELECTION_HELP" />
-        </div>
-      </div>
-    </div>
-    
   </elements>
 </layout>

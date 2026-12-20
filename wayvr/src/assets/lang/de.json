@@ -13,8 +13,6 @@
 			"ADJUST_MOUSE": "Maus anpassen"
 		},
 		"MOUSE": {
-			"TITLE": "Mauskorrekturen",
-			"WRONG_SCREEN_SELECTION_HELP": "Wenn der Cursor auf einem völlig anderen Bildschirm verschwindet,\nwurden die Bildschirme wahrscheinlich falsch ausgewählt. Siehe Lesezeichen.",
 			"NORMAL": "Normal",
 			"FLIPPED": "Gespiegelt",
 			"FLIP90": "90° gespiegelt",
@@ -24,7 +22,6 @@
 			"ROTATE180": "180° gedreht",
 			"ROTATE270": "270° gedreht"
 		},
-		"ADJUST_CURVATURE": "Krümmung anpassen",
 		"ALIGN_TO_HMD": "An HMD ausrichten",
 		"ALPHA_BLEND_MODE": "Alpha-Blend-Modus",
 		"ANGLE_FADE": "Winkelverblassung",
@@ -32,13 +29,11 @@
 		"BLENDING_ADDITIVE": "Additives Blending",
 		"BLOCK_INPUT": "Game-Input blockieren",
 		"CURVATURE": "Krümmung",
-		"DISABLE_GRAB": "Greifen deaktivieren",
 		"GLOBAL": "Immer sichtbar",
 		"HINT_POINT_WINDOW": "Zeige auf ein Fenster, um dessen Parameter zu ändern.\nVerlasse danach den Bearbeitungsmodus über die Schaltfläche rechts.",
 		"INTERPOLATION": "Interpolation",
 		"KEYBOARD": "Tastatur",
 		"LEAVE": "Bearbeitungsmodus verlassen",
-		"MOVE_PRESS_AND_DRAG": "Bewegen (drücken & ziehen)",
 		"OPACITY": "Undurchsichtigkeit",
 		"POS_ANCHORED": "Verankert: Bewegt sich gemeinsam mit dem Set. Standard.",
 		"POS_HAND_L": "Folgt der linken Hand.",
@@ -46,19 +41,18 @@
 		"POS_HMD": "Folgt dem HMD.",
 		"POS_STATIC": "Statisch: Nicht Teil eines Sets, kein Recenter.",
 		"POSITIONING": "Positionierung",
-		"RESIZE_PRESS_AND_DRAG": "Größe ändern (drücken & ziehen)",
 		"RESIZE_CORNER": "Zum Vergrößern ziehen",
 		"POS_FLOATING": "Schwebend: Bewegt sich unabhängig, wird mit dem Anker gespeichert.",
 		"MISC": "Verschiedenes",
 		"GENERAL": "Allgemein",
 		"APPEARANCE": "Aussehen",
-		"VARIOUS": "Verschiedenes",
 		"FOLLOW_HEAD": "Kopf folgen",
 		"LEFT_HAND": "Linke Hand",
 		"RIGHT_HAND": "Rechte Hand",
 		"REMOVE": "Entfernen",
 		"GRABBING": "Greifen",
-		"INTERACTION": "Interaktion"
+		"INTERACTION": "Interaktion",
+		"MOUSE_FIXES": "Maus-Korrekturen"
 	},
 	"DEFINITIONS": {
 		"ANCHORED": "Verankert",

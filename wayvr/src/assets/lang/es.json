@@ -13,8 +13,6 @@
 			"ADJUST_MOUSE": "Ajustar ratón"
 		},
 		"MOUSE": {
-			"TITLE": "Correcciones del ratón",
-			"WRONG_SCREEN_SELECTION_HELP": "Si el cursor se mueve en una pantalla completamente diferente,\nes probable que las pantallas se hayan seleccionado incorrectamente. Consulta el archivo readme.",
 			"NORMAL": "Normal",
 			"FLIPPED": "Invertido",
 			"FLIP90": "Invertido 90°",
@@ -24,7 +22,6 @@
 			"ROTATE180": "Rotado 180°",
 			"ROTATE270": "Rotado 270°"
 		},
-		"ADJUST_CURVATURE": "Ajustar curvatura",
 		"ALIGN_TO_HMD": "Alinear con el HMD",
 		"ALPHA_BLEND_MODE": "Modo de mezcla alfa",
 		"ANGLE_FADE": "Desvanecimiento por ángulo",
@@ -32,13 +29,11 @@
 		"BLENDING_ADDITIVE": "Mezcla aditiva",
 		"BLOCK_INPUT": "Bloquear entrada del juego",
 		"CURVATURE": "Curvatura",
-		"DISABLE_GRAB": "Desactivar agarre",
 		"GLOBAL": "Siempre visible",
 		"HINT_POINT_WINDOW": "Apunta a una ventana para cambiar sus parámetros.\nCuando termines, sal del modo edición usando el botón de la derecha.",
 		"INTERPOLATION": "Interpolación",
 		"KEYBOARD": "Teclado",
 		"LEAVE": "Salir del modo edición",
-		"MOVE_PRESS_AND_DRAG": "Mover (presiona y arrastra)",
 		"OPACITY": "Opacidad",
 		"POS_ANCHORED": "Anclado: Se mueve junto con el set. Por defecto.",
 		"POS_HAND_L": "Sigue la mano izquierda.",
@@ -46,19 +41,18 @@
 		"POS_HMD": "Sigue el HMD.",
 		"POS_STATIC": "Estático: No pertenece a ningún set, sin recentrar.",
 		"POSITIONING": "Posicionamiento",
-		"RESIZE_PRESS_AND_DRAG": "Redimensionar (presiona y arrastra)",
 		"RESIZE_CORNER": "Arrastrar para redimensionar",
 		"POS_FLOATING": "Flotante: Se mueve independientemente, se guarda con el ancla.",
 		"MISC": "Miscelánea",
 		"GENERAL": "General",
 		"APPEARANCE": "Apariencia",
-		"VARIOUS": "Varios",
 		"FOLLOW_HEAD": "Seguir cabeza",
 		"LEFT_HAND": "Mano izquierda",
 		"RIGHT_HAND": "Mano derecha",
 		"REMOVE": "Eliminar",
 		"GRABBING": "Agarre",
-		"INTERACTION": "Interacción"
+		"INTERACTION": "Interacción",
+		"MOUSE_FIXES": "Ajustes del ratón"
 	},
 	"DEFINITIONS": {
 		"ANCHORED": "Anclado",

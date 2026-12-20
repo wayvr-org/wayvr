@@ -50,11 +50,9 @@
 		"MISC": "Miscellaneous",
 		"GENERAL": "General",
 		"APPEARANCE": "Appearance",
-		"VARIOUS": "Various",
 		"FOLLOW_HEAD": "Follow head",
 		"LEFT_HAND": "Left hand",
 		"RIGHT_HAND": "Right hand",
-		"ADJUST_CURVATURE": "Adjust curvature",
 		"ALIGN_TO_HMD": "Align to HMD",
 		"ALPHA_BLEND_MODE": "Alpha blend mode",
 		"ANGLE_FADE": "Angle fade",
@@ -63,7 +61,6 @@
 		"BLOCK_INPUT": "Block game input",
 		"CURVATURE": "Curvature",
 		"REMOVE": "Remove",
-		"DISABLE_GRAB": "Disable grab",
 		"GLOBAL": "Always visible",
 		"GRABBING": "Grabbing",
 		"HINT_POINT_WINDOW": "Point at a window to change its parameters.\nOnce done, leave edit mode using the button on the right.",
@@ -71,6 +68,7 @@
 		"KEYBOARD": "Keyboard",
 		"LEAVE": "Leave edit mode",
 		"INTERACTION": "Interaction",
+		"MOUSE_FIXES": "Mouse fixes",
 		"MOUSE": {
 			"FLIP180": "Flipped 180°",
 			"FLIP270": "Flipped 270°",
@@ -79,11 +77,8 @@
 			"NORMAL": "Normal",
 			"ROTATE180": "Rotated 180°",
 			"ROTATE270": "Rotated 270°",
-			"ROTATE90": "Rotated 90°",
-			"TITLE": "Mouse fixes",
-			"WRONG_SCREEN_SELECTION_HELP": "If the cursor moves on a completely different screen,\nthe screens were likely selected wrong. See readme."
+			"ROTATE90": "Rotated 90°"
 		},
-		"MOVE_PRESS_AND_DRAG": "Move (press & drag)",
 		"OPACITY": "Opacity",
 		"POS_ANCHORED": "Anchored: Moves together with set. Default.",
 		"POS_FLOATING": "Floating: Moves independently, Saves with the anchor.",
@@ -92,7 +87,6 @@
 		"POS_HMD": "Follow the HMD.",
 		"POS_STATIC": "Static: Not part of any set, no recenter.",
 		"POSITIONING": "Positioning",
-		"RESIZE_PRESS_AND_DRAG": "Resize (press & drag)",
 		"RESIZE_CORNER": "Drag to resize",
 		"STEREO_3D_MODE": {
 			"ADJUST_MOUSE": "Adjust mouse",

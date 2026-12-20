@@ -74,6 +74,7 @@ impl Positioning {
 			Self::Floating | Self::Anchored | Self::Static => None,
 		}
 	}
+
 	pub const fn with_lerp(mut self, value: f32) -> Self {
 		match self {
 			Self::FollowHead { ref mut lerp } => *lerp = value,
@@ -81,6 +82,16 @@ impl Positioning {
 			Self::Floating | Self::Anchored | Self::Static => {}
 		}
 		self
+	}
+
+	pub const fn is_lerpable(&self) -> bool {
+		match self {
+			Positioning::Floating => false,
+			Positioning::Anchored => false,
+			Positioning::Static => false,
+			Positioning::FollowHead { .. } => true,
+			Positioning::FollowHand { .. } => true,
+		}
 	}
 }
 
