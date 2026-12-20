@@ -13,8 +13,6 @@
 			"ADJUST_MOUSE": "调整鼠标"
 		},
 		"MOUSE": {
-			"TITLE": "鼠标修复",
-			"WRONG_SCREEN_SELECTION_HELP": "如果光标在完全不同的屏幕上移动，\n可能是屏幕选择错误。请参阅 readme。",
 			"NORMAL": "正常",
 			"ROTATE90": "旋转 90°",
 			"ROTATE180": "旋转 180°",
@@ -24,7 +22,6 @@
 			"FLIP180": "镜像旋转 180°",
 			"FLIP270": "镜像旋转 270°"
 		},
-		"ADJUST_CURVATURE": "调整曲率",
 		"ALIGN_TO_HMD": "朝向 HMD",
 		"ALPHA_BLEND_MODE": "Alpha 混合模式",
 		"ANGLE_FADE": "角度渐变",
@@ -32,13 +29,11 @@
 		"BLENDING_ADDITIVE": "加法混合",
 		"BLOCK_INPUT": "屏蔽游戏输入",
 		"CURVATURE": "曲率",
-		"DISABLE_GRAB": "禁用抓取",
 		"GLOBAL": "始终可见",
 		"HINT_POINT_WINDOW": "指向窗口以更改其参数。\n完成后，点击右侧按钮退出编辑模式。",
 		"INTERPOLATION": "插值",
 		"KEYBOARD": "键盘",
 		"LEAVE": "退出编辑模式",
-		"MOVE_PRESS_AND_DRAG": "移动 (按下并拖拽)",
 		"OPACITY": "不透明度",
 		"POS_ANCHORED": "同步移动：随套装一起移动。默认。",
 		"POS_HAND_L": "跟随左手",
@@ -46,19 +41,18 @@
 		"POS_HMD": "跟随 HMD",
 		"POS_STATIC": "静态：不属于任何套装，不重新居中。",
 		"POSITIONING": "位置设定",
-		"RESIZE_PRESS_AND_DRAG": "调整大小（按住并拖动）",
 		"RESIZE_CORNER": "拖动以调整大小",
 		"POS_FLOATING": "悬浮：独立移动，随锚点保存。",
 		"MISC": "杂项",
 		"GENERAL": "通用",
 		"APPEARANCE": "外观",
-		"VARIOUS": "杂项",
 		"FOLLOW_HEAD": "跟随头部",
 		"LEFT_HAND": "左手",
 		"RIGHT_HAND": "右手",
 		"REMOVE": "移除",
 		"GRABBING": "抓取",
-		"INTERACTION": "交互"
+		"INTERACTION": "交互",
+		"MOUSE_FIXES": "鼠标修正"
 	},
 	"DEFINITIONS": {
 		"ANCHORED": "同步移动",
