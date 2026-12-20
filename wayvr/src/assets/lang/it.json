@@ -84,7 +84,9 @@
 			"HMD": "HMD + pinch",
 			"HMD_ONLY": "Laser HMD",
 			"NONE": "Disattivo",
-			"TITLE": "Modalità mani libere"
+			"TITLE": "Modalità mani libere",
+			"HYBRID": "Laser ibrido",
+			"HYBRID_PINCH": "Ibrido + pizzico"
 		},
 		"RELOAD_FROM_DISK": "Ricarica XML da disco",
 		"RESET_POSITION": "Ripristina posizione",

@@ -179,6 +179,8 @@
 			"EYE_PINCH": "Eye + pinch",
 			"HMD_ONLY": "HMD laser",
 			"HMD_PINCH": "HMD + pinch",
+			"HYBRID": "Hybrid laser",
+			"HYBRID_PINCH": "Hybrid + pinch",
 			"NONE": "None",
 			"NONE_INPUT_HELP": "Do not emulate mouse and keyboard.\nWill not be able to interact with screens.",
 			"NONE_INPUT_CAPTURE_HELP": "Do not capture mouse and keyboard.\nWill not be able to use physical mouse or\nkeyboard in apps launched inside WayVR.",

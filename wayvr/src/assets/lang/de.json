@@ -84,7 +84,9 @@
 			"HMD": "HMD + Pinzgriff",
 			"HMD_ONLY": "HMD-Laser",
 			"NONE": "Aus",
-			"TITLE": "Freihandmodus"
+			"TITLE": "Freihandmodus",
+			"HYBRID": "Hybridlaser",
+			"HYBRID_PINCH": "Hybrid + Kneifen"
 		},
 		"RELOAD_FROM_DISK": "XML von Festplatte neu laden",
 		"RESET_POSITION": "Position zurücksetzen",

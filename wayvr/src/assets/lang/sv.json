@@ -32,7 +32,9 @@
 			"HMD": "HMD + pinch",
 			"HMD_ONLY": "HMD-laser",
 			"NONE": "Av",
-			"TITLE": "Händsfree-läge"
+			"TITLE": "Händsfree-läge",
+			"HYBRID": "Hybrid laser",
+			"HYBRID_PINCH": "Hybrid + nyp"
 		},
 		"RELOAD_FROM_DISK": "Ladda om XML från disk",
 		"RESET_POSITION": "Återställ position",

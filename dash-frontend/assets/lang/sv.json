@@ -198,7 +198,9 @@
 			"WL_VIRTUAL_HELP": "Skickar händelser till Wayland-kompositorn via\nzwlr_virtual_pointer och zwp_virtual_keyboard.\nFungerar endast på vissa skrivbord.\nFungerar INTE på KDE, GNOME eller COSMIC.",
 			"CUSTOM": "Anpassad",
 			"STT_WHISPER": "Whisper (lokal)",
-			"STT_WEB_API": "Webb-API (anges i konfigurationsfil)"
+			"STT_WEB_API": "Webb-API (anges i konfigurationsfil)",
+			"HYBRID": "Hybridlaser",
+			"HYBRID_PINCH": "Hybrid + nypa"
 		},
 		"POINTER_ACCELERATION": "Musacceleration",
 		"POINTER_ACCELERATION_HELP": "På: Adaptiv musacceleration\nAv: Konstant hastighet",

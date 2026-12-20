@@ -31,6 +31,8 @@
 			"EYE_TRACKING": "Eye + pinch",
 			"HMD": "HMD + pinch",
 			"HMD_ONLY": "HMD laser",
+			"HYBRID": "Hybrid laser",
+			"HYBRID_PINCH": "Hybrid + pinch",
 			"NONE": "Off",
 			"TITLE": "Hands-free mode"
 		},

@@ -84,7 +84,9 @@
 			"HMD": "HMD + pellizco",
 			"HMD_ONLY": "Láser del HMD",
 			"NONE": "Desactivado",
-			"TITLE": "Modo manos libres"
+			"TITLE": "Modo manos libres",
+			"HYBRID": "Láser híbrido",
+			"HYBRID_PINCH": "Híbrido + pellizco"
 		},
 		"RELOAD_FROM_DISK": "Recargar XML desde el disco",
 		"RESET_POSITION": "Reiniciar posición",

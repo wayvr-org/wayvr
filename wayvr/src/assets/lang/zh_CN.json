@@ -84,7 +84,9 @@
 			"HMD": "头显 + 捏合",
 			"HMD_ONLY": "头显射线",
 			"NONE": "关闭",
-			"TITLE": "免手操模式"
+			"TITLE": "免手操模式",
+			"HYBRID": "混合激光",
+			"HYBRID_PINCH": "混合 + 捏合"
 		},
 		"RELOAD_FROM_DISK": "从磁盘重新加载 XML",
 		"RESET_POSITION": "重置位置",

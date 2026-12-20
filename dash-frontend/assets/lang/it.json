@@ -184,7 +184,9 @@
 			"WL_VIRTUAL_HELP": "Invia eventi al compositor Wayland usando\nzwlr_virtual_pointer e zwp_virtual_keyboard.\nFunziona in modo affidabile solo su alcuni desktop.\nNON funziona su KDE, GNOME o COSMIC.",
 			"CUSTOM": "Personalizzato",
 			"STT_WHISPER": "Whisper (locale)",
-			"STT_WEB_API": "API Web (impostata nel file di configurazione)"
+			"STT_WEB_API": "API Web (impostata nel file di configurazione)",
+			"HYBRID": "Laser ibrido",
+			"HYBRID_PINCH": "Ibrido + pizzico"
 		},
 		"POINTER_ACCELERATION": "Accelerazione mouse",
 		"POINTER_ACCELERATION_HELP": "On: Accelerazione mouse adattiva\nOff: Velocità costante",

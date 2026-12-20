@@ -84,7 +84,9 @@
 			"HMD": "HMD + ピンチ",
 			"HMD_ONLY": "HMDレーザー",
 			"NONE": "オフ",
-			"TITLE": "ハンズフリーモード"
+			"TITLE": "ハンズフリーモード",
+			"HYBRID": "ハイブリッドレーザー",
+			"HYBRID_PINCH": "ハイブリッド＋ピンチ"
 		},
 		"RELOAD_FROM_DISK": "ディスクからXMLを再読み込み",
 		"RESET_POSITION": "位置をリセット",

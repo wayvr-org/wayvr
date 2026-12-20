@@ -84,7 +84,9 @@
 			"HMD": "HMD + szczypanie",
 			"HMD_ONLY": "Laser z HMD",
 			"NONE": "Wył.",
-			"TITLE": "Tryb bezkontaktowy"
+			"TITLE": "Tryb bezkontaktowy",
+			"HYBRID": "Hybrydowy laser",
+			"HYBRID_PINCH": "Hybrydowe + szczypanie"
 		},
 		"RELOAD_FROM_DISK": "Przeładuj XML z dysku",
 		"RESET_POSITION": "Resetuj pozycję",

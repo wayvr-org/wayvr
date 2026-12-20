@@ -184,7 +184,9 @@
 			"WL_VIRTUAL_HELP": "使用 zwlr_virtual_pointer 和 zwp_virtual_keyboard 向 Wayland 合成器发送事件。\n仅在部分桌面环境下运行稳定。\n在 KDE、GNOME 或 COSMIC 上无效。",
 			"CUSTOM": "自定义",
 			"STT_WHISPER": "Whisper（本地）",
-			"STT_WEB_API": "Web API（在配置文件中设置）"
+			"STT_WEB_API": "Web API（在配置文件中设置）",
+			"HYBRID": "混合激光",
+			"HYBRID_PINCH": "混合 + 捏合"
 		},
 		"POINTER_ACCELERATION": "鼠标加速",
 		"POINTER_ACCELERATION_HELP": "开启：自适应鼠标加速\n关闭：恒定速度",
