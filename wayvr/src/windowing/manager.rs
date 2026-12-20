@@ -621,7 +621,7 @@ where
 
         let active_state = old_keyboard.config.active_state.take();
 
-        drop(old_keyboard);
+        self.dropped_overlays.push_back(old_keyboard);
 
         if let Some(state) = active_state
             && let Some(current_set) = self.current_set
@@ -682,7 +682,7 @@ where
 
         let active_state = old_watch.config.active_state.take();
 
-        drop(old_watch);
+        self.dropped_overlays.push_back(old_watch);
 
         if let Some(state) = active_state {
             self.global_set
