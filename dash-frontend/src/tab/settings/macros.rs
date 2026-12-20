@@ -100,6 +100,7 @@ pub fn options_category(
 	parent: WidgetID,
 	translation: &str,
 	icon: &str,
+	depth: u32,
 ) -> anyhow::Result<WidgetID> {
 	let id = mp.gen_id();
 
@@ -107,6 +108,15 @@ pub fn options_category(
 	params.insert("translation", translation);
 	params.insert("icon", icon);
 	params.insert("id", id.clone());
+
+	match depth {
+		0 => {
+			params.insert("color", "background");
+		}
+		_ => {
+			params.insert("color", "background_contrast");
+		}
+	}
 
 	mp.parser_state
 		.instantiate_template(mp.doc_params, "SettingsGroupBox", mp.layout, parent, params)?;

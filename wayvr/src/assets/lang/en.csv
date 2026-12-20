@@ -32,9 +32,17 @@ BAR.RELOAD_FROM_DISK,Reload XML from disk,Button to reload the XML configuration
 BAR.RESET_POSITION,Reset position,Button to reset the selected object to its default position and orientation
 BAR.TOGGLE_VISIBILITY,Toggle visibility,Button to toggle the visibility of this object
 DEFAULT,Default,Default value used when no custom setting is applied
+LOCKED,Locked,"Toggle title in the locked/unlocked checkbox"
+UNLOCKED,Unlocked,"Toggle title in the locked/unlocked checkbox"
 DISABLED,Disabled,Feature or setting is turned off
+ENABLED,Enabled,Feature or setting is turned on
 DONE,Done,Title of a pop-up dialog explaining that the requested action has completed successfully.
-EDIT_MODE.ADJUST_CURVATURE,Adjust curvature,Tooltip on a settings page to adjust screen panel curvature
+EDIT_MODE.MISC,Miscellaneous,"Category header in Settings"
+EDIT_MODE.GENERAL,General,General button (in settings)
+EDIT_MODE.APPEARANCE,Appearance,Appearance button (in settings)
+EDIT_MODE.FOLLOW_HEAD,Follow head,One of positioning options
+EDIT_MODE.LEFT_HAND,Left hand,One of positioning options
+EDIT_MODE.RIGHT_HAND,Right hand,One of positioning options
 EDIT_MODE.ALIGN_TO_HMD,Align to HMD,Checkbox for a window to always rotate (billboard) towards the viewer
 EDIT_MODE.ALPHA_BLEND_MODE,Alpha blend mode,Blending mode for window transparency
 EDIT_MODE.ANGLE_FADE,Angle fade,Fade based on viewing angle
@@ -42,15 +50,16 @@ EDIT_MODE.ANGLE_FADE_HELP,Fade when not facing HMD,Automatically fades the windo
 EDIT_MODE.BLENDING_ADDITIVE,Additive blending,Additive blending mode for overlays
 EDIT_MODE.BLOCK_INPUT,Block game input,Block games form receiving controller input while pointing at the window
 EDIT_MODE.CURVATURE,Curvature,Adjust the curvature of the window panel
-EDIT_MODE.DELETE,Long press to remove from current set,Button tooltip to remove this window from the current set. “Set” was previously translated as “${DEFINITIONS.SET}”
-EDIT_MODE.DISABLE_GRAB,Disable grab,Tooltip on a button that disable grabbing/movement on this this window
+EDIT_MODE.REMOVE,Remove,Button which removes something
 EDIT_MODE.GLOBAL,Always visible,Tooltip on a checkbox that makes this window always visible regardless of the active set/workspace
+EDIT_MODE.GRABBING,Grabbing,"Title for a checkbox whether grabbing is enabled or disabled"
 EDIT_MODE.HINT_POINT_WINDOW,"Point at a window to change its parameters.
 Once done, leave edit mode using the button on the right.",Instructions displayed to the user. “Edit mode” was previously translated as “${DEFINITIONS.EDIT_MODE}”
 EDIT_MODE.INTERPOLATION,Interpolation,Option for smoothing window movement
 EDIT_MODE.KEYBOARD,Keyboard,Button to toggle the keyboard. “Keyboard” was previously translated as “${DEFINITIONS.KEYBOARD}”
 EDIT_MODE.LEAVE,Leave edit mode,Option to exit edit mode. “Edit mode” was previously translated as “${DEFINITIONS.EDIT_MODE}”
-EDIT_MODE.LOCK_INTERACTION,Lock interaction,Option to disable pointer input on this window. The pointer laser will pass through the window completely.
+EDIT_MODE.INTERACTION,Interaction,Option title for interaction locking/unlocking
+EDIT_MODE.MOUSE_FIXES,Mouse fixes,Option to change mouse rotation/flip in case of rotated displays
 EDIT_MODE.MOUSE.FLIP180,Flipped 180°,Option to mirror the mouse movement horizontally and rotate 180 degrees. Emphasize the part about mirroring / flipping (not just rotation). Keep the translation as short as possible.
 EDIT_MODE.MOUSE.FLIP270,Flipped 270°,Option to mirror the mouse movement horizontally and rotate 270 degrees. Emphasize the part about mirroring / flipping (not just rotation). Keep the translation as short as possible.
 EDIT_MODE.MOUSE.FLIP90,Flipped 90°,Option to mirror the mouse movement horizontally and rotate 90 degrees. Emphasize the part about mirroring / flipping (not just rotation). Keep the translation as short as possible.
@@ -59,10 +68,6 @@ EDIT_MODE.MOUSE.NORMAL,Normal,Option to select default mouse movement behavior. 
 EDIT_MODE.MOUSE.ROTATE180,Rotated 180°,Option to rotate mouse movement by 180 degrees. Emphasize the part about rotation (no mirroring or flipping). Keep the translation as short as possible.
 EDIT_MODE.MOUSE.ROTATE270,Rotated 270°,Option to rotate mouse movement by 270 degrees. Emphasize the part about rotation (no mirroring or flipping). Keep the translation as short as possible.
 EDIT_MODE.MOUSE.ROTATE90,Rotated 90°,Option to rotate mouse movement by 90 degrees. Emphasize the part about rotation (no mirroring or flipping). Keep the translation as short as possible.
-EDIT_MODE.MOUSE.TITLE,Mouse fixes,Title to adjust quirks in order to get desired mouse movement behavior
-EDIT_MODE.MOUSE.WRONG_SCREEN_SELECTION_HELP,"If the cursor moves on a completely different screen,
-the screens were likely selected wrong. See readme.",Tooltip to explain possible user error.
-EDIT_MODE.MOVE_PRESS_AND_DRAG,Move (press & drag),Tooltip hinting to move the window by pressing and dragging with the pointer
 EDIT_MODE.OPACITY,Opacity,Title. Adjust transparency of the window
 EDIT_MODE.POS_ANCHORED,Anchored: Moves together with set. Default.,"Tooltip for a an option that changes movement/positioning behavior. “Anchored” was previously translated as “${DEFINITIONS.ANCHORED}”, “Set” was previously translated as “${DEFINITIONS.SET}”"
 EDIT_MODE.POS_FLOATING,"Floating: Moves independently, Saves with the anchor.",Tooltip for a an option that changes movement/positioning behavior. “Floating” was previously translated as “${DEFINITIONS.FLOATING}”
@@ -71,7 +76,6 @@ EDIT_MODE.POS_HAND_R,Follow the right hand.,Tooltip for a an option that changes
 EDIT_MODE.POS_HMD,Follow the HMD.,Tooltip for a an option that changes movement/positioning behavior.
 EDIT_MODE.POS_STATIC,"Static: Not part of any set, no recenter.","Tooltip for a an option that changes movement/positioning behavior. “Static” was previously translated as “${DEFINITIONS.STATIC}”, “Set” was previously translated as “${DEFINITIONS.SET}”"
 EDIT_MODE.POSITIONING,Positioning,Title for positioning modes for the window
-EDIT_MODE.RESIZE_PRESS_AND_DRAG,Resize (press & drag),Tooltip on the resize button; resize overlay by pressing and dragging
 EDIT_MODE.RESIZE_CORNER,Drag to resize,Tooltip when user is hovering the resize grip of a window
 EDIT_MODE.STEREO_3D_MODE.ADJUST_MOUSE,Adjust mouse,Checkbox to adjust mouse movement for 3D mode
 EDIT_MODE.STEREO_3D_MODE.FULL_FRAME,Full 3D,Checkbox to use full 3D frame
