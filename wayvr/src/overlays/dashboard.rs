@@ -209,7 +209,7 @@ impl OverlayBackend for DashFrontend {
                 OverlaySelector::Name(name),
                 Box::new(|_app, owc| {
                     if let Some(active_state) = owc.active_state.as_mut() {
-                        active_state.positioning = Positioning::Floating;
+                        active_state.positioning = Positioning::Static;
                     }
                 }),
             )));
@@ -361,7 +361,7 @@ pub fn create_dash_frontend(app: &mut AppState) -> anyhow::Result<OverlayWindowC
             transform: Affine3A::from_translation(vec3(0., 0., -0.1)),
             grabbable: true,
             interactable: true,
-            positioning: Positioning::Floating,
+            positioning: Positioning::Static,
             curvature: none_if_0(app.session.config.default_curvature),
             ..OverlayWindowState::default()
         },
