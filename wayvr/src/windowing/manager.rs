@@ -38,7 +38,10 @@ use crate::{
         backend::{OverlayEventData, OverlayMeta},
         set::OverlayWindowSet,
         snap_upright,
-        window::{OverlayCategory, OverlayWindowData, save_transform, spawn_transform_from_parent},
+        window::{
+            OverlayCategory, OverlayWindowData, save_transform, scalar_scale,
+            spawn_transform_from_parent,
+        },
     },
 };
 
@@ -1619,6 +1622,10 @@ impl<T> OverlayWindowManager<T> {
         self.save_active_states();
 
         if let Some(new_set) = new_set {
+            if self.initialized && app.anchor == Affine3A::IDENTITY {
+                self.reinit_anchor(app);
+            }
+
             let mut num_overlays = 0;
             let ws = &mut self.sets[new_set];
             for (id, data) in self.overlays.iter_mut().filter(|(_, d)| !d.config.global) {
@@ -1669,6 +1676,33 @@ impl<T> OverlayWindowManager<T> {
                 .visible_overlays_changed(app)
                 .inspect_err(|e| log::error!("VisibleOverlaysChanged: {e:?}"));
         }
+    }
+
+    fn reinit_anchor(&self, app: &mut AppState) {
+        let hmd = app.input_state.hmd;
+        let scale = scalar_scale(&hmd);
+        let mut z_axis = hmd.z_axis;
+        z_axis.y = 0.0;
+        let z_axis = if z_axis.length_squared() > f32::EPSILON {
+            z_axis.normalize()
+        } else {
+            Vec3A::Z
+        };
+        let x_axis = Vec3A::Y.cross(z_axis).normalize();
+
+        // with this transform, snap_upright will always take its snapping path
+        let upright_hmd = snap_upright(
+            Affine3A::from_cols(
+                x_axis * scale,
+                Vec3A::Y * scale,
+                z_axis * scale,
+                hmd.translation,
+            ),
+            Vec3A::Y,
+        );
+
+        app.anchor = upright_hmd * self.anchor_local;
+        app.anchor.translation.y = hmd.translation.y;
     }
 
     pub fn show_hide(&mut self, app: &mut AppState) {
