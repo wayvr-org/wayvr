@@ -32,6 +32,8 @@ use crate::subsystem::notifications::{NotificationEvent, NotificationManager};
 use crate::subsystem::osc::OscSender;
 
 use crate::overlays::osd::OsdState;
+#[cfg(feature = "pipewire")]
+use crate::subsystem::audio::provider::RealAudioProvider;
 use crate::subsystem::stt::SttSession;
 use crate::{
     backend::{input::InputState, task::TaskContainer},
@@ -83,7 +85,7 @@ pub struct AppState {
     pub osc_sender: Option<OscSender>,
 
     pub wvr_server: Option<WvrServerState>,
-    pub _desktop_session: Option<XdgDesktopSession>,
+    _desktop_session: Option<XdgDesktopSession>,
 
     pub stt: Option<SttSession>,
 
@@ -92,6 +94,9 @@ pub struct AppState {
 
     #[cfg(feature = "pipewire")]
     pub screencast_manager: Option<ScreenCastManager>,
+
+    #[cfg(feature = "pipewire")]
+    pub audio_service: Option<crate::subsystem::audio::AudioService>,
 
     pub delta_time: f32,
 }
@@ -149,11 +154,25 @@ impl AppState {
 
         let wgui_shared = WSharedContext::new(gfx_extras.gfx_pool.clone())?;
 
-        let mut audio: Box<dyn audio::AudioProvider> = if params.no_audio {
-            Box::new(audio::DummyAudioProvider::new())
-        } else {
-            Box::new(audio::RealAudioProvider::new())
-        };
+        #[cfg(feature = "pipewire")]
+        let audio_service = crate::subsystem::audio::AudioService::new()
+            .log_err("Could not start the audio service. Audio controls will not work.")
+            .ok();
+
+        let mut audio: Box<dyn audio::AudioProvider> =
+            if params.no_audio || !cfg!(feature = "pipewire") {
+                Box::new(audio::DummyAudioProvider::new())
+            } else {
+                #[cfg(not(feature = "pipewire"))]
+                unreachable!();
+                #[cfg(feature = "pipewire")]
+                audio_service
+                    .as_ref()
+                    .map_or_else::<Box<dyn audio::AudioProvider>, _, _>(
+                        || Box::new(audio::DummyAudioProvider::new()),
+                        |service| Box::new(RealAudioProvider::new(service.sender())),
+                    )
+            };
 
         audio.register_sample(
             "key_click",
@@ -255,6 +274,8 @@ impl AppState {
 
             #[cfg(feature = "pipewire")]
             screencast_manager,
+            #[cfg(feature = "pipewire")]
+            audio_service,
 
             delta_time: 1.0 / 120.0,
             session,
@@ -303,6 +324,9 @@ impl AppState {
             }
         }
 
+        #[cfg(feature = "pipewire")]
+        crate::system::show_volume_osd(self);
+
         if let Some(id) = toast_tick(self, self.delta_time) {
             self.notifications.notification_closed(id, 1);
         }
@@ -334,6 +358,8 @@ impl AppSession {
         toast_topics.insert(ToastTopic::DesktopNotification, ToastDisplayMethod::Center);
         toast_topics.insert(ToastTopic::XSNotification, ToastDisplayMethod::Center);
         toast_topics.insert(ToastTopic::Priority, ToastDisplayMethod::Center);
+        toast_topics.insert(ToastTopic::VolumeChange, ToastDisplayMethod::Center);
+        toast_topics.insert(ToastTopic::Mute, ToastDisplayMethod::Center);
 
         config.notification_topics.iter().for_each(|(k, v)| {
             toast_topics.insert(*k, *v);
