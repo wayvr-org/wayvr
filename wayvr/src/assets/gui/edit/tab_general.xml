@@ -1,0 +1,28 @@
+<layout version="2">
+  <elements>
+    <!-- Positioning -->
+    <TabsHelper translation="EDIT_MODE.POSITIONING" sprite="@/edit/anchor.svg">
+      <Tabs id="tabs_positioning" type="vertical">
+        <Tab name="Static" translation="DEFINITIONS.STATIC" tooltip="EDIT_MODE.POS_STATIC" sprite_src_builtin="@/edit/pin.svg" />
+        <Tab name="Anchored" translation="DEFINITIONS.ANCHORED" tooltip="EDIT_MODE.POS_ANCHORED" sprite_src_builtin="@/edit/anchor.svg" />
+        <Tab name="Floating" translation="DEFINITIONS.FLOATING" tooltip="EDIT_MODE.POS_FLOATING" sprite_src_builtin="@/edit/float.svg" />
+        <Tab name="FollowHead" translation="EDIT_MODE.FOLLOW_HEAD" tooltip="EDIT_MODE.POS_HMD" sprite_src_builtin="@/watch/hmd.svg" />
+        <Tab name="FollowHandLeft" translation="EDIT_MODE.LEFT_HAND" tooltip="EDIT_MODE.POS_HAND_L" sprite_src_builtin="@/watch/controller_l.svg" />
+        <Tab name="FollowHandRight" translation="EDIT_MODE.RIGHT_HAND" tooltip="EDIT_MODE.POS_HAND_R" sprite_src_builtin="@/watch/controller_r.svg" />
+      </Tabs>
+    </TabsHelper>
+
+    <div flex_direction="column" gap="8">
+      <RectBg id="interpolation_parent">
+        <label translation="EDIT_MODE.INTERPOLATION" />
+        <Slider id="slider_lerp" width="100%" height="16" min_value="0.05" max_value="1" value="1" step="0.05" />
+      </RectBg>
+
+      <!-- Grabbing -->
+      <TabsBool id="tabs_grabbing" sprite="@/edit/hand.svg" sprite_0="@/edit/close.svg" sprite_1="@/edit/check.svg" translation="EDIT_MODE.GRABBING" translation_0="DISABLED" translation_1="ENABLED" />
+
+      <!-- Interaction -->
+      <TabsBool id="tabs_interaction" sprite="@/edit/lock_open.svg" sprite_0="@/edit/lock.svg" sprite_1="@/edit/lock_open.svg" translation="EDIT_MODE.INTERACTION" translation_0="DISABLED" translation_1="ENABLED" />
+    </div>
+  </elements>
+</layout>
