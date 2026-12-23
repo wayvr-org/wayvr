@@ -113,6 +113,7 @@ impl ComponentTabs {
 		self.state.borrow_mut().on_select = Some(callback);
 	}
 
+	/// * `dispatch`: allow triggering callbacks?
 	pub fn select_entry(&self, common: &mut CallbackDataCommon, name: &str, dispatch: bool) {
 		self.state.borrow_mut().select_entry(common, &name.into(), dispatch);
 	}

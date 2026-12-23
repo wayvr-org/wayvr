@@ -674,7 +674,7 @@ fn handle_slider(
         return;
     };
 
-    slider.set_value_primary(com, cur_state);
+    slider.set_value_primary(com, cur_state, false);
 
     slider.on_value_changed({
         let tasks = tasks.clone();
