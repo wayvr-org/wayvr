@@ -237,6 +237,9 @@ where
                 self.switch_to_set(app, maybe_set, false);
             }
             OverlayTask::ResetOverlay(sel) => {
+                if self.mut_by_selector(&sel).is_some_and(|o| !o.config.global) {
+                    self.activate_first_set_if_hidden(app);
+                }
                 if let Some(o) = self.mut_by_selector(&sel) {
                     let was_active = o.config.is_active();
                     o.config.activate(app, true);
@@ -262,6 +265,22 @@ where
                     log::warn!("Overlay not found for task: {sel:?}");
                     return Ok(());
                 };
+
+                let was_active = self.overlays[id].config.is_active();
+                let global = self.overlays[id].config.global;
+                let requests_activation = match mode {
+                    ToggleMode::EnsureOn | ToggleMode::Toggle => !was_active,
+                    ToggleMode::EnsureOff => false,
+                };
+
+                if requests_activation
+                    && !global
+                    && self.activate_first_set_if_hidden(app)
+                    && self.overlays[id].config.is_active()
+                {
+                    // activating the set already restored the overlay that the user was trying to show
+                    return Ok(());
+                }
 
                 let o = &mut self.overlays[id];
 
@@ -1420,6 +1439,10 @@ impl<T> OverlayWindowManager<T> {
         let internal = matches!(overlay.config.category, OverlayCategory::Internal);
         let show_on_spawn = overlay.config.show_on_spawn;
 
+        if show_on_spawn && !global {
+            self.activate_first_set_if_hidden(app);
+        }
+
         let oid = self.overlays.insert(overlay);
         let mut shown = false;
 
@@ -1676,6 +1699,22 @@ impl<T> OverlayWindowManager<T> {
                 .visible_overlays_changed(app)
                 .inspect_err(|e| log::error!("VisibleOverlaysChanged: {e:?}"));
         }
+    }
+
+    fn activate_first_set_if_hidden(&mut self, app: &mut AppState) -> bool {
+        if self.current_set.is_some() || !self.initialized || self.sets.is_empty() {
+            return false;
+        }
+
+        self.switch_to_set(app, Some(0), false);
+        Toast::new(
+            ToastTopic::System,
+            None,
+            Translation::from_translation_key("TOAST.NO_ACTIVE_SET"),
+        )
+        .with_timeout(5.)
+        .submit(app);
+        true
     }
 
     fn reinit_anchor(&self, app: &mut AppState) {
