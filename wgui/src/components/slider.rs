@@ -146,10 +146,10 @@ impl ComponentTrait for ComponentSlider {
 		let mut state = self.state.borrow_mut();
 
 		let value1 = state.value1.get();
-		state.set_value(&mut common, &self.data, ValueIndex::Primary, value1);
+		state.set_value(&mut common, &self.data, ValueIndex::Primary, value1, false);
 
 		if let Some(value2) = state.value2.as_ref().map(Value::get) {
-			state.set_value(&mut common, &self.data, ValueIndex::Secondary, value2);
+			state.set_value(&mut common, &self.data, ValueIndex::Secondary, value2, false);
 		}
 	}
 
@@ -182,13 +182,15 @@ impl ComponentSlider {
 		}
 	}
 
-	pub fn set_value(&self, common: &mut CallbackDataCommon, index: ValueIndex, new_value: f32) {
+	/// * `dispatch`: allow triggering callbacks?
+	pub fn set_value(&self, common: &mut CallbackDataCommon, index: ValueIndex, new_value: f32, dispatch: bool) {
 		let mut state = self.state.borrow_mut();
-		state.set_value(common, &self.data, index, new_value);
+		state.set_value(common, &self.data, index, new_value, dispatch);
 	}
 
-	pub fn set_value_primary(&self, common: &mut CallbackDataCommon, new_value: f32) {
-		self.set_value(common, ValueIndex::Primary, new_value);
+	/// * `dispatch`: allow triggering callbacks?
+	pub fn set_value_primary(&self, common: &mut CallbackDataCommon, new_value: f32, dispatch: bool) {
+		self.set_value(common, ValueIndex::Primary, new_value, dispatch);
 	}
 
 	pub fn on_value_changed(&self, func: SliderValueChangedCallback) {
@@ -270,7 +272,7 @@ impl State {
 		let target_value = self.limits.get_from_normalized(norm);
 		let val = target_value;
 
-		self.set_value(common, data, index, val);
+		self.set_value(common, data, index, val, true);
 	}
 
 	fn update_text(common: &mut CallbackDataCommon, text: &mut WidgetLabel, value: f32) {
@@ -284,7 +286,14 @@ impl State {
 		text.set_text(common, Translation::from_raw_text(pretty));
 	}
 
-	fn set_value(&mut self, common: &mut CallbackDataCommon, data: &Data, index: ValueIndex, new_value: f32) {
+	fn set_value(
+		&mut self,
+		common: &mut CallbackDataCommon,
+		data: &Data,
+		index: ValueIndex,
+		new_value: f32,
+		dispatch: bool,
+	) {
 		let val1 = self.value1.get();
 		let val2 = self.value2.as_ref().map_or(f32::MAX, Value::get);
 
@@ -342,7 +351,10 @@ impl State {
 			Self::update_text(common, &mut label, value.get());
 		}
 
-		if has_changed && let Some(on_value_changed) = &self.on_value_changed {
+		if dispatch
+			&& has_changed
+			&& let Some(on_value_changed) = &self.on_value_changed
+		{
 			on_value_changed(
 				common,
 				SliderValueChangedEvent {
