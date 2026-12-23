@@ -130,6 +130,7 @@ TOAST.MAXIMUM_SETS_REACHED,Maximum number of sets reached.,Notification body exp
 TOAST.NO_KEYMAPS_CONFIGURED,No keyboard layouts configured,Title of notification
 TOAST.NO_KEYMAPS_CONFIGURED_HELP,Check the wayvr.org on how to set up your keyboard layouts!,Body of notification
 TOAST.NO_SET_SELECTED,No set is selected.,Notification body explaining that the operation could not be executed because the user has not selected a set. “Set” was previously translated as “${DEFINITIONS.SET}”
+TOAST.NO_ACTIVE_SET,"You tried to show an overlay without an active set, so I activated the first set for you!",Toast body explaining that an overlay activation automatically showed the first set because no set was active.
 TOAST.ONE_CONTROLLER_ON_FLOOR,Place one controller on the floor!,Instructions to the user for automated floor calibration.
 WATCH.ADD_NEW_SET,Add a new set,Button to add a new set. “Set” was previously translated as “${DEFINITIONS.SET}”
 WATCH.CLEANUP_MIRRORS,"Remove mirrors that are
