@@ -53,7 +53,6 @@ EDIT_MODE.CURVATURE,Curvature,Adjust the curvature of the window panel
 EDIT_MODE.REMOVE,Remove,Button which removes something
 EDIT_MODE.GLOBAL,Always visible,Tooltip on a checkbox that makes this window always visible regardless of the active set/workspace
 EDIT_MODE.GRABBING,Grabbing,"Title for a checkbox whether grabbing is enabled or disabled"
-EDIT_MODE.HINT_POINT_WINDOW,"Point at a window to change its parameters.
 Once done, leave edit mode using the button on the right.",Instructions displayed to the user. “Edit mode” was previously translated as “${DEFINITIONS.EDIT_MODE}”
 EDIT_MODE.INTERPOLATION,Interpolation,Option for smoothing window movement
 EDIT_MODE.KEYBOARD,Keyboard,Button to toggle the keyboard. “Keyboard” was previously translated as “${DEFINITIONS.KEYBOARD}”

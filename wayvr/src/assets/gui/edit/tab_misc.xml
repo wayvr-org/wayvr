@@ -1,0 +1,42 @@
+<layout version="2">
+	<elements>
+		<div flex_direction="column" gap="8">
+			<!-- 3D Stereo -->
+			<TabsHelper translation="EDIT_MODE.STEREO_3D_MODE.TITLE" sprite="@/edit/3d.svg">
+				<Tabs id="tabs_stereo" type="horizontal">
+					<Tab name="None" sprite_src_builtin="@/edit/close.svg" tooltip="DISABLED" />
+					<Tab name="LeftRight" sprite_src_builtin="@/edit/3d_leftright.svg" tooltip="EDIT_MODE.STEREO_3D_MODE.SPLIT_LEFT_RIGHT" />
+					<Tab name="RightLeft" sprite_src_builtin="@/edit/3d_rightleft.svg" tooltip="EDIT_MODE.STEREO_3D_MODE.SPLIT_RIGHT_LEFT" />
+					<Tab name="TopBottom" sprite_src_builtin="@/edit/3d_topbottom.svg" tooltip="EDIT_MODE.STEREO_3D_MODE.SPLIT_TOP_BOTTOM" />
+					<Tab name="BottomTop" sprite_src_builtin="@/edit/3d_bottomtop.svg" tooltip="EDIT_MODE.STEREO_3D_MODE.SPLIT_BOTTOM_TOP" />
+				</Tabs>
+				<CheckBox id="cb_stereo_full_frame" translation="EDIT_MODE.STEREO_3D_MODE.FULL_FRAME" />
+				<CheckBox id="cb_stereo_adjust_mouse" translation="EDIT_MODE.STEREO_3D_MODE.ADJUST_MOUSE" />
+			</TabsHelper>
+
+			<!-- Mouse fixes -->
+			<TabsHelper translation="EDIT_MODE.MOUSE_FIXES" sprite="@/edit/mouse.svg">
+				<Tabs id="tabs_mouse_fixes" type="horizontal">
+					<Tab name="Default" sprite_src_builtin="@/edit/close.svg" tooltip="DEFAULT" />
+					<Tab name="Normal" sprite_src_builtin="@/edit/normal.svg" tooltip="EDIT_MODE.MOUSE.NORMAL" />
+					<Tab name="Rotate90" sprite_src_builtin="@/edit/rotate90.svg" tooltip="EDIT_MODE.MOUSE.ROTATE90" />
+					<Tab name="Rotate180" sprite_src_builtin="@/edit/rotate180.svg" tooltip="EDIT_MODE.MOUSE.ROTATE180" />
+					<Tab name="Rotate270" sprite_src_builtin="@/edit/rotate270.svg" tooltip="EDIT_MODE.MOUSE.ROTATE270" />
+					<Tab name="Flipped" sprite_src_builtin="@/edit/flipped.svg" tooltip="EDIT_MODE.MOUSE.FLIPPED" />
+					<Tab name="Flipped90" sprite_src_builtin="@/edit/flip90.svg" tooltip="EDIT_MODE.MOUSE.FLIP90" />
+					<Tab name="Flipped180" sprite_src_builtin="@/edit/flip180.svg" tooltip="EDIT_MODE.MOUSE.FLIP180" />
+					<Tab name="Flipped270" sprite_src_builtin="@/edit/flip270.svg" tooltip="EDIT_MODE.MOUSE.FLIP270" />
+				</Tabs>
+			</TabsHelper>
+		</div>
+
+		<div flex_direction="column" gap="8">
+			<RectBg>
+				<CheckBox id="cb_global" translation="EDIT_MODE.GLOBAL" />
+				<CheckBox id="cb_align_to_hmd" translation="EDIT_MODE.ALIGN_TO_HMD" />
+				<CheckBox id="cb_block_input" translation="EDIT_MODE.BLOCK_INPUT" />
+				<CheckBox id="cb_angle_fade" translation="EDIT_MODE.ANGLE_FADE" tooltip="EDIT_MODE.ANGLE_FADE_HELP" />
+			</RectBg>
+		</div>
+	</elements>
+</layout>

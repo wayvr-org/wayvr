@@ -12,6 +12,7 @@ use glam::{Vec2, vec2};
 use slotmap::Key;
 use strum::{AsRefStr, EnumString};
 use wgui::{
+    animation::{Animation, AnimationDuration, AnimationEasing},
     components::{
         button::ComponentButton,
         checkbox::ComponentCheckbox,
@@ -111,6 +112,7 @@ struct EditWidgets {
 
     // various
     id_interpolation_parent: WidgetID,
+    id_settings_content_parent: WidgetID,
 }
 
 struct EditModeState {
@@ -295,7 +297,7 @@ impl OverlayBackend for EditModeBackendWrapper {
                 log::debug!("EditWrapperGui size {} → {new_size}", self.panel.max_size);
                 self.panel.max_size = new_size;
 
-                let gui_scale = (new_size.x / 1125.0).min(new_size.y / 450.0);
+                let gui_scale = (new_size.x / 800.0).min(new_size.y / 320.0);
                 self.panel.gui_scale = (gui_scale * 4.0).round() / 4.0;
                 self.panel.update_layout(app)?;
             }
@@ -535,6 +537,9 @@ fn make_edit_panel(app: &mut AppState) -> anyhow::Result<EditModeWrapPanel> {
     let id_tab_general = panel.parser_state.get_widget_id("tab_general")?;
     let id_tab_misc = panel.parser_state.get_widget_id("tab_misc")?;
     let id_interpolation_parent = panel.parser_state.get_widget_id("interpolation_parent")?;
+    let id_settings_content_parent = panel
+        .parser_state
+        .get_widget_id("settings_content_parent")?;
 
     let ps = &mut panel.parser_state;
     let widgets = EditWidgets {
@@ -560,6 +565,7 @@ fn make_edit_panel(app: &mut AppState) -> anyhow::Result<EditModeWrapPanel> {
         tabs_positioning: ps.fetch_component_as::<ComponentTabs>("tabs_positioning")?,
         tabs_stereo: ps.fetch_component_as::<ComponentTabs>("tabs_stereo")?,
         id_interpolation_parent,
+        id_settings_content_parent,
     };
 
     panel.state.widgets = Some(widgets);
@@ -873,9 +879,18 @@ fn reset_panel(
     let tasks = panel.state.tasks.clone();
     let local_tasks = panel.state.local_tasks.clone();
 
-    let mut com = panel.layout.common();
-
     let widgets = panel.state.widgets.as_ref().unwrap() /* wants panic */;
+
+    // content slide
+    Animation::effect_slide(
+        widgets.id_settings_content_parent,
+        AnimationDuration::Seconds(0.5),
+        AnimationEasing::OutQuint,
+        Vec2::new(0.0, 5.0),
+    )
+    .submit_l(&mut panel.layout);
+
+    let mut com = panel.layout.common();
 
     widgets
         .tabs_categories
