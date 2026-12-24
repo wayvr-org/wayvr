@@ -35,6 +35,7 @@ use wlx_common::{
 use crate::{
     attrib_value,
     backend::{
+        self,
         input::HoverResult,
         task::{OverlayTask, TaskContainer, TaskType},
     },
@@ -76,6 +77,7 @@ enum TabType {
     Misc,
 }
 
+#[allow(clippy::enum_variant_names)]
 #[derive(Clone)]
 enum LocalTask {
     SetTabType(TabType),
@@ -598,40 +600,51 @@ type FuncSet<T> = fn(&mut OverlayWindowConfig, T);
 type FuncAttrib<V> = fn(V) -> BackendAttribValue;
 type FuncSetState<V> = fn(&mut AppState, &mut OverlayWindowConfig, V);
 
-fn enqueue_set_value<T: Copy + Send + 'static>(
-    id: OverlayID,
+fn push_task_modify(
     tasks: &Rc<RefCell<TaskContainer>>,
-    func: FuncMut<T>,
-    value: T,
+    id: OverlayID,
+    func: Box<backend::task::ModifyOverlayTask>,
 ) {
     tasks
         .borrow_mut()
         .enqueue(TaskType::Overlay(OverlayTask::Modify(
             OverlaySelector::Id(id),
-            Box::new(move |_app, owc| {
-                if let Some(v) = func(owc) {
-                    *v = value;
-                    owc.dirty = true;
-                }
-            }),
+            func,
         )));
 }
 
-fn enqueue_set_value_setter<T: Copy + Send + 'static>(
-    id: OverlayID,
+fn enqueue_set_value<T: Copy + Send + 'static>(
     tasks: &Rc<RefCell<TaskContainer>>,
+    id: OverlayID,
+    func: FuncMut<T>,
+    value: T,
+) {
+    push_task_modify(
+        tasks,
+        id,
+        Box::new(move |_app, owc| {
+            if let Some(v) = func(owc) {
+                *v = value;
+                owc.dirty = true;
+            }
+        }),
+    );
+}
+
+fn enqueue_set_value_setter<T: Copy + Send + 'static>(
+    tasks: &Rc<RefCell<TaskContainer>>,
+    id: OverlayID,
     func_set: FuncSet<T>,
     value: T,
 ) {
-    tasks
-        .borrow_mut()
-        .enqueue(TaskType::Overlay(OverlayTask::Modify(
-            OverlaySelector::Id(id),
-            Box::new(move |_app, owc| {
-                func_set(owc, value);
-                owc.dirty = true;
-            }),
-        )));
+    push_task_modify(
+        tasks,
+        id,
+        Box::new(move |_app, owc| {
+            func_set(owc, value);
+            owc.dirty = true;
+        }),
+    );
 }
 
 fn enqueue_set_attrib<V: Copy + Send + 'static>(
@@ -640,14 +653,13 @@ fn enqueue_set_attrib<V: Copy + Send + 'static>(
     value: V,
     func: FuncAttrib<V>,
 ) {
-    tasks
-        .borrow_mut()
-        .enqueue(TaskType::Overlay(OverlayTask::Modify(
-            OverlaySelector::Id(id),
-            Box::new(move |app, owc| {
-                owc.backend.set_attrib(app, func(value));
-            }),
-        )));
+    push_task_modify(
+        tasks,
+        id,
+        Box::new(move |app, owc| {
+            owc.backend.set_attrib(app, func(value));
+        }),
+    );
 }
 
 fn enqueue_set_state<V: Copy + Send + 'static>(
@@ -656,92 +668,79 @@ fn enqueue_set_state<V: Copy + Send + 'static>(
     value: V,
     func: FuncSetState<V>,
 ) {
-    tasks
-        .borrow_mut()
-        .enqueue(TaskType::Overlay(OverlayTask::Modify(
-            OverlaySelector::Id(id),
-            Box::new(move |app, owc| {
-                func(app, owc, value);
-                owc.dirty = true;
-            }),
-        )));
+    push_task_modify(
+        tasks,
+        id,
+        Box::new(move |app, owc| {
+            func(app, owc, value);
+            owc.dirty = true;
+        }),
+    );
+}
+
+struct HandleParams<'a> {
+    com: &'a mut CallbackDataCommon<'a>,
+    tasks: &'a Rc<RefCell<TaskContainer>>,
+    owc: &'a mut OverlayWindowConfig,
+    id: OverlayID,
 }
 
 fn handle_slider(
-    com: &mut CallbackDataCommon<'_>,
-    tasks: &Rc<RefCell<TaskContainer>>,
-    id: OverlayID,
+    par: &mut HandleParams,
     slider: &Rc<ComponentSlider>,
-    owc: &mut OverlayWindowConfig,
     func_get: FuncGet<f32>,
     func_set: FuncSet<f32>,
 ) {
-    let Some(cur_state) = func_get(owc) else {
+    let Some(cur_state) = func_get(par.owc) else {
         return;
     };
 
-    slider.set_value_primary(com, cur_state, false);
+    slider.set_value_primary(par.com, cur_state, false);
+    let id = par.id;
 
     slider.on_value_changed({
-        let tasks = tasks.clone();
+        let tasks = par.tasks.clone();
         Box::new(move |_, e| {
             if e.index != slider::ValueIndex::Primary {
                 return;
             }
-            enqueue_set_value_setter(id, &tasks, func_set, e.value);
+            enqueue_set_value_setter(&tasks, id, func_set, e.value);
         })
     });
 }
 
-fn handle_checkbox_bool(
-    com: &mut CallbackDataCommon<'_>,
-    tasks: &Rc<RefCell<TaskContainer>>,
-    id: OverlayID,
-    cb: &Rc<ComponentCheckbox>,
-    owc: &mut OverlayWindowConfig,
-    func: FuncMut<bool>,
-) {
-    let Some(cur_state) = func(owc) else {
+fn handle_checkbox_bool(par: &mut HandleParams, cb: &Rc<ComponentCheckbox>, func: FuncMut<bool>) {
+    let Some(cur_state) = func(par.owc) else {
         debug_assert!(false);
         return;
     };
 
-    cb.set_checked(com, *cur_state);
+    let id = par.id;
+
+    cb.set_checked(par.com, *cur_state);
     cb.on_toggle({
-        let tasks = tasks.clone();
+        let tasks = par.tasks.clone();
         Box::new(move |_, e| {
             let flag = e.checked;
-            enqueue_set_value(id, &tasks, func, flag);
+            enqueue_set_value(&tasks, id, func, flag);
             Ok(())
         })
     });
 }
 
 fn handle_checkbox_attrib(
-    com: &mut CallbackDataCommon<'_>,
-    tasks: &Rc<RefCell<TaskContainer>>,
-    id: OverlayID,
+    par: &mut HandleParams,
     cb: &Rc<ComponentCheckbox>,
     cur_state: bool,
     func: FuncAttrib<bool>,
 ) {
-    cb.set_checked(com, cur_state);
-    let tasks = tasks.clone();
+    cb.set_checked(par.com, cur_state);
+    let tasks = par.tasks.clone();
+    let id = par.id;
     cb.on_toggle(Box::new(move |_, e| {
         enqueue_set_attrib(&tasks, id, e.checked, func);
         Ok(())
     }));
-}
-
-macro_rules! checkbox_attrib {
-    ($com:expr, $tasks:expr, $id:expr, $owc:expr, $cb:expr, $name:ident) => {
-        if let Some(cur) = crate::attrib_value!(
-            $owc.backend.get_attrib(BackendAttrib::$name),
-            BackendAttribValue::$name
-        ) {
-            handle_checkbox_attrib($com, $tasks, $id, $cb, cur, BackendAttribValue::$name);
-        }
-    };
 }
 
 fn handle_tabs_bool(
@@ -762,17 +761,15 @@ fn handle_tabs_bool(
         let tasks = tasks.clone();
         Rc::new(move |_, e| {
             let flag = str_to_bool(&e.name);
-            enqueue_set_value(id, &tasks, func, flag);
+            enqueue_set_value(&tasks, id, func, flag);
             Ok(())
         })
     });
 }
 
 fn handle_tabs_attrib<V: SettingKeys>(
-    com: &mut CallbackDataCommon<'_>,
-    tasks: &Rc<RefCell<TaskContainer>>,
+    par: &mut HandleParams,
     local_tasks: &Tasks<LocalTask>,
-    id: OverlayID,
     tabs: &Rc<ComponentTabs>,
     cur: V,
     func: FuncAttrib<V>,
@@ -782,9 +779,11 @@ fn handle_tabs_attrib<V: SettingKeys>(
         local_tasks.push(label(cur));
     }
 
-    tabs.select_entry(com, cur.as_str(), false);
-    let tasks = tasks.clone();
+    tabs.select_entry(par.com, cur.as_str(), false);
+    let tasks = par.tasks.clone();
     let local_tasks = local_tasks.clone();
+    let id = par.id;
+
     tabs.on_select(Rc::new(move |_, e| {
         let value = V::from_str(&e.name).context("attrib by key not found")?;
         if let Some(label) = label {
@@ -796,22 +795,22 @@ fn handle_tabs_attrib<V: SettingKeys>(
 }
 
 fn handle_tabs_state<V: SettingKeys, U: Clone + 'static>(
-    com: &mut CallbackDataCommon<'_>,
-    tasks: Rc<RefCell<TaskContainer>>,
+    par: &mut HandleParams,
     local_tasks: Tasks<LocalTask>,
-    id: OverlayID,
     tabs: &Rc<ComponentTabs>,
-    owc: &mut OverlayWindowConfig,
     func_get: FuncGet<V>,
     func_set: FuncSetState<V>,
     user: U,
     on_set: fn(&Tasks<LocalTask>, U, &V),
 ) {
-    let Some(cur_state) = func_get(owc) else {
+    let Some(cur_state) = func_get(par.owc) else {
         return;
     };
 
-    tabs.select_entry(com, cur_state.as_str(), false);
+    tabs.select_entry(par.com, cur_state.as_str(), false);
+    let tasks = par.tasks.clone();
+    let id = par.id;
+
     tabs.on_select(Rc::new(move |_, e| {
         let Some(value) = V::from_str(&e.name) else {
             debug_assert!(false);
@@ -824,21 +823,29 @@ fn handle_tabs_state<V: SettingKeys, U: Clone + 'static>(
 }
 
 macro_rules! tabs_attrib {
-    ($com:expr, $tasks:expr, $local_tasks:expr, $id:expr, $owc:expr, $tabs:expr, $name:ident) => {
+    ($par:expr, $local_tasks:expr, $tabs:expr, $name:ident) => {
         if let Some(cur) = crate::attrib_value!(
-            $owc.backend.get_attrib(BackendAttrib::$name),
+            $par.owc.backend.get_attrib(BackendAttrib::$name),
             BackendAttribValue::$name
         ) {
             handle_tabs_attrib(
-                $com,
-                $tasks,
+                $par,
                 $local_tasks,
-                $id,
                 $tabs,
                 cur,
                 BackendAttribValue::$name,
                 None,
             );
+        }
+    };
+}
+macro_rules! checkbox_attrib {
+    ($par:expr, $cb:expr, $name:ident) => {
+        if let Some(cur) = crate::attrib_value!(
+            $par.owc.backend.get_attrib(BackendAttrib::$name),
+            BackendAttribValue::$name
+        ) {
+            handle_checkbox_attrib($par, $cb, cur, BackendAttribValue::$name);
         }
     };
 }
@@ -917,41 +924,43 @@ fn reset_panel(
         |owc| owc.active_state.as_mut().map(|s| &mut s.interactable),
     );
 
-    handle_checkbox_bool(&mut com, &tasks, id, &widgets.cb_align_to_hmd, owc, |owc| {
+    let mut par = HandleParams {
+        com: &mut com,
+        tasks: &tasks,
+        owc,
+        id,
+    };
+
+    handle_checkbox_bool(&mut par, &widgets.cb_align_to_hmd, |owc| {
         owc.active_state.as_mut().map(|s| &mut s.align_to_hmd)
     });
 
-    handle_checkbox_bool(&mut com, &tasks, id, &widgets.cb_block_input, owc, |owc| {
+    handle_checkbox_bool(&mut par, &widgets.cb_block_input, |owc| {
         owc.active_state.as_mut().map(|s| &mut s.block_input)
     });
 
-    handle_checkbox_bool(&mut com, &tasks, id, &widgets.cb_additive, owc, |owc| {
+    handle_checkbox_bool(&mut par, &widgets.cb_additive, |owc| {
         owc.active_state.as_mut().map(|s| &mut s.additive)
     });
 
-    handle_checkbox_bool(&mut com, &tasks, id, &widgets.cb_global, owc, |owc| {
-        Some(&mut owc.global)
-    });
+    handle_checkbox_bool(&mut par, &widgets.cb_global, |owc| Some(&mut owc.global));
 
-    handle_checkbox_bool(&mut com, &tasks, id, &widgets.cb_angle_fade, owc, |owc| {
+    handle_checkbox_bool(&mut par, &widgets.cb_angle_fade, |owc| {
         owc.active_state.as_mut().map(|s| &mut s.angle_fade)
     });
 
     // Positioning
     handle_tabs_state(
-        &mut com,
-        tasks.clone(),
+        &mut par,
         local_tasks.clone(),
-        id,
         &widgets.tabs_positioning,
-        owc,
         |owc| owc.active_state.as_ref().map(|s| s.positioning),
         set_positioning,
         widgets.id_interpolation_parent,
         on_positioning_set,
     );
 
-    if let Some(ows) = &owc.active_state {
+    if let Some(ows) = &par.owc.active_state {
         on_positioning_set(
             &local_tasks,
             widgets.id_interpolation_parent,
@@ -961,21 +970,15 @@ fn reset_panel(
 
     // Mouse fixes
     tabs_attrib!(
-        &mut com,
-        &tasks,
+        &mut par,
         &local_tasks,
-        id,
-        owc,
         &widgets.tabs_mouse_fixes,
         MouseTransform
     );
 
     handle_slider(
-        &mut com,
-        &tasks,
-        id,
+        &mut par,
         &widgets.slider_alpha,
-        owc,
         |owc| owc.active_state.as_ref().map(|s| s.alpha),
         |owc, value| {
             if let Some(s) = &mut owc.active_state {
@@ -985,11 +988,8 @@ fn reset_panel(
     );
 
     handle_slider(
-        &mut com,
-        &tasks,
-        id,
+        &mut par,
         &widgets.slider_curve,
-        owc,
         |owc| owc.active_state.clone().map(|s| s.curvature.unwrap_or(0.0)),
         |owc, value| {
             if let Some(s) = &mut owc.active_state {
@@ -999,11 +999,8 @@ fn reset_panel(
     );
 
     handle_slider(
-        &mut com,
-        &tasks,
-        id,
+        &mut par,
         &widgets.slider_lerp,
-        owc,
         |owc| {
             owc.active_state
                 .as_ref()
@@ -1016,33 +1013,17 @@ fn reset_panel(
         },
     );
 
-    checkbox_attrib!(
-        &mut com,
-        &tasks,
-        id,
-        owc,
-        &widgets.cb_stereo_adjust_mouse,
-        StereoAdjustMouse
-    );
+    checkbox_attrib!(&mut par, &widgets.cb_stereo_adjust_mouse, StereoAdjustMouse);
 
-    checkbox_attrib!(
-        &mut com,
-        &tasks,
-        id,
-        owc,
-        &widgets.cb_stereo_full_frame,
-        StereoFullFrame
-    );
+    checkbox_attrib!(&mut par, &widgets.cb_stereo_full_frame, StereoFullFrame);
 
     if let Some(cur) = crate::attrib_value!(
-        owc.backend.get_attrib(BackendAttrib::Stereo),
+        par.owc.backend.get_attrib(BackendAttrib::Stereo),
         BackendAttribValue::Stereo
     ) {
         handle_tabs_attrib(
-            &mut com,
-            &tasks,
+            &mut par,
             &local_tasks,
-            id,
             &widgets.tabs_stereo,
             cur,
             BackendAttribValue::Stereo,
