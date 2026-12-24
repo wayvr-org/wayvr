@@ -77,12 +77,12 @@ enum TabType {
     Misc,
 }
 
-#[allow(clippy::enum_variant_names)]
 #[derive(Clone)]
 enum LocalTask {
     SetTabType(TabType),
     SetWidgetVisible(WidgetID, bool),
     SetStereoFullFrameTranslation(StereoMode),
+    Delete(OverlayID),
 }
 
 struct EditWidgets {
@@ -115,6 +115,7 @@ struct EditWidgets {
     // various
     id_interpolation_parent: WidgetID,
     id_settings_content_parent: WidgetID,
+    btn_remove: Rc<ComponentButton>,
 }
 
 struct EditModeState {
@@ -163,7 +164,7 @@ impl EditModeState {
 type EditModeWrapPanel = GuiPanel<EditModeState>;
 
 impl EditModeWrapPanel {
-    fn update(&mut self) {
+    fn update(&mut self, app: &mut AppState) {
         let layout = &mut self.layout;
         for task in self.state.local_tasks.drain() {
             match task {
@@ -184,6 +185,14 @@ impl EditModeWrapPanel {
                             )),
                         );
                     }
+                }
+                LocalTask::Delete(id) => {
+                    app.tasks.enqueue(TaskType::Overlay(OverlayTask::Modify(
+                        OverlaySelector::Id(id),
+                        Box::new(move |_app, owc| {
+                            owc.active_state = None;
+                        }),
+                    )));
                 }
             }
         }
@@ -280,7 +289,7 @@ impl OverlayBackend for EditModeBackendWrapper {
         self.panel.resume(app)
     }
     fn should_render(&mut self, app: &mut crate::state::AppState) -> anyhow::Result<ShouldRender> {
-        self.panel.update();
+        self.panel.update(app);
 
         {
             let mut local_tasks = self.panel.state.tasks.borrow_mut();
@@ -299,8 +308,8 @@ impl OverlayBackend for EditModeBackendWrapper {
                 log::debug!("EditWrapperGui size {} → {new_size}", self.panel.max_size);
                 self.panel.max_size = new_size;
 
-                let gui_scale = (new_size.x / 800.0).min(new_size.y / 320.0);
-                self.panel.gui_scale = (gui_scale * 4.0).round() / 4.0;
+                let gui_scale = (new_size.x).min(new_size.y) / 450.0;
+                self.panel.gui_scale = (gui_scale * 10.0).round() / 10.0;
                 self.panel.update_layout(app)?;
             }
 
@@ -480,19 +489,6 @@ fn make_edit_panel(app: &mut AppState) -> anyhow::Result<EditModeWrapPanel> {
                 let button = button.clone();
 
                 let callback: EventCallback<AppState, EditModeState> = match command {
-                    "::EditModeDelete" => Box::new(move |_common, data, app, state| {
-                        if !test_button(data) || !test_duration(&button, app) {
-                            return Ok(EventResult::Pass);
-                        }
-
-                        app.tasks.enqueue(TaskType::Overlay(OverlayTask::Modify(
-                            OverlaySelector::Id(state.id),
-                            Box::new(move |_app, owc| {
-                                owc.active_state = None;
-                            }),
-                        )));
-                        Ok(EventResult::Consumed)
-                    }),
                     "::EditModeResizeStart" => Box::new(move |_common, data, app, state| {
                         if !test_button(data) || !test_duration(&button, app) {
                             return Ok(EventResult::Pass);
@@ -568,6 +564,7 @@ fn make_edit_panel(app: &mut AppState) -> anyhow::Result<EditModeWrapPanel> {
         tabs_stereo: ps.fetch_component_as::<ComponentTabs>("tabs_stereo")?,
         id_interpolation_parent,
         id_settings_content_parent,
+        btn_remove: ps.fetch_component_as::<ComponentButton>("btn_remove")?,
     };
 
     panel.state.widgets = Some(widgets);
@@ -1032,6 +1029,14 @@ fn reset_panel(
             }),
         );
     }
+
+    widgets.btn_remove.on_click({
+        let local_tasks = local_tasks.clone();
+        Rc::new(move |_, _| {
+            local_tasks.push(LocalTask::Delete(id));
+            Ok(())
+        })
+    });
 
     let resizable = attrib_value!(
         owc.backend.get_attrib(BackendAttrib::Resizable),
