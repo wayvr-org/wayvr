@@ -1,22 +1,10 @@
 <layout version="2">
-  <macro name="button_style" />
-
   <macro name="tab_style" gap="8" align_items="baseline" flex_wrap="wrap" />
 
   <vars>
     <var key="content_width" value="80%"/>
     <var key="content_height" value="70%"/>
   </vars>
-
-  <!-- tooltip, press, release, sprite_src_builtin -->
-  <template name="TopButtonTertiary">
-    <Button macro="button_style" tooltip="${tooltip}" _press="${press}" _release="${release}" color="tertiary" border_color="tertiary(rgb-mult-0.5)" hover_color="tertiary(rgb-add-0.2)" hover_border_color="tertiary" sprite_src_builtin="${sprite_src_builtin}" />
-  </template>
-
-  <!-- translation, release, sprite_src_builtin -->
-  <template name="TopButtonDanger">
-    <Button macro="button_style" border_color="danger(rgb-mult-0.5)" color="danger" hover_color="danger(rgb-add-0.2)" hover_border_color="danger" translation="${translation}" _release="${release}" sprite_src_builtin="${sprite_src_builtin}" />
-  </template>
 
   <!-- id -->
   <template name="RectBg">
@@ -52,7 +40,7 @@
   </template>
 
   <template name="SettingsContent">
-    <div id="settings_content_parent" max_width="~content_width" min_height="~content_height" max_height="~content_height" flex_direction="column" align_items="center" overflow_y="scroll">
+    <div id="settings_content_parent" min_height="~content_height" max_height="~content_height" flex_direction="column" align_items="center" overflow_y="scroll">
       <rectangle border="2" border_color="outline(opacity-0.5)" color="background(opacity-0.5)" padding="8" round="16">
         <div id="tab_general" macro="tab_style">
           <include src="edit/tab_general.xml"/>
@@ -68,16 +56,22 @@
   </template>
 
   <template name="SettingsTabs">
-    <Tabs id="tabs_categories" type="horizontal">
-      <Tab name="General" translation="EDIT_MODE.GENERAL" sprite_src_builtin="@/watch/settings.svg" />
-      <Tab name="Appearance" translation="EDIT_MODE.APPEARANCE" sprite_src_builtin="@/icons/palette.svg" />
-      <Tab name="Misc" translation="EDIT_MODE.MISC" sprite_src_builtin="@/icons/blocks.svg" />
-    </Tabs>
+    <div gap="8" align_items="center">
+      <Tabs id="tabs_categories" type="horizontal">
+        <Tab name="General" translation="EDIT_MODE.GENERAL" sprite_src_builtin="@/watch/settings.svg" />
+        <Tab name="Appearance" translation="EDIT_MODE.APPEARANCE" sprite_src_builtin="@/icons/palette.svg" />
+        <Tab name="Misc" translation="EDIT_MODE.MISC" sprite_src_builtin="@/icons/blocks.svg" />
+      </Tabs>
+      <Button _release="::EditToggle" width="38" height="38" tooltip="EDIT_MODE.LEAVE" color="tertiary" border_color="tertiary(rgb-mult-0.5)" hover_color="tertiary(rgb-add-0.2)" hover_border_color="tertiary" sprite_src_builtin="@/edit/check.svg" />
+    </div>
   </template>
 
   <template name="CornerTopRight">
     <div position="absolute" width="100%" height="100%" align_items="baseline" justify_content="end" padding="8">
-      <TopButtonDanger sprite_src_builtin="@/edit/delete.svg" translation="EDIT_MODE.REMOVE" release="::EditModeDelete" />
+      <!-- "Delete" button -->
+      <Button
+        id="btn_remove" translation="EDIT_MODE.REMOVE" sprite_src_builtin="@/edit/delete.svg"
+        border_color="danger(rgb-mult-0.5)" color="danger" hover_color="danger(rgb-add-0.2)" hover_border_color="danger" />
     </div>
   </template>
 
@@ -89,7 +83,11 @@
   </template>
 
   <template name="CornerBottomRight">
-    <!-- resize corner todo -->
+    <div position="absolute" flex_direction="column" width="100%" height="100%" align_items="end" justify_content="end" padding="8">
+      <Button id="resize_corner" tooltip="EDIT_MODE.RESIZE_CORNER" tooltip_side="left" _press="::EditModeResizeStart" _release="::EditModeResizeStop">
+        <sprite width="48" height="48" src="@/edit/resize-corner.svg" />
+      </Button>
+    </div>
   </template>
 
   <elements>
@@ -98,13 +96,5 @@
       <CornerCenter/>
       <CornerBottomRight/>
     </rectangle>
-
-    <!-- limbo, wip -->
-    <div display="none">
-      <TopButtonTertiary sprite_src_builtin="@/edit/check.svg" tooltip="EDIT_MODE.LEAVE" release="::EditToggle" />
-      <Button id="resize_corner" macro="button_style" tooltip="EDIT_MODE.RESIZE_CORNER" tooltip_side="left" _press="::EditModeResizeStart" _release="::EditModeResizeStop">
-        <sprite width="48" height="48" src="@/edit/resize-corner.svg" />
-      </Button>
-    </div>
   </elements>
 </layout>
