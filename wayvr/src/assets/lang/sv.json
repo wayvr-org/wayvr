@@ -44,7 +44,6 @@
 	"DISABLED": "Inaktiverat",
 	"DONE": "Klar",
 	"EDIT_MODE": {
-		"ADJUST_CURVATURE": "Justera krökning",
 		"ALIGN_TO_HMD": "Rikta mot HMD",
 		"ALPHA_BLEND_MODE": "Alfablendingsläge",
 		"ANGLE_FADE": "Vinkeltoning",
@@ -52,14 +51,11 @@
 		"BLENDING_ADDITIVE": "Additiv blandning",
 		"BLOCK_INPUT": "Blockera spel-input",
 		"CURVATURE": "Krökning",
-		"DELETE": "Håll inne för att ta bort från nuvarande set",
-		"DISABLE_GRAB": "Inaktivera grepp",
 		"GLOBAL": "Alltid synlig",
 		"HINT_POINT_WINDOW": "Peka på ett fönster för att ändra dess parametrar.\nNär du är klar, lämna redigeringsläget via knappen till höger.",
 		"INTERPOLATION": "Interpolation",
 		"KEYBOARD": "Tangentbord",
 		"LEAVE": "Lämna redigeringsläge",
-		"LOCK_INTERACTION": "Lås interaktion",
 		"MOUSE": {
 			"FLIP180": "Speglad 180°",
 			"FLIP270": "Speglad 270°",
@@ -68,11 +64,8 @@
 			"NORMAL": "Normal",
 			"ROTATE180": "Roterad 180°",
 			"ROTATE270": "Roterad 270°",
-			"ROTATE90": "Roterad 90°",
-			"TITLE": "Musfixar",
-			"WRONG_SCREEN_SELECTION_HELP": "Om markören rör sig på en helt annan skärm\nhar skärmarna troligtvis valts fel. Se readme."
+			"ROTATE90": "Roterad 90°"
 		},
-		"MOVE_PRESS_AND_DRAG": "Flytta (tryck & dra)",
 		"OPACITY": "Opacitet",
 		"POS_ANCHORED": "Förankrad: Flyttas tillsammans med set. Standard.",
 		"POS_HAND_L": "Följ vänster hand.",
@@ -80,7 +73,6 @@
 		"POS_HMD": "Följ HMD.",
 		"POS_STATIC": "Statisk: Inte en del av något set, ingen återcentrering.",
 		"POSITIONING": "Positionering",
-		"RESIZE_PRESS_AND_DRAG": "Ändra storlek (tryck & dra)",
 		"RESIZE_CORNER": "Dra för att ändra storlek",
 		"STEREO_3D_MODE": {
 			"ADJUST_MOUSE": "Justera mus",
@@ -94,7 +86,17 @@
 			"SPLIT_TOP_BOTTOM": "TOPP→BOTTEN",
 			"TITLE": "3D-stereoläge"
 		},
-		"POS_FLOATING": "Flytande: Flyttas oberoende, sparas med ankaret."
+		"POS_FLOATING": "Flytande: Flyttas oberoende, sparas med ankaret.",
+		"MISC": "Övrigt",
+		"GENERAL": "Allmänt",
+		"APPEARANCE": "Utseende",
+		"FOLLOW_HEAD": "Följ huvud",
+		"LEFT_HAND": "Vänster hand",
+		"RIGHT_HAND": "Höger hand",
+		"REMOVE": "Ta bort",
+		"GRABBING": "Greppning",
+		"INTERACTION": "Interaktion",
+		"MOUSE_FIXES": "Musfixar"
 	},
 	"ALTTAB": {
 		"RELEASE_TO_FOCUS": "Sikta på en app och släpp Super för att fokusera på den.",
@@ -185,5 +187,8 @@
 		"SELECT_SCREEN_CAST_FOR": "Välj skärmdelning för display {DISPLAY}",
 		"CANNOT_CAPTURE_KBD_MOUSE": "Kunde inte initiera fångst av tangentbord/mus!\nKontrollera att din användare tillhör gruppen 'input'.",
 		"WE_ARE_GRABBING": "WayVR styr nu ditt tangentbord och din mus!\nTryck Super+Z för att släppa."
-	}
+	},
+	"LOCKED": "Låst",
+	"UNLOCKED": "Upplåst",
+	"ENABLED": "Aktiverad"
 }

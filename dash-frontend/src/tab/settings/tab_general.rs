@@ -138,14 +138,14 @@ impl State {
 		let tasks = Tasks::<LocalTask>::new();
 		let popup_download = PopupHolder::<views::download_file::View>::default();
 		let popup_dialog = PopupHolder::<views::dialog_box::View>::default();
-		let c = options_category(par.mp, par.id_parent, "GENERAL_SETTINGS", "@/dashboard/settings.svg")?;
+		let c = options_category(par.mp, par.id_parent, "GENERAL_SETTINGS", "@/dashboard/settings.svg", 0)?;
 
 		options_dropdown::<wlx_common::locale::Language>(par.mp, c, &SettingType::Language)?;
 		options_checkbox(par.mp, c, SettingType::Clock12h)?;
 		options_checkbox(par.mp, c, SettingType::NotificationsEnabled)?;
 
 		if par.feats.whisper {
-			let c = options_category(par.mp, c, "APP_SETTINGS.SPEECH_TO_TEXT", "@/dashboard/stt.svg")?;
+			let c = options_category(par.mp, c, "APP_SETTINGS.SPEECH_TO_TEXT", "@/dashboard/stt.svg", 1)?;
 			options_dropdown::<wlx_common::config::SttProviderKind>(par.mp, c, &SettingType::SttProvider)?;
 			whisper_models_dropdown(par.mp, c)?;
 			whisper_gpu_select_dropdown(par.mp, c, vulkan_devices)?;
@@ -153,7 +153,7 @@ impl State {
 
 		// "Sound" category
 		{
-			let c = options_category(par.mp, c, "APP_SETTINGS.SOUND", "@/dashboard/volume.svg")?;
+			let c = options_category(par.mp, c, "APP_SETTINGS.SOUND", "@/dashboard/volume.svg", 1)?;
 			options_checkbox(par.mp, c, SettingType::NotificationsSoundEnabled)?;
 			options_checkbox(par.mp, c, SettingType::KeyboardSoundEnabled)?;
 		}

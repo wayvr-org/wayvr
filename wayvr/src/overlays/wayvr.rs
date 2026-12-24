@@ -371,7 +371,7 @@ impl WvrWindowBackend {
             NewGuiPanelParams {
                 resize_to_parent: true,
                 on_custom_attrib: Some(on_custom_attrib),
-                extra_vars: [("title", title.as_ref())].into(),
+                extra_vars: [("title", title.as_ref()), ("icon", icon.as_ref())].into(),
                 ..Default::default()
             },
         )?;

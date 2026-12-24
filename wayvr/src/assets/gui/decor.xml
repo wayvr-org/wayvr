@@ -1,33 +1,35 @@
 <layout version="2">
-  <macro name="window_button" min_width="40" min_height="40" padding="4" align_items="center" />
-  <macro name="window_button_icon" width="32" height="32" />
+  <macro color="background(transparent)" border_color="background(transparent)"  name="window_button" min_width="64" min_height="40" align_items="center" />
 
   <elements>
-    <div flex_grow="1" height="48">
-      <rectangle
-        id="rect"
-        flex_grow="1" height="48"
-        padding="8" border="2"
-        round="8"
-        align_items="center"
-        justify_content="space_between"
-        color="background"
-        border_color="outline"
-      >
-        <label id="title" text="~title" margin_left="8" color="on_background" size="22" weight="bold" />
-        <div gap="4">
-          <Button macro="window_button" _release="::EditToggle">
-            <sprite macro="window_button_icon" src="@/watch/edit.svg" />
-          </Button>
+    <rectangle
+      id="rect"
+      flex_grow="1" height="48"
+      padding="4" border="2"
+      round="4"
+      align_items="center"
+      justify_content="space_between"
+      color="shadow"
+      border_color="outline"
+    >
+      <div align_items="center" gap="4" padding_left="4">
+        <!-- Application icon -->
+        <sprite src_ext="~icon" min_width="38" min_height="38" />
+    
+        <!-- Window title -->
+        <label id="title" text="~title" margin_left="8" color="on_background" size="22" />
+      </div>
+      <div align_items="center">
+        <!-- Edit mode -->
+        <Button macro="window_button" _release="::EditToggle" tooltip="DEFINITIONS.EDIT_MODE" tooltip_side="left">
+          <sprite min_width="32" min_height="32" src="@/watch/edit.svg" />
+        </Button>
 
-          <Button macro="window_button" _release="::DecorCloseWindow"
-            color="danger" border_color="danger(rgb-mult-0.5)" 
-            hover_color="danger(rgb-add-0.2)" hover_border_color="danger">
-            <sprite macro="window_button_icon" src="@/edit/close.svg" />
-          </Button>
-        </div>
-
-      </rectangle>
-    </div>
+        <!-- Close -->
+        <Button macro="window_button" _release="::DecorCloseWindow" hover_border_color="danger" hover_color="danger">
+          <sprite min_width="42" min_height="42" src="@/edit/close.svg" />
+        </Button>
+      </div>
+    </rectangle>
   </elements>
 </layout>

@@ -3,11 +3,16 @@ use std::rc::Rc;
 use crate::{
 	assets::AssetPathRc,
 	color::WguiColor,
-	components::{Component, tabs},
+	components::{
+		Component,
+		tabs::{self, TabsType},
+	},
 	i18n::Translation,
 	layout::WidgetID,
 	parser::{
-		AttribPair, ParserContext, ParserFile, get_asset_path_from_kv, process_attribs, process_component,
+		AttribPair, ParserContext, ParserFile, get_asset_path_from_kv,
+		helpers::{TooltipAttribs, parse_attrib_tooltip},
+		process_attribs, process_component,
 		style::{parse_color_opt, parse_round, parse_style},
 	},
 	widget::util::WLength,
@@ -33,6 +38,22 @@ pub fn parse_component_tabs<'a>(
 	let mut sticky_color: Option<WguiColor> = None;
 	let mut sticky_border_color: Option<WguiColor> = None;
 	let mut round = WLength::Units(4.0);
+	let mut tabs_type = TabsType::Vertical;
+
+	for pair in attribs {
+		let (key, value) = (pair.attrib.as_ref(), pair.value.as_ref());
+		#[allow(clippy::single_match_else)]
+		match key {
+			"type" => match value {
+				"horizontal" => tabs_type = TabsType::Horizontal,
+				"vertical" => tabs_type = TabsType::Vertical,
+				_ => {
+					ctx.print_invalid_attrib(tag_name, key, value);
+				}
+			},
+			_ => { /* ignore */ }
+		}
+	}
 
 	for child in node.children() {
 		match child.tag_name().name() {
@@ -41,6 +62,7 @@ pub fn parse_component_tabs<'a>(
 				let mut name: Option<Rc<str>> = None;
 				let mut text: Option<Translation> = None;
 				let mut sprite_src: Option<AssetPathRc> = None;
+				let mut tooltip = TooltipAttribs::default();
 
 				let attribs = process_attribs(file, ctx, &child, false);
 
@@ -83,16 +105,19 @@ pub fn parse_component_tabs<'a>(
 						"sticky_border_color" => {
 							parse_color_opt(ctx, tag_name, &attrib.attrib, &attrib.value, &mut sticky_border_color);
 						}
-						other_key => {
-							ctx.print_invalid_attrib("Tab", other_key, &attrib.value);
+						_ => {
+							parse_attrib_tooltip(ctx, tag_name, attrib, &mut tooltip);
 						}
 					}
 				}
 
-				if let Some(name) = name
-					&& let Some(text) = text
-				{
-					entries.push(tabs::Entry { sprite_src, text, name });
+				if let Some(name) = name {
+					entries.push(tabs::Entry {
+						sprite_src,
+						text,
+						name,
+						tooltip: tooltip.get_info(),
+					});
 				}
 			}
 			other_tag_name => {
@@ -116,6 +141,7 @@ pub fn parse_component_tabs<'a>(
 			sticky_color,
 			sticky_border_color,
 			round,
+			tabs_type,
 		},
 	)?;
 
