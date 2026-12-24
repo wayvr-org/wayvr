@@ -62,16 +62,18 @@
         <Tab name="Appearance" translation="EDIT_MODE.APPEARANCE" sprite_src_builtin="@/icons/palette.svg" />
         <Tab name="Misc" translation="EDIT_MODE.MISC" sprite_src_builtin="@/icons/blocks.svg" />
       </Tabs>
-      <Button _release="::EditToggle" width="38" height="38" tooltip="EDIT_MODE.LEAVE" color="tertiary" border_color="tertiary(rgb-mult-0.5)" hover_color="tertiary(rgb-add-0.2)" hover_border_color="tertiary" sprite_src_builtin="@/edit/check.svg" />
+      <Button _release="::EditToggle" width="38" height="38" tooltip="EDIT_MODE.LEAVE" color="tertiary" border_color="tertiary(rgb-mult-0.5)" hover_color="tertiary(rgb-add-0.2)" hover_border_color="tertiary">
+        <sprite min_width="32" min_height="32" src_builtin="@/edit/check.svg"/>
+      </Button>
     </div>
   </template>
 
-  <template name="CornerTopRight">
-    <div position="absolute" width="100%" height="100%" align_items="baseline" justify_content="end" padding="8">
+  <template name="CornerBottomLeft">
+    <div position="absolute" width="100%" height="100%" align_items="end" padding="8">
       <!-- "Delete" button -->
       <Button
         id="btn_remove" translation="EDIT_MODE.REMOVE" sprite_src_builtin="@/edit/delete.svg"
-        border_color="danger(rgb-mult-0.5)" color="danger" hover_color="danger(rgb-add-0.2)" hover_border_color="danger" />
+        border_color="danger" color="danger(transparent)" hover_border_color="danger" hover_color="danger" />
     </div>
   </template>
 
@@ -92,7 +94,7 @@
 
   <elements>
     <rectangle width="100%" height="100%" color="shadow(opacity-0.8)" color2="shadow" gradient="vertical" border="2" border_color="primary" position="relative" round="4">
-      <CornerTopRight/>
+      <CornerBottomLeft/>
       <CornerCenter/>
       <CornerBottomRight/>
     </rectangle>
