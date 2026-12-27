@@ -115,6 +115,8 @@ struct EditWidgets {
     // various
     id_interpolation_parent: WidgetID,
     id_settings_content_parent: WidgetID,
+    id_sprite_no_grab: WidgetID,
+    id_sprite_no_touch: WidgetID,
     btn_remove: Rc<ComponentButton>,
 }
 
@@ -535,6 +537,8 @@ fn make_edit_panel(app: &mut AppState) -> anyhow::Result<EditModeWrapPanel> {
     let id_tab_general = panel.parser_state.get_widget_id("tab_general")?;
     let id_tab_misc = panel.parser_state.get_widget_id("tab_misc")?;
     let id_interpolation_parent = panel.parser_state.get_widget_id("interpolation_parent")?;
+    let id_sprite_no_grab = panel.parser_state.get_widget_id("sprite_no_grab")?;
+    let id_sprite_no_touch = panel.parser_state.get_widget_id("sprite_no_touch")?;
     let id_settings_content_parent = panel
         .parser_state
         .get_widget_id("settings_content_parent")?;
@@ -564,6 +568,8 @@ fn make_edit_panel(app: &mut AppState) -> anyhow::Result<EditModeWrapPanel> {
         tabs_stereo: ps.fetch_component_as::<ComponentTabs>("tabs_stereo")?,
         id_interpolation_parent,
         id_settings_content_parent,
+        id_sprite_no_grab,
+        id_sprite_no_touch,
         btn_remove: ps.fetch_component_as::<ComponentButton>("btn_remove")?,
     };
 
@@ -740,24 +746,26 @@ fn handle_checkbox_attrib(
     }));
 }
 
-fn handle_tabs_bool(
-    com: &mut CallbackDataCommon<'_>,
-    tasks: &Rc<RefCell<TaskContainer>>,
-    id: OverlayID,
+fn handle_tabs_bool<U: Clone + 'static>(
+    par: &mut HandleParams,
+    local_tasks: Tasks<LocalTask>,
     tabs: &Rc<ComponentTabs>,
-    owc: &mut OverlayWindowConfig,
     func: FuncMut<bool>,
+    user: U,
+    on_set: fn(&Tasks<LocalTask>, U, bool),
 ) {
-    let Some(cur_state) = func(owc) else {
+    let Some(cur_state) = func(par.owc) else {
         debug_assert!(false);
         return;
     };
 
-    tabs.select_entry(com, bool_to_str(*cur_state), false);
+    tabs.select_entry(par.com, bool_to_str(*cur_state), false);
     tabs.on_select({
-        let tasks = tasks.clone();
+        let tasks = par.tasks.clone();
+        let id = par.id;
         Rc::new(move |_, e| {
             let flag = str_to_bool(&e.name);
+            on_set(&local_tasks, user.clone(), flag);
             enqueue_set_value(&tasks, id, func, flag);
             Ok(())
         })
@@ -874,6 +882,10 @@ fn set_positioning(app: &mut AppState, owc: &mut OverlayWindowConfig, positionin
     window::save_transform(state, app);
 }
 
+fn set_sprite_no_state(local_tasks: &Tasks<LocalTask>, id: WidgetID, v: bool) {
+    local_tasks.push(LocalTask::SetWidgetVisible(id, /* negation! */ !v));
+}
+
 fn reset_panel(
     panel: &mut EditModeWrapPanel,
     id: OverlayID,
@@ -908,25 +920,30 @@ fn reset_panel(
         })
     });
 
-    handle_tabs_bool(&mut com, &tasks, id, &widgets.tabs_grabbing, owc, |owc| {
-        owc.active_state.as_mut().map(|s| &mut s.grabbable)
-    });
-
-    handle_tabs_bool(
-        &mut com,
-        &tasks,
-        id,
-        &widgets.tabs_interaction,
-        owc,
-        |owc| owc.active_state.as_mut().map(|s| &mut s.interactable),
-    );
-
     let mut par = HandleParams {
         com: &mut com,
         tasks: &tasks,
         owc,
         id,
     };
+
+    handle_tabs_bool(
+        &mut par,
+        local_tasks.clone(),
+        &widgets.tabs_grabbing,
+        |owc| owc.active_state.as_mut().map(|s| &mut s.grabbable),
+        widgets.id_sprite_no_grab,
+        set_sprite_no_state,
+    );
+
+    handle_tabs_bool(
+        &mut par,
+        local_tasks.clone(),
+        &widgets.tabs_interaction,
+        |owc| owc.active_state.as_mut().map(|s| &mut s.interactable),
+        widgets.id_sprite_no_touch,
+        set_sprite_no_state,
+    );
 
     handle_checkbox_bool(&mut par, &widgets.cb_align_to_hmd, |owc| {
         owc.active_state.as_mut().map(|s| &mut s.align_to_hmd)
@@ -963,6 +980,9 @@ fn reset_panel(
             widgets.id_interpolation_parent,
             &ows.positioning,
         );
+
+        set_sprite_no_state(&local_tasks, widgets.id_sprite_no_grab, ows.grabbable);
+        set_sprite_no_state(&local_tasks, widgets.id_sprite_no_touch, ows.interactable);
     }
 
     // Mouse fixes

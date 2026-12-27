@@ -1,5 +1,6 @@
 <layout version="2">
   <macro name="tab_style" gap="8" align_items="baseline" flex_wrap="wrap" />
+  <macro name="sprite_no" display="none" min_width="42" min_height="42" />
 
   <vars>
     <var key="content_width" value="80%"/>
@@ -77,6 +78,15 @@
     </div>
   </template>
 
+  <template name="CornerTopLeft">
+    <div position="absolute" width="100%" height="100%" padding="8">
+      <div flex_direction="column" gap="8">
+        <sprite id="sprite_no_grab" macro="sprite_no" src="@/edit/no_grab.svg"/>
+        <sprite id="sprite_no_touch" macro="sprite_no" src="@/edit/no_touch.svg"/>
+      </div>
+    </div>
+  </template>
+
   <template name="CornerCenter">
     <div position="absolute" flex_direction="column" width="100%" height="100%" align_items="center" justify_content="center" padding="8" gap="8">
       <SettingsTabs/>
@@ -94,6 +104,7 @@
 
   <elements>
     <rectangle width="100%" height="100%" color="shadow(opacity-0.8)" color2="shadow" gradient="vertical" border="2" border_color="primary" position="relative" round="4">
+      <CornerTopLeft/>
       <CornerBottomLeft/>
       <CornerCenter/>
       <CornerBottomRight/>
