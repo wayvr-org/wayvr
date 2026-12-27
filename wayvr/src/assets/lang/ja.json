@@ -149,7 +149,8 @@
 		"STEAMVR_DASH_TITLE": "SteamVRダッシュボード展開中",
 		"STEAMVR_DASH_TEXT": "WayVRを使用するには、SteamVRダッシュボードを閉じてください。",
 		"WAYVR_RUNNING_TITLE": "WayVR 実行中！",
-		"WAYVR_RUNNING_TEXT": "手首のウォッチを確認するか、表示・非表示のバインドを使用して開始してください！"
+		"WAYVR_RUNNING_TEXT": "手首のウォッチを確認するか、表示・非表示のバインドを使用して開始してください！",
+		"NO_ACTIVE_SET": "アクティブなセットなしでオーバーレイを表示しようとしたので、最初のセットを起動しました！"
 	},
 	"WATCH": {
 		"ADD_NEW_SET": "新しいセットを追加",

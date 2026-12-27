@@ -149,7 +149,8 @@
 		"NO_KEYMAPS_CONFIGURED": "Inga tangentbordslayouts konfigurerade",
 		"NO_KEYMAPS_CONFIGURED_HELP": "Kolla wayvr.org för att se hur du ställer in dina tangentbordslayouter!",
 		"NO_SET_SELECTED": "Inget Set är valt.",
-		"ONE_CONTROLLER_ON_FLOOR": "Placera en kontroller på golvet!"
+		"ONE_CONTROLLER_ON_FLOOR": "Placera en kontroller på golvet!",
+		"NO_ACTIVE_SET": "Du försökte visa en overlay utan en aktiv set, så jag aktiverade den första set för dig!"
 	},
 	"WATCH": {
 		"ADD_NEW_SET": "Lägg till ett nytt set",

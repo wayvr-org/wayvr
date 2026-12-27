@@ -149,7 +149,8 @@
 		"STEAMVR_DASH_TITLE": "Panel de SteamVR abierto",
 		"STEAMVR_DASH_TEXT": "Cierra el tablero de SteamVR para empezar a usar WayVR.",
 		"WAYVR_RUNNING_TITLE": "¡WayVR está ejecutándose!",
-		"WAYVR_RUNNING_TEXT": "¡Mira tu muñeca para ver el reloj o usa el mando de mostrar/ocultar para empezar!"
+		"WAYVR_RUNNING_TEXT": "¡Mira tu muñeca para ver el reloj o usa el mando de mostrar/ocultar para empezar!",
+		"NO_ACTIVE_SET": "¡Intentaste mostrar una superposición sin un conjunto activo, así que activé el primer conjunto para ti!"
 	},
 	"WATCH": {
 		"ADD_NEW_SET": "Añadir un set nuevo",

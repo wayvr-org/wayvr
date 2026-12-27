@@ -149,7 +149,8 @@
 		"STEAMVR_DASH_TITLE": "SteamVR Dashboard geöffnet",
 		"STEAMVR_DASH_TEXT": "SteamVR-Dashboard schließen, um WayVR zu nutzen.",
 		"WAYVR_RUNNING_TITLE": "WayVR läuft!",
-		"WAYVR_RUNNING_TEXT": "Schau auf dein Handgelenk für die Watch oder nutze die Ein/Aus-Belegung, um zu starten!"
+		"WAYVR_RUNNING_TEXT": "Schau auf dein Handgelenk für die Watch oder nutze die Ein/Aus-Belegung, um zu starten!",
+		"NO_ACTIVE_SET": "Du hast versucht, ein Overlay ohne aktives Set anzuzeigen, daher habe ich das erste Set für dich aktiviert!"
 	},
 	"WATCH": {
 		"ADD_NEW_SET": "Neues Set hinzufügen",

@@ -149,7 +149,8 @@
 		"STEAMVR_DASH_TITLE": "Panel SteamVR otwarty",
 		"STEAMVR_DASH_TEXT": "Zamknij pulpit SteamVR, aby zacząć korzystać z WayVR.",
 		"WAYVR_RUNNING_TITLE": "WayVR działa!",
-		"WAYVR_RUNNING_TEXT": "Spójrz na nadgarstek, by zobaczyć zegarek, lub użyj przycisku pokaż/ukryj, aby zacząć!"
+		"WAYVR_RUNNING_TEXT": "Spójrz na nadgarstek, by zobaczyć zegarek, lub użyj przycisku pokaż/ukryj, aby zacząć!",
+		"NO_ACTIVE_SET": "Próbowano wyświetlić nakładkę bez aktywnego zestawu, więc aktywowałem dla Ciebie pierwszy zestaw!"
 	},
 	"WATCH": {
 		"ADD_NEW_SET": "Dodaj nowy zestaw",

@@ -149,7 +149,8 @@
 		"STEAMVR_DASH_TITLE": "SteamVR 控制面板已开启",
 		"STEAMVR_DASH_TEXT": "关闭 SteamVR 仪表板以开始使用 WayVR。",
 		"WAYVR_RUNNING_TITLE": "WayVR 正在运行！",
-		"WAYVR_RUNNING_TEXT": "查看手腕上的手表，或使用显示/隐藏快捷键开始！"
+		"WAYVR_RUNNING_TEXT": "查看手腕上的手表，或使用显示/隐藏快捷键开始！",
+		"NO_ACTIVE_SET": "你尝试在没有激活集的情况下显示覆盖层，因此我为你激活了第一个集！"
 	},
 	"WATCH": {
 		"ADD_NEW_SET": "添加新套装",

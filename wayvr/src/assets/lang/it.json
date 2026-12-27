@@ -149,7 +149,8 @@
 		"STEAMVR_DASH_TITLE": "Dashboard SteamVR Aperta",
 		"STEAMVR_DASH_TEXT": "Chiudi il pannello di SteamVR per iniziare a usare WayVR.",
 		"WAYVR_RUNNING_TITLE": "WayVR è attivo!",
-		"WAYVR_RUNNING_TEXT": "Controlla il polso per l'orologio, o usa il comando show-hide per iniziare!"
+		"WAYVR_RUNNING_TEXT": "Controlla il polso per l'orologio, o usa il comando show-hide per iniziare!",
+		"NO_ACTIVE_SET": "Hai provato a mostrare un overlay senza un set attivo, quindi ho attivato il primo set per te!"
 	},
 	"WATCH": {
 		"ADD_NEW_SET": "Aggiungi un nuovo set",

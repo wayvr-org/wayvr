@@ -149,6 +149,7 @@
 		"NO_KEYMAPS_CONFIGURED": "No keyboard layouts configured",
 		"NO_KEYMAPS_CONFIGURED_HELP": "Check the wayvr.org on how to set up your keyboard layouts!",
 		"NO_SET_SELECTED": "No set is selected.",
+		"NO_ACTIVE_SET": "You tried to show an overlay without an active set, so I activated the first set for you!",
 		"ONE_CONTROLLER_ON_FLOOR": "Place one controller on the floor!"
 	},
 	"WATCH": {
