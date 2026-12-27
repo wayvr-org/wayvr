@@ -358,7 +358,7 @@ pub fn create_dash_frontend(app: &mut AppState) -> anyhow::Result<OverlayWindowC
     Ok(OverlayWindowConfig {
         name: DASH_NAME.into(),
         default_state: OverlayWindowState {
-            transform: Affine3A::from_translation(vec3(0., 0., -0.1)),
+            transform: Affine3A::from_translation(vec3(0., 0., -0.95)),
             grabbable: true,
             interactable: true,
             positioning: Positioning::Floating,
