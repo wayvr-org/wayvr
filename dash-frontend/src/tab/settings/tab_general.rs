@@ -142,7 +142,6 @@ impl State {
 
 		options_dropdown::<wlx_common::locale::Language>(par.mp, c, &SettingType::Language)?;
 		options_checkbox(par.mp, c, SettingType::Clock12h)?;
-		options_checkbox(par.mp, c, SettingType::NotificationsEnabled)?;
 
 		if par.feats.whisper {
 			let c = options_category(par.mp, c, "APP_SETTINGS.SPEECH_TO_TEXT", "@/dashboard/stt.svg", 1)?;
@@ -154,7 +153,6 @@ impl State {
 		// "Sound" category
 		{
 			let c = options_category(par.mp, c, "APP_SETTINGS.SOUND", "@/dashboard/volume.svg", 1)?;
-			options_checkbox(par.mp, c, SettingType::NotificationsSoundEnabled)?;
 			options_checkbox(par.mp, c, SettingType::KeyboardSoundEnabled)?;
 		}
 

@@ -339,7 +339,7 @@ impl BakedToast {
     pub fn submit_at(self, app: &mut AppState, instant: Instant) {
         let selector = OverlaySelector::Name(TOAST_NAME.clone());
 
-        if self.params.sound && app.session.config.notifications_sound_enabled {
+        if self.params.sound && app.session.config.notifications.sound_enabled {
             app.audio.play_sample("toast");
         }
 
@@ -383,7 +383,11 @@ fn new_toast(toast: BakedToast, app: &mut AppState) -> Option<OverlayWindowConfi
             return None;
         }
         ToastDisplayMethod::Center => (
-            vec3(0., -0.2, -0.5),
+            vec3(
+                app.session.config.notifications.shift.x,
+                app.session.config.notifications.shift.y,
+                -app.session.config.notifications.distance,
+            ),
             Quat::IDENTITY,
             Positioning::FollowHead {
                 lerp: toast.params.lerp_amount,
@@ -431,12 +435,20 @@ fn new_toast(toast: BakedToast, app: &mut AppState) -> Option<OverlayWindowConfi
             Ok(())
         });
 
+    let size_title = 25.0 * app.session.config.notifications.text_scale;
+    let size_message = 20.0 * app.session.config.notifications.text_scale;
+
     let mut panel = GuiPanel::new_from_template(
         app,
         "gui/toast.xml",
         (),
         NewGuiPanelParams {
             on_custom_id: Some(on_custom_id),
+            extra_vars: [
+                ("size_title", size_title.to_string()),
+                ("size_message", size_message.to_string()),
+            ]
+            .into(),
             ..Default::default()
         },
     )
@@ -562,10 +574,14 @@ fn new_toast(toast: BakedToast, app: &mut AppState) -> Option<OverlayWindowConfi
             positioning,
             alpha: toast.params.opacity,
             transform: Affine3A::from_scale_rotation_translation(
-                Vec3::ONE * panel.layout.content_size.x * PIXELS_TO_METERS,
+                Vec3::ONE
+                    * panel.layout.content_size.x
+                    * PIXELS_TO_METERS
+                    * app.session.config.notifications.scale,
                 spawn_rotation,
                 spawn_point,
             ),
+            align_to_hmd: true,
             ..OverlayWindowState::default()
         },
         lifetime: toast.params.timeout.is_finite().then(|| {

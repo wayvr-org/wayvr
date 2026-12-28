@@ -52,7 +52,7 @@ impl NotificationManager {
     }
 
     pub fn drain_pending(&self, session: &AppSession) -> Vec<NotificationEvent> {
-        if session.config.notifications_enabled {
+        if session.config.notifications.enabled {
             self.rx_toast.try_iter().collect()
         } else {
             self.rx_toast

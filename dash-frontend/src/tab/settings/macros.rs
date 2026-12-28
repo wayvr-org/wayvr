@@ -4,6 +4,7 @@ use crate::{
 	tab::settings::{self, SettingTypeImpl, Task, horiz_cell, mount_requires_restart},
 	util::wgui_simple::{self},
 };
+use glam::Vec2;
 use wgui::{
 	assets::AssetPathRef,
 	components::{button::ComponentButton, checkbox::ComponentCheckbox, slider::ComponentSlider},
@@ -276,6 +277,73 @@ pub fn options_range_f32(
 			} else {
 				tasks.push(Task::UpdateVar(setting2, SettingVar::F32(e.value)));
 			}
+		}
+	}));
+
+	Ok(())
+}
+
+pub fn options_value_xy<'a>(
+	mp: &'a mut MacroParams,
+	parent: WidgetID,
+	setting: SettingType,
+	min: Vec2,
+	max: Vec2,
+	step: Vec2,
+) -> anyhow::Result<()> {
+	let id_x = mp.gen_id();
+	let id_y = mp.gen_id();
+
+	let mut params = TemplateParams::new();
+	params.insert("id_x", id_x.clone());
+	params.insert("id_y", id_y.clone());
+
+	match setting.get_translation() {
+		Ok(translation) => params.insert("translation", translation),
+		Err(raw_text) => params.insert("text", raw_text),
+	};
+
+	if let Some(tooltip) = setting.get_tooltip() {
+		params.insert("tooltip", tooltip);
+	}
+
+	let value_t: &'a mut Vec2 = setting.mut_var(mp.config).try_into()?;
+	let value_x = value_t.x.to_string();
+	let value_y = value_t.x.to_string();
+
+	params.insert("value_x", value_x);
+	params.insert("value_y", value_y);
+	params.insert("min_x", min.x.to_string());
+	params.insert("min_y", min.y.to_string());
+	params.insert("max_x", max.x.to_string());
+	params.insert("max_y", max.y.to_string());
+	params.insert("step_x", step.x.to_string());
+	params.insert("step_y", step.y.to_string());
+
+	let id_cell = horiz_cell(mp.layout, parent)?;
+
+	mp.parser_state
+		.instantiate_template(mp.doc_params, "XySetting", mp.layout, id_cell, params)?;
+
+	if setting.requires_restart() {
+		mount_requires_restart(mp.layout, id_cell)?;
+	}
+
+	let slider_x = mp.parser_state.fetch_component_as::<ComponentSlider>(&id_x)?;
+	let slider_y = mp.parser_state.fetch_component_as::<ComponentSlider>(&id_y)?;
+	slider_x.on_value_changed(Box::new({
+		let tasks = mp.tasks.clone();
+		move |_common, e| {
+			//todo
+			// tasks.push(Task::UpdateVar(setting, e.value.into()));
+		}
+	}));
+
+	slider_y.on_value_changed(Box::new({
+		let tasks = mp.tasks.clone();
+		move |_common, e| {
+			//todo
+			// tasks.push(Task::UpdateVar(setting, e.value.into()));
 		}
 	}));
 

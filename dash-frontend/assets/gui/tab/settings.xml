@@ -28,6 +28,12 @@
     <CheckBox id="${id}" text="${text}" translation="${translation}" checked="${checked}" tooltip="${tooltip}" sprite_src_builtin="${sprite_src_builtin}" />
   </template>
 
+  <template name="XySetting">
+    <Slider id="${id_x}" width="200" height="24" min_value="${min_x}" max_value="${max_x}" step="${step_x}" value="${value_x}" tooltip="${tooltip}" />
+    <Slider id="${id_y}" width="200" height="24" min_value="${min_y}" max_value="${max_y}" step="${step_y}" value="${value_y}" tooltip="${tooltip}" />
+    <label text="${text}" weight="bold" translation="${translation}" />
+  </template>
+
   <template name="SliderSetting">
     <Slider id="${id}" width="200" height="24" min_value="${min}" max_value="${max}" step="${step}" value="${value}" tooltip="${tooltip}" />
     <label text="${text}" weight="bold" translation="${translation}" />
@@ -111,6 +117,7 @@
           <Tab name="overlays" translation="APP_SETTINGS.OVERLAYS" sprite_src_builtin="@/dashboard/window.svg" />
           <Tab name="hid" text="HID" sprite_src_builtin="@/dashboard/mouse.svg" />
           <Tab name="misc" translation="APP_SETTINGS.MISC" sprite_src_builtin="@/dashboard/blocks.svg" />
+          <Tab name="notifications" translation="APP_SETTINGS.NOTIFICATIONS" sprite_src_builtin="@/dashboard/notification.svg" />
           <Tab name="autostart_apps" translation="APP_SETTINGS.AUTOSTART_APPS" sprite_src_builtin="@/dashboard/apps.svg" />
           <Tab name="statistics" translation="APP_SETTINGS.STATISTICS" sprite_src_builtin="@/dashboard/barchart.svg" />
           <Tab name="diagnostics" translation="APP_SETTINGS.DIAGNOSTICS.TITLE" sprite_src_builtin="@/dashboard/diagnostics.svg" />

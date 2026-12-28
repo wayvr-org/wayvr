@@ -41,6 +41,7 @@ mod tab_diagnostics;
 mod tab_general;
 mod tab_hid;
 mod tab_misc;
+mod tab_notifications;
 mod tab_overlays;
 mod tab_statistics;
 mod tab_troubleshooting;
@@ -54,6 +55,7 @@ pub(crate) enum TabNameEnum {
 	General,
 	Hid,
 	Misc,
+	Notifications,
 	Overlays,
 	Statistics,
 	Troubleshooting,
@@ -68,6 +70,7 @@ impl TabNameEnum {
 			"autostart_apps" => TabNameEnum::AutostartApps,
 			"controls" => TabNameEnum::Controls,
 			"misc" => TabNameEnum::Misc,
+			"notifications" => TabNameEnum::Notifications,
 			"overlays" => TabNameEnum::Overlays,
 			"statistics" => TabNameEnum::Statistics,
 			"diagnostics" => TabNameEnum::Diagnostics,
@@ -466,7 +469,6 @@ impl SettingTypeImpl for SettingType {
 			Self::HandsfreeAltTab => Ok("APP_SETTINGS.HANDSFREE_ALT_TAB"),
 			Self::HandsfreePointer => Ok("APP_SETTINGS.HANDSFREE_POINTER"),
 			Self::HmdPitchAdjust => Ok("APP_SETTINGS.HMD_PITCH_ADJUST"),
-			Self::ShowGrabHelp => Ok("APP_SETTINGS.SHOW_GRAB_HELP"),
 			Self::InputCaptureMethod => Ok("APP_SETTINGS.INPUT_CAPTURE_METHOD"),
 			Self::InputEmulationMethod => Ok("APP_SETTINGS.INPUT_EMULATION_METHOD"),
 			Self::InvertScrollDirectionX => Ok("APP_SETTINGS.INVERT_SCROLL_DIRECTION_X"),
@@ -480,13 +482,18 @@ impl SettingTypeImpl for SettingType {
 			Self::MiddleGrabsSingle => Ok("APP_SETTINGS.MIDDLE_GRABS_SINGLE"),
 			Self::MouseAcceleration => Ok("APP_SETTINGS.POINTER_ACCELERATION"),
 			Self::MouseSpeed => Ok("APP_SETTINGS.POINTER_SPEED"),
+			Self::NotificationsDistance => Ok("APP_SETTINGS.DISTANCE_FROM_EYE"),
 			Self::NotificationsEnabled => Ok("APP_SETTINGS.NOTIFICATIONS_ENABLED"),
+			Self::NotificationsScale => Ok("APP_SETTINGS.SIZE"),
+			Self::NotificationsShift => Ok("APP_SETTINGS.POSITION_SHIFT"),
 			Self::NotificationsSoundEnabled => Ok("APP_SETTINGS.NOTIFICATIONS_SOUND_ENABLED"),
+			Self::NotificationsTextScale => Ok("APP_SETTINGS.TEXT_SCALE"),
 			Self::OpaqueBackground => Ok("APP_SETTINGS.OPAQUE_BACKGROUND"),
 			Self::PointerLerpFactor => Ok("APP_SETTINGS.POINTER_LERP_FACTOR"),
 			Self::ScreenRenderDown => Ok("APP_SETTINGS.SCREEN_RENDER_DOWN"),
 			Self::ScrollSpeed => Ok("APP_SETTINGS.SCROLL_SPEED"),
 			Self::SetsOnWatch => Ok("APP_SETTINGS.SETS_ON_WATCH"),
+			Self::ShowGrabHelp => Ok("APP_SETTINGS.SHOW_GRAB_HELP"),
 			Self::ShowUsername => Ok("APP_SETTINGS.SHOW_USERNAME"),
 			Self::SnapAngleDeg => Ok("APP_SETTINGS.SNAP_ANGLE_DEG"),
 			Self::SpaceDragAffectsWorld => Ok("APP_SETTINGS.SPACE_DRAG_AFFECTS_WORLD"),
@@ -608,6 +615,9 @@ impl<T> TabSettings<T> {
 			}
 			TabNameEnum::Misc => {
 				self.current_tab = Some(Box::new(tab_misc::State::mount(settings_mount_params)?));
+			}
+			TabNameEnum::Notifications => {
+				self.current_tab = Some(Box::new(tab_notifications::State::mount(settings_mount_params)?));
 			}
 			TabNameEnum::AutostartApps => {
 				self.current_tab = Some(Box::new(tab_autostart_apps::State::mount(

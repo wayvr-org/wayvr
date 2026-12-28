@@ -1,5 +1,6 @@
 use chrono::Offset;
 use derive_more::{From, TryInto};
+use glam::Vec2;
 use idmap::IdMap;
 use serde::{Deserialize, Deserializer, Serialize};
 use std::{collections::HashMap, rc::Rc, sync::Arc};
@@ -295,12 +296,20 @@ const fn def_point3() -> f32 {
 	0.3
 }
 
+const fn def_point5() -> f32 {
+	0.3
+}
+
 const fn def_point15() -> f32 {
 	0.15
 }
 
 const fn def_osc_port() -> u16 {
 	9000
+}
+
+const fn def_notification_shift() -> Vec2 {
+	Vec2::new(0.0, -0.2)
 }
 
 fn deserialize_or_default<'de, D, T>(deserializer: D) -> Result<T, D::Error>
@@ -334,6 +343,40 @@ fn def_theme_path() -> Arc<str> {
 
 const fn def_max_height() -> u16 {
 	1440
+}
+
+#[derive(Clone, Serialize, Deserialize)]
+pub struct SettingsNotifications {
+	#[serde(default = "def_true")]
+	pub enabled: bool,
+
+	#[serde(default = "def_true")]
+	pub sound_enabled: bool,
+
+	#[serde(default = "def_point5")]
+	pub distance: f32,
+
+	#[serde(default = "def_notification_shift")]
+	pub shift: Vec2,
+
+	#[serde(default = "def_one")]
+	pub scale: f32,
+
+	#[serde(default = "def_one")]
+	pub text_scale: f32,
+}
+
+impl Default for SettingsNotifications {
+	fn default() -> Self {
+		Self {
+			enabled: true,
+			sound_enabled: true,
+			distance: 0.5,
+			shift: def_notification_shift(),
+			scale: 1.0,
+			text_scale: 1.0,
+		}
+	}
 }
 
 #[derive(Deserialize, Serialize)]
@@ -383,11 +426,8 @@ pub struct GeneralConfig {
 	#[serde(default = "def_mouse_move_interval_ms")]
 	pub mouse_move_interval_ms: i32,
 
-	#[serde(default = "def_true")]
-	pub notifications_enabled: bool,
-
-	#[serde(default = "def_true")]
-	pub notifications_sound_enabled: bool,
+	#[serde(default)]
+	pub notifications: SettingsNotifications,
 
 	#[serde(default)]
 	pub notification_topics: IdMap<ToastTopic, ToastDisplayMethod>,
@@ -657,6 +697,10 @@ pub enum SettingType {
 	MouseSpeed,
 	NotificationsEnabled,
 	NotificationsSoundEnabled,
+	NotificationsDistance,
+	NotificationsScale,
+	NotificationsShift,
+	NotificationsTextScale,
 	OpaqueBackground,
 	PointerLerpFactor,
 	ScreenRenderDown,
@@ -699,18 +743,18 @@ impl SettingType {
 			Self::DoubleCursorFix => SettingVarRef::Bool(&mut config.double_cursor_fix),
 			Self::EnableWatch => SettingVarRef::Bool(&mut config.enable_watch),
 			Self::FocusFollowsMouseMode => SettingVarRef::Bool(&mut config.focus_follows_mouse_mode),
-			Self::ShowGrabHelp => SettingVarRef::Bool(&mut config.show_grab_help),
 			Self::InvertScrollDirectionX => SettingVarRef::Bool(&mut config.invert_scroll_direction_x),
 			Self::InvertScrollDirectionY => SettingVarRef::Bool(&mut config.invert_scroll_direction_y),
 			Self::KeyboardSoundEnabled => SettingVarRef::Bool(&mut config.keyboard_sound_enabled),
 			Self::LeftHandedMouse => SettingVarRef::Bool(&mut config.left_handed_mouse),
 			Self::MiddleGrabsSingle => SettingVarRef::Bool(&mut config.middle_grabs_single),
 			Self::MouseAcceleration => SettingVarRef::Bool(&mut config.wvr_mouse_acceleration),
-			Self::NotificationsEnabled => SettingVarRef::Bool(&mut config.notifications_enabled),
-			Self::NotificationsSoundEnabled => SettingVarRef::Bool(&mut config.notifications_sound_enabled),
+			Self::NotificationsEnabled => SettingVarRef::Bool(&mut config.notifications.enabled),
+			Self::NotificationsSoundEnabled => SettingVarRef::Bool(&mut config.notifications.sound_enabled),
 			Self::OpaqueBackground => SettingVarRef::Bool(&mut config.opaque_background),
 			Self::ScreenRenderDown => SettingVarRef::Bool(&mut config.screen_render_down),
 			Self::SetsOnWatch => SettingVarRef::Bool(&mut config.sets_on_watch),
+			Self::ShowGrabHelp => SettingVarRef::Bool(&mut config.show_grab_help),
 			Self::ShowUsername => SettingVarRef::Bool(&mut config.show_username),
 			Self::SpaceDragAffectsWorld => SettingVarRef::Bool(&mut config.space_drag_affects_world),
 			Self::SpaceDragUnlocked => SettingVarRef::Bool(&mut config.space_drag_unlocked),
@@ -728,6 +772,9 @@ impl SettingType {
 			Self::HmdPitchAdjust => SettingVarRef::F32(&mut config.hmd_pitch_adjust),
 			Self::LongPressDuration => SettingVarRef::F32(&mut config.long_press_duration),
 			Self::MouseSpeed => SettingVarRef::F32(&mut config.wvr_mouse_speed),
+			Self::NotificationsDistance => SettingVarRef::F32(&mut config.notifications.distance),
+			Self::NotificationsScale => SettingVarRef::F32(&mut config.notifications.scale),
+			Self::NotificationsTextScale => SettingVarRef::F32(&mut config.notifications.text_scale),
 			Self::PointerLerpFactor => SettingVarRef::F32(&mut config.pointer_lerp_factor),
 			Self::ScrollSpeed => SettingVarRef::F32(&mut config.scroll_speed),
 			Self::SnapAngleDeg => SettingVarRef::F32(&mut config.snap_angle_deg),
@@ -744,6 +791,10 @@ impl SettingType {
 			Self::WatchViewAngleMin => SettingVarRef::F32(&mut config.watch_view_angle_min),
 			// I32
 			Self::ClickFreezeTimeMs => SettingVarRef::I32(&mut config.click_freeze_time_ms),
+			// Vec2
+			Self::NotificationsShift => SettingVarRef::Vec2(&mut config.notifications.shift),
+			//
+			// other
 			_ => panic!("Requested unsupported SettingType"),
 		}
 	}
@@ -754,6 +805,7 @@ pub enum SettingVarRef<'a> {
 	Bool(&'a mut bool),
 	I32(&'a mut i32),
 	F32(&'a mut f32),
+	Vec2(&'a mut Vec2),
 }
 
 impl<'a> TryFrom<SettingVarRef<'a>> for &'a mut bool {
@@ -789,12 +841,24 @@ impl<'a> TryFrom<SettingVarRef<'a>> for &'a mut f32 {
 	}
 }
 
+impl<'a> TryFrom<SettingVarRef<'a>> for &'a mut Vec2 {
+	type Error = anyhow::Error;
+
+	fn try_from(value: SettingVarRef<'a>) -> Result<Self, Self::Error> {
+		match value {
+			SettingVarRef::Vec2(n) => Ok(n),
+			_ => anyhow::bail!("Incorrect setting type, expected Vec2"),
+		}
+	}
+}
+
 impl<'a> SettingVarRef<'a> {
 	pub fn set(&mut self, v: SettingVar) -> anyhow::Result<()> {
 		match self {
 			SettingVarRef::Bool(c) => **c = v.try_into()?,
 			SettingVarRef::I32(c) => **c = v.try_into()?,
 			SettingVarRef::F32(c) => **c = v.try_into()?,
+			SettingVarRef::Vec2(c) => **c = v.try_into()?,
 		}
 		Ok(())
 	}
@@ -806,4 +870,5 @@ pub enum SettingVar {
 	Bool(bool),
 	I32(i32),
 	F32(f32),
+	Vec2(Vec2),
 }
