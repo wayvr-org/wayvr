@@ -12,7 +12,7 @@ impl State {
 		let c = options_category(par.mp, par.id_parent, "HID", "@/dashboard/mouse.svg", 0)?;
 
 		options_dropdown::<wlx_common::config::InputCaptureMethod>(par.mp, c, &SettingType::InputCaptureMethod)?;
-		options_slider(par.mp, c, SettingType::MouseSpeed, -1., 1., 0.05)?;
+		options_slider(par.mp, c, SettingType::MouseSpeed, -1., 1., 0.05, None, None)?;
 		options_checkbox(par.mp, c, SettingType::MouseAcceleration)?;
 
 		// "Handsfree" category
@@ -21,7 +21,7 @@ impl State {
 
 			options_dropdown::<wlx_common::config::HandsfreePointer>(par.mp, c, &SettingType::HandsfreePointer)?;
 			options_dropdown::<wlx_common::config::HandsfreeAltTab>(par.mp, c, &SettingType::HandsfreeAltTab)?;
-			options_slider(par.mp, c, SettingType::HmdPitchAdjust, -15.0, 15.0, 1.0)?;
+			options_slider(par.mp, c, SettingType::HmdPitchAdjust, -15.0, 15.0, 1.0, None, None)?;
 		}
 
 		Ok(State {})

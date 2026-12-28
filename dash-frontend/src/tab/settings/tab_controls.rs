@@ -127,7 +127,7 @@ impl State {
 
 		let monado_or_openvr = par.feats.xr_backend.is_open_vr() || par.feats.monado;
 
-		options_slider(par.mp, c, SettingType::PointerLerpFactor, 0.1, 1.0, 0.1)?;
+		options_slider(par.mp, c, SettingType::PointerLerpFactor, 0.1, 1.0, 0.1, None, None)?;
 
 		if monado_or_openvr {
 			// "Playspace" category
@@ -161,7 +161,17 @@ impl State {
 				)?;
 			}
 
-			options_slider(par.mp, c, SettingType::SpaceDragMultiplier, -10.0, 10.0, 0.5)?;
+			options_slider(
+				par.mp,
+				c,
+				SettingType::SpaceDragMultiplier,
+				-10.0,
+				10.0,
+				0.5,
+				Some("x"),
+				None,
+			)?;
+
 			options_checkbox(par.mp, c, SettingType::SpaceDragAffectsWorld)?;
 			options_checkbox(par.mp, c, SettingType::SpaceDragUnlocked)?;
 
@@ -187,11 +197,60 @@ impl State {
 					id_space_gravity = Some(c);
 
 					/* space gravity section */
-					options_slider(par.mp, c, SettingType::SpaceGravityGravity, 0.0, 10.0, 0.5)?;
-					options_slider(par.mp, c, SettingType::SpaceGravityDamping, 0.1, 1.0, 0.01)?;
-					options_slider(par.mp, c, SettingType::SpaceGravityFlingStrength, 0.0, 3.0, 0.1)?;
-					options_slider(par.mp, c, SettingType::SpaceGravityGroundFriction, 0.0, 1.0, 0.01)?;
-					options_slider(par.mp, c, SettingType::SpaceGravityFloorHeight, -5.0, 5.0, 0.1)?;
+					options_slider(
+						par.mp,
+						c,
+						SettingType::SpaceGravityGravity,
+						0.0,
+						10.0,
+						0.5,
+						Some("m/s²"),
+						None,
+					)?;
+
+					options_slider(
+						par.mp,
+						c,
+						SettingType::SpaceGravityDamping,
+						0.1,
+						1.0,
+						0.01,
+						Some("%"),
+						Some(100.0),
+					)?;
+
+					options_slider(
+						par.mp,
+						c,
+						SettingType::SpaceGravityFlingStrength,
+						0.0,
+						3.0,
+						0.1,
+						Some("x"),
+						None,
+					)?;
+
+					options_slider(
+						par.mp,
+						c,
+						SettingType::SpaceGravityGroundFriction,
+						0.0,
+						1.0,
+						0.01,
+						None,
+						None,
+					)?;
+
+					options_slider(
+						par.mp,
+						c,
+						SettingType::SpaceGravityFloorHeight,
+						-5.0,
+						5.0,
+						0.1,
+						Some("m"),
+						None,
+					)?;
 
 					set_visible(c, par.mp.layout, par.mp.config.space_gravity_enabled);
 				} else {
@@ -210,7 +269,7 @@ impl State {
 			options_checkbox(par.mp, c, SettingType::FocusFollowsMouseMode)?;
 			options_checkbox(par.mp, c, SettingType::MiddleGrabsSingle)?;
 			options_checkbox(par.mp, c, SettingType::AllowSliding)?;
-			options_slider(par.mp, c, SettingType::SnapAngleDeg, 0., 45., 5.)?;
+			options_slider(par.mp, c, SettingType::SnapAngleDeg, 0., 45., 5., Some("°"), None)?;
 
 			if monado_or_openvr {
 				// monado or openvr

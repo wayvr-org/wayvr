@@ -91,7 +91,16 @@ impl State {
 				on_click: tasks.get_button_click_callback(LocalTask::ShowSkymapList),
 			})?;
 
-			options_slider(par.mp, c, SettingType::GridOpacity, 0.0, 1.0, 0.05)?;
+			options_slider(
+				par.mp,
+				c,
+				SettingType::GridOpacity,
+				0.0,
+				1.0,
+				0.05,
+				Some("%"),
+				Some(100.0),
+			)?;
 		}
 
 		Ok(State {

@@ -10,7 +10,7 @@
       </div>
       <div width="100%" align_items="center">
         <CheckBox id="checkbox" tooltip="AUDIO.SWITCH_TO_THIS_DEVICE" />
-        <Slider id="slider" flex_grow="1" height="16" min_value="0" max_value="150" margin_left="8" margin_right="8" />
+        <Slider id="slider" flex_grow="1" height="16" min_value="0" max_value="150" margin_left="8" margin_right="8" display_value_suffix="%" />
         <Button sprite_src_builtin="${volume_icon}" id="btn_mute" width="32" height="32" />
       </div>
     </GroupBox>

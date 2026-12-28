@@ -212,9 +212,27 @@ impl State {
 		// Misc
 		{
 			let c = options_category(par.mp, c, "APP_SETTINGS.MISC", "@/dashboard/settings.svg", 1)?;
-			options_slider(par.mp, c, SettingType::DefaultCurvature, 0.0, 0.5, 0.05)?; // min, max, step
-			options_slider(par.mp, c, SettingType::DefaultOpacity, 0.05, 1.0, 0.05)?; // min, max, step
-			options_slider(par.mp, c, SettingType::DefaultOverlayScale, 0.7, 1.5, 0.05)?; // min, max, step
+			options_slider(par.mp, c, SettingType::DefaultCurvature, 0.0, 0.5, 0.05, None, None)?; // min, max, step
+			options_slider(
+				par.mp,
+				c,
+				SettingType::DefaultOpacity,
+				0.05,
+				1.0,
+				0.05,
+				Some("%"),
+				Some(100.0),
+			)?; // min, max, step
+			options_slider(
+				par.mp,
+				c,
+				SettingType::DefaultOverlayScale,
+				0.7,
+				1.5,
+				0.05,
+				Some("x"),
+				None,
+			)?; // min, max, step
 			options_dropdown::<wlx_common::config::DefaultPositioning>(par.mp, c, &SettingType::DefaultPositioning)?;
 
 			{
@@ -223,9 +241,27 @@ impl State {
 				options_checkbox(par.mp, id2, SettingType::InvertScrollDirectionY)?;
 			}
 
-			options_slider(par.mp, c, SettingType::ScrollSpeed, 0.1, 5.0, 0.1)?;
-			options_slider(par.mp, c, SettingType::LongPressDuration, 0.1, 2.0, 0.1)?;
-			options_slider(par.mp, c, SettingType::ClickFreezeTimeMs, 0, 500, 50)?;
+			options_slider(par.mp, c, SettingType::ScrollSpeed, 0.1, 5.0, 0.1, Some("x"), None)?;
+			options_slider(
+				par.mp,
+				c,
+				SettingType::LongPressDuration,
+				0.1,
+				2.0,
+				0.1,
+				Some("s"),
+				None,
+			)?;
+			options_slider(
+				par.mp,
+				c,
+				SettingType::ClickFreezeTimeMs,
+				0,
+				500,
+				50,
+				Some("s"),
+				Some(0.001),
+			)?;
 		}
 
 		Ok(State {

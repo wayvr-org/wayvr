@@ -18,9 +18,38 @@ impl State {
 		options_checkbox(par.mp, c, SettingType::DoubleCursorFix)?;
 		options_checkbox(par.mp, c, SettingType::ScreenRenderDown)?;
 		options_checkbox(par.mp, c, SettingType::ShowGrabHelp)?;
-		options_slider(par.mp, c, SettingType::UiAnimationSpeed, 0.5, 5.0, 0.1)?; // min, max, step
-		options_slider(par.mp, c, SettingType::UiGradientIntensity, 0.0, 1.0, 0.05)?; // min, max, step
-		options_slider(par.mp, c, SettingType::UiRoundMultiplier, 0.1, 5.0, 0.1)?;
+		options_slider(
+			par.mp,
+			c,
+			SettingType::UiAnimationSpeed,
+			0.5,
+			5.0,
+			0.1,
+			Some("%"),
+			Some(100.0),
+		)?; // min, max, step
+
+		options_slider(
+			par.mp,
+			c,
+			SettingType::UiGradientIntensity,
+			0.0,
+			1.0,
+			0.05,
+			Some("%"),
+			Some(100.0),
+		)?; // min, max, step
+
+		options_slider(
+			par.mp,
+			c,
+			SettingType::UiRoundMultiplier,
+			0.1,
+			5.0,
+			0.1,
+			Some("x"),
+			None,
+		)?;
 		Ok(State {})
 	}
 }

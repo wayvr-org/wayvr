@@ -26,9 +26,39 @@ impl State {
 
 		options_checkbox(par.mp, c, SettingType::NotificationsEnabled)?;
 		options_checkbox(par.mp, c, SettingType::NotificationsSoundEnabled)?;
-		options_slider(par.mp, c, SettingType::NotificationsDistance, 0.3, 2.0, 0.1)?;
-		options_slider(par.mp, c, SettingType::NotificationsScale, 0.2, 2.5, 0.1)?;
-		options_slider(par.mp, c, SettingType::NotificationsTextScale, 0.5, 2.0, 0.25)?;
+
+		options_slider(
+			par.mp,
+			c,
+			SettingType::NotificationsDistance,
+			0.3,
+			2.0,
+			0.1,
+			Some("m"),
+			None,
+		)?;
+
+		options_slider(
+			par.mp,
+			c,
+			SettingType::NotificationsScale,
+			0.2,
+			2.5,
+			0.1,
+			Some("%"),
+			Some(100.0),
+		)?;
+
+		options_slider(
+			par.mp,
+			c,
+			SettingType::NotificationsTextScale,
+			0.5,
+			2.0,
+			0.25,
+			Some("%"),
+			Some(100.0),
+		)?;
 		options_value_xy(
 			par.mp,
 			c,

@@ -35,7 +35,7 @@
   </template>
 
   <template name="SliderSetting">
-    <Slider id="${id}" width="200" height="24" min_value="${min}" max_value="${max}" step="${step}" value="${value}" tooltip="${tooltip}" />
+    <Slider id="${id}" width="200" height="24" min_value="${min}" max_value="${max}" step="${step}" value="${value}" tooltip="${tooltip}" display_value_suffix="${display_value_suffix}" display_value_mult="${display_value_mult}" />
     <label text="${text}" weight="bold" translation="${translation}" />
   </template>
 

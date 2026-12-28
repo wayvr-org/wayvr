@@ -357,6 +357,8 @@ pub fn options_slider<'a, NumType>(
 	min: NumType,
 	max: NumType,
 	step: NumType,
+	suffix: Option<&'static str>,
+	mult: Option<f32>,
 ) -> anyhow::Result<()>
 where
 	NumType: std::string::ToString + 'static,
@@ -383,6 +385,12 @@ where
 	params.insert("min", min.to_string());
 	params.insert("max", max.to_string());
 	params.insert("step", step.to_string());
+	if let Some(suffix) = suffix {
+		params.insert("display_value_suffix", suffix);
+	}
+	if let Some(mult) = mult {
+		params.insert("display_value_mult", mult.to_string());
+	}
 
 	let id_cell = horiz_cell(mp.layout, parent)?;
 

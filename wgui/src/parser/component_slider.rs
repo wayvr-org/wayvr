@@ -23,6 +23,8 @@ pub fn parse_component_slider(
 	let mut step = 1.0;
 	let mut show_value: bool = true;
 	let mut tooltip = TooltipAttribs::default();
+	let mut display_value_suffix: Option<String> = None;
+	let mut display_value_mult: f32 = 1.0;
 
 	let style = parse_style(ctx, attribs, tag_name);
 
@@ -50,6 +52,14 @@ pub fn parse_component_slider(
 			"show_value" => {
 				ctx.parse_check_bool(tag_name, key, value, &mut show_value);
 			}
+			"display_value_suffix" => {
+				if !value.is_empty() {
+					display_value_suffix = Some(value.into());
+				}
+			}
+			"display_value_mult" => {
+				ctx.parse_check_f32(tag_name, key, value, &mut display_value_mult);
+			}
 			_ => {
 				parse_attrib_tooltip(ctx, tag_name, pair, &mut tooltip);
 			}
@@ -72,6 +82,8 @@ pub fn parse_component_slider(
 			value2: initial_value2.map(slider::Value),
 			show_value,
 			tooltip: tooltip.get_info(),
+			display_value_suffix,
+			display_value_mult,
 		},
 	)?;
 

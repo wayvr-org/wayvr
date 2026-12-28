@@ -1,7 +1,10 @@
 use std::{cell::RefCell, rc::Rc};
 
 use glam::{Mat4, Vec2, Vec3};
-use taffy::prelude::{length, percent};
+use taffy::{
+	AlignItems, JustifyContent,
+	prelude::{length, percent},
+};
 
 use crate::{
 	animation::{Animation, AnimationCallback, AnimationDuration, AnimationEasing},
@@ -83,6 +86,8 @@ pub struct Params {
 	pub value2: Option<Value>, // range slider support
 	pub show_value: bool,
 	pub tooltip: Option<tooltip::TooltipInfo>,
+	pub display_value_suffix: Option<String>,
+	pub display_value_mult: f32,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -125,6 +130,8 @@ struct Data {
 	body_node: taffy::NodeId,
 	handle1: SliderHandleData,
 	handle2: Option<SliderHandleData>,
+	display_value_suffix: Option<String>,
+	display_value_mult: f32,
 }
 
 pub struct SliderValueChangedEvent {
@@ -275,13 +282,19 @@ impl State {
 		self.set_value(common, data, index, val, true);
 	}
 
-	fn update_text(common: &mut CallbackDataCommon, text: &mut WidgetLabel, value: f32) {
-		let pretty = if (-0.005..0.005).contains(&value) {
-			"0".to_string() // avoid cursed "-0"
-		} else {
-			let s = format!("{value:.2}");
-			s.trim_end_matches('0').trim_end_matches('.').to_string()
-		};
+	fn update_text(data: &Data, common: &mut CallbackDataCommon, text: &mut WidgetLabel, raw_value: f32) {
+		let mut value = data.display_value_mult * raw_value;
+
+		// avoid cursed "-0"
+		if (-0.005..0.005).contains(&value) {
+			value = 0.0;
+		}
+
+		let pretty = format!(
+			"{}{}",
+			format!("{value:.2}").trim_end_matches('0').trim_end_matches('.'),
+			data.display_value_suffix.as_deref().unwrap_or("")
+		);
 
 		text.set_text(common, Translation::from_raw_text(pretty));
 	}
@@ -348,7 +361,7 @@ impl State {
 		if let Some(id_label) = handle_data.id_label
 			&& let Some(mut label) = common.state.widgets.get_as::<WidgetLabel>(id_label)
 		{
-			Self::update_text(common, &mut label, value.get());
+			Self::update_text(data, common, &mut label, value.get());
 		}
 
 		if dispatch
@@ -375,7 +388,7 @@ const HANDLE_BORDER_COLOR_HOVERED: WguiColor = WguiColorName::Tertiary.to_wgui_c
 const HANDLE_TEXT_COLOR: WguiColorName = WguiColorName::OnBackgroundVariant;
 const HANDLE_TEXT_COLOR_HOVERED: WguiColorName = WguiColorName::OnSecondary;
 
-const SLIDER_HOVER_SCALE: f32 = 0.25;
+const SLIDER_HOVER_SCALE: f32 = 0.2;
 
 fn anim_rect(rect: &mut WidgetRectangle, palette: &WguiColorPalette, pos: f32) {
 	rect.params.color = WguiColor::lerp(&HANDLE_COLOR.into(), palette, &HANDLE_COLOR_HOVERED, pos);
@@ -401,7 +414,7 @@ fn get_callback_label(inverse: bool) -> AnimationCallback {
 		let pos = if inverse { 1.0 - data.pos } else { data.pos };
 		data.data.transform = util::centered_matrix(
 			data.widget_boundary.size,
-			&Mat4::from_scale(Vec3::splat(1.0 + pos * 0.25)),
+			&Mat4::from_scale(Vec3::splat(1.0 + pos * 0.1)),
 		);
 
 		let text_color = HANDLE_TEXT_COLOR.to_wgui_color().lerp(
@@ -649,10 +662,18 @@ fn mount_slider_handle(
 		}),
 		taffy::Style {
 			position: taffy::Position::Absolute,
-			size: taffy::Size {
+			padding: taffy::Rect {
+				left: length(8.0_f32),
+				right: length(8.0_f32),
+				top: length(0.0_f32),
+				bottom: length(0.0_f32),
+			},
+			min_size: taffy::Size {
 				width: length(HANDLE_WIDTH),
 				height: length(HANDLE_HEIGHT),
 			},
+			align_items: Some(AlignItems::CENTER),
+			justify_content: Some(JustifyContent::CENTER),
 			..Default::default()
 		},
 	)?;
@@ -671,7 +692,7 @@ fn mount_slider_handle(
 				..Default::default()
 			},
 		);
-		Some(ess.layout.add_child(slider_handle.id, label, Default::default())?)
+		Some(ess.layout.add_child(slider_handle_rect.id, label, Default::default())?)
 	} else {
 		None
 	};
@@ -736,6 +757,8 @@ pub fn construct(ess: &mut ConstructEssentials, params: Params) -> anyhow::Resul
 		body_node: slider_body_node,
 		handle1: slider_handle1,
 		handle2: slider_handle2,
+		display_value_suffix: params.display_value_suffix,
+		display_value_mult: params.display_value_mult,
 	});
 
 	let state = Rc::new(RefCell::new(state));
