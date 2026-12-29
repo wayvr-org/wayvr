@@ -1,5 +1,5 @@
 use glam::Vec2;
-use std::rc::Rc;
+use std::{rc::Rc, str::FromStr};
 use strum::EnumProperty;
 use wgui::{
 	assets::AssetPathRef,
@@ -612,7 +612,7 @@ fn chord_member_controls(
 	profile: &XrControllerProfile,
 ) -> anyhow::Result<()> {
 	let row = horiz_cell(mp.layout, parent)?;
-	let parsed = ParsedOpenXrInputPath::try_from(member.path())
+	let parsed = ParsedOpenXrInputPath::from_str(member.path())
 		.log_warn(member.path())
 		.ok();
 	let physical_side = parsed.as_ref().map(|x| x.side).unwrap_or(output_side);
@@ -705,7 +705,7 @@ fn input_controls_for_hand(mp: &mut MacroParams, par: InputControlsForHandParams
 
 	let current = par
 		.current
-		.and_then(|cur| ParsedOpenXrInputPath::try_from(cur).log_warn(cur).ok());
+		.and_then(|cur| ParsedOpenXrInputPath::from_str(cur).log_warn(cur).ok());
 
 	let parent = horiz_cell(mp.layout, par.parent)?;
 
@@ -1159,7 +1159,7 @@ fn apply_subpath(
 		OneOrMany::One(x) => x.as_str(),
 		OneOrMany::Many(x) => x.first().unwrap().as_str(),
 	}) {
-		let Ok(parsed) = ParsedOpenXrInputPath::try_from(first) else {
+		let Ok(parsed) = ParsedOpenXrInputPath::from_str(first) else {
 			return;
 		};
 
@@ -1192,7 +1192,7 @@ fn apply_comp(side_mut: &mut Option<OneOrMany<String>>, side: &XrInputSide, comp
 		OneOrMany::Many(x) => x.first().unwrap().as_str(),
 	};
 
-	let Ok(parsed) = ParsedOpenXrInputPath::try_from(first) else {
+	let Ok(parsed) = ParsedOpenXrInputPath::from_str(first) else {
 		return;
 	};
 
@@ -1290,7 +1290,7 @@ fn set_chord_member_threshold(member: &mut OpenXrInputChordMember, threshold: [f
 }
 
 fn apply_chord_hand(member: &mut OpenXrInputChordMember, side: &XrInputSide, profile: &XrControllerProfile) {
-	let parsed = ParsedOpenXrInputPath::try_from(member.path()).ok();
+	let parsed = ParsedOpenXrInputPath::from_str(member.path()).ok();
 	let Some(user_path) = profile.find_userpath(*side) else {
 		return;
 	};
@@ -1326,7 +1326,7 @@ fn apply_chord_subpath(
 	subpath: &XrInputSubpathKind,
 	profile: &XrControllerProfile,
 ) {
-	let Ok(parsed) = ParsedOpenXrInputPath::try_from(member.path()) else {
+	let Ok(parsed) = ParsedOpenXrInputPath::from_str(member.path()) else {
 		return;
 	};
 	let Some(subpath_obj) = profile
@@ -1358,7 +1358,7 @@ fn apply_chord_subpath(
 }
 
 fn apply_chord_component(member: &mut OpenXrInputChordMember, component: &XrInputComponent) {
-	let Ok(parsed) = ParsedOpenXrInputPath::try_from(member.path()) else {
+	let Ok(parsed) = ParsedOpenXrInputPath::from_str(member.path()) else {
 		return;
 	};
 	let path = format!(

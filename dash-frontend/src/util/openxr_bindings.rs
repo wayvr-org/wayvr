@@ -1,4 +1,4 @@
-use std::rc::Rc;
+use std::{rc::Rc, str::FromStr};
 
 use anyhow::{Context, bail};
 use serde::{Deserialize, Serialize};
@@ -114,10 +114,10 @@ pub struct ParsedOpenXrInputPath {
 	pub component: Option<XrInputComponent>,
 }
 
-impl TryFrom<&str> for ParsedOpenXrInputPath {
-	type Error = anyhow::Error;
+impl FromStr for ParsedOpenXrInputPath {
+	type Err = anyhow::Error;
 
-	fn try_from(path: &str) -> anyhow::Result<Self> {
+	fn from_str(path: &str) -> anyhow::Result<Self> {
 		let (side, rest) = if let Some(rest) = path.strip_prefix("/user/hand/left/") {
 			(XrInputSide::Left, rest)
 		} else if let Some(rest) = path.strip_prefix("/user/hand/right/") {
