@@ -517,13 +517,10 @@ fn get_tracked_device(
         )
         .ok();
 
-    let charging = if soc.is_some() {
-        system
+    let charging = soc.is_some()
+        && system
             .get_tracked_device_property(index, ETrackedDeviceProperty::Prop_DeviceIsCharging_Bool)
-            .unwrap_or(false)
-    } else {
-        false
-    };
+            .unwrap_or(false);
 
     // TODO: cache this
     let is_alvr = system
