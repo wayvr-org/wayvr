@@ -8,7 +8,6 @@ use std::{
         atomic::{AtomicUsize, Ordering},
         mpsc::{self, SyncSender},
     },
-    thread::JoinHandle,
 };
 use wayland_client::{
     Connection, Dispatch, Proxy, QueueHandle, WEnum,
@@ -74,18 +73,16 @@ enum ScreenCopyEvent {
     Failed,
 }
 
-struct CaptureData<U, R> {
-    sender: mpsc::SyncSender<R>,
+struct CaptureData<R> {
+    request: mpsc::SyncSender<()>,
     receiver: mpsc::Receiver<R>,
-    user_data: Option<Box<U>>,
-    receive_callback: fn(&U, WlxFrame) -> Option<R>,
 }
 
 pub struct WlrScreencopyCapture<U, R> {
     output_id: u32,
     wl: Option<Box<WlxClient>>,
-    handle: Option<JoinHandle<(Box<WlxClient>, Box<U>)>>,
-    data: Option<CaptureData<U, R>>,
+    data: Option<CaptureData<R>>,
+    _dummy: Option<Box<U>>,
 }
 
 impl<U, R> WlrScreencopyCapture<U, R>
@@ -97,8 +94,8 @@ where
         Self {
             output_id,
             wl: Some(Box::new(wl)),
-            handle: None,
             data: None,
+            _dummy: None,
         }
     }
 }
@@ -114,14 +111,30 @@ where
         user_data: U,
         receive_callback: fn(&U, WlxFrame) -> Option<R>,
     ) {
-        debug_assert!(self.wl.is_some());
+        let mut wl = self.wl.take().expect("must call init only once");
+        let mut user_data = Box::new(user_data);
+        let output_id = self.output_id;
 
         let (sender, receiver) = mpsc::sync_channel(2);
-        self.data = Some(CaptureData {
-            sender,
-            receiver,
-            user_data: Some(Box::new(user_data)),
-            receive_callback,
+        let (request, rx_request) = mpsc::sync_channel(0);
+        self.data = Some(CaptureData { request, receiver });
+
+        std::thread::spawn(move || {
+            let mut wait_for_damage = false;
+            loop {
+                (wl, user_data) = request_screencopy_frame(
+                    wl,
+                    output_id,
+                    sender.clone(),
+                    user_data,
+                    receive_callback,
+                    wait_for_damage,
+                );
+                wait_for_damage = true;
+                if rx_request.recv().is_err() {
+                    break;
+                }
+            }
         });
     }
     fn is_ready(&self) -> bool {
@@ -146,45 +159,14 @@ where
         self.request_new_frame();
     }
     fn request_new_frame(&mut self) {
-        let mut wait_for_damage = false;
-        if let Some(handle) = self.handle.take() {
-            if handle.is_finished() {
-                wait_for_damage = true;
-                let (wl, u) = handle.join().unwrap(); // safe to unwrap because is_finished
-                self.wl = Some(wl);
-                self.data.as_mut().unwrap().user_data = Some(u);
-            } else {
-                self.handle = Some(handle);
-                return;
-            }
-        }
-
-        let Some(wl) = self.wl.take() else {
-            return;
-        };
-
         let data = self
             .data
-            .as_mut()
+            .as_ref()
             .expect("must call init once before request_new_frame");
 
-        self.handle = Some(std::thread::spawn({
-            let sender = data.sender.clone();
-            let user_data = data.user_data.take().unwrap();
-            let receive_callback = data.receive_callback;
-
-            let output_id = self.output_id;
-            move || {
-                request_screencopy_frame(
-                    wl,
-                    output_id,
-                    sender,
-                    user_data,
-                    receive_callback,
-                    wait_for_damage,
-                )
-            }
-        }));
+        if let Err(mpsc::TrySendError::Disconnected(())) = data.request.try_send(()) {
+            panic!("capture thread stopped");
+        }
     }
 }
 
