@@ -3,6 +3,7 @@ use libc::{O_CREAT, O_RDWR, S_IRUSR, S_IWUSR};
 use std::{
     any::Any,
     ffi::CString,
+    marker::PhantomData,
     os::fd::{BorrowedFd, RawFd},
     sync::{
         atomic::{AtomicUsize, Ordering},
@@ -82,7 +83,7 @@ pub struct WlrScreencopyCapture<U, R> {
     output_id: u32,
     wl: Option<Box<WlxClient>>,
     data: Option<CaptureData<R>>,
-    _dummy: Option<Box<U>>,
+    _phantom: PhantomData<U>,
 }
 
 impl<U, R> WlrScreencopyCapture<U, R>
@@ -95,7 +96,7 @@ where
             output_id,
             wl: Some(Box::new(wl)),
             data: None,
-            _dummy: None,
+            _phantom: PhantomData,
         }
     }
 }
