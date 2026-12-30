@@ -2,6 +2,7 @@ use std::{
     any::Any,
     env,
     error::Error,
+    marker::PhantomData,
     sync::{
         Arc,
         mpsc::{self},
@@ -31,7 +32,7 @@ where
     sender: Option<mpsc::SyncSender<()>>,
     receiver: Option<mpsc::Receiver<R>>,
     handle: Option<JoinHandle<()>>,
-    _dummy: Option<Box<U>>,
+    _phantom: PhantomData<U>,
 }
 
 impl<U, R> XshmCapture<U, R>
@@ -45,7 +46,7 @@ where
             sender: None,
             receiver: None,
             handle: None,
-            _dummy: None,
+            _phantom: PhantomData,
         }
     }
 }
