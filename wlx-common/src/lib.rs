@@ -15,6 +15,7 @@ mod desktop_watcher;
 pub mod http_client;
 pub mod keyboard;
 pub mod locale;
+pub mod network_manager;
 pub mod openxr_actions;
 pub mod openxr_bindings_schema;
 pub mod openxr_controller_profiles;

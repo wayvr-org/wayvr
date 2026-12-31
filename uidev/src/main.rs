@@ -382,3 +382,37 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	Ok(())
 }
+
+//cargo test -p uidev foobar -- --nocapture
+#[cfg(test)]
+mod tests {
+	use crate::init_logging;
+	use std::time::Duration;
+	use wlx_common::{async_executor, network_manager};
+
+	async fn foobar_test() {
+		let devlist = network_manager::device_list().await.unwrap();
+
+		for dev in devlist {
+			log::info!("{:?}", dev);
+		}
+	}
+
+	#[test]
+	fn foobar() {
+		init_logging();
+
+		let executor = async_executor::create_local();
+		executor.spawn(foobar_test()).detach();
+
+		loop {
+			while executor.try_tick() {}
+
+			if executor.is_empty() {
+				break;
+			}
+
+			std::thread::sleep(Duration::from_millis(50));
+		}
+	}
+}
