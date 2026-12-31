@@ -65,11 +65,12 @@ impl State {
 			par.id_parent,
 			"APP_SETTINGS.APPEARANCE",
 			"@/dashboard/palette.svg",
+			0,
 		)?;
 
 		// Dashboard category
 		{
-			let c = options_category(par.mp, c, "DEFINITIONS.DASHBOARD", "@/dashboard/dashboard.svg")?;
+			let c = options_category(par.mp, c, "DEFINITIONS.DASHBOARD", "@/dashboard/dashboard.svg", 1)?;
 
 			create_color_palettes_button(par.mp, c, tasks.clone(), &popup_color_palettes)?;
 			options_checkbox(par.mp, c, SettingType::OpaqueBackground)?;
@@ -78,7 +79,7 @@ impl State {
 
 		// Skymap category
 		{
-			let c = options_category(par.mp, c, "DEFINITIONS.SKYMAP", "@/dashboard/globe.svg")?;
+			let c = options_category(par.mp, c, "DEFINITIONS.SKYMAP", "@/dashboard/globe.svg", 1)?;
 			options_checkbox(par.mp, c, SettingType::UseSkybox)?;
 			options_checkbox(par.mp, c, SettingType::UsePassthrough)?;
 			// "Browse skymaps" button

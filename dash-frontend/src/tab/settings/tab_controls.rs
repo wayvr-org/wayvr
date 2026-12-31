@@ -120,6 +120,7 @@ impl State {
 			par.id_parent,
 			"APP_SETTINGS.CONTROLS",
 			"@/dashboard/controller.svg",
+			0,
 		)?;
 
 		create_input_profiles_button(par.mp, c, tasks.clone(), &popup, par.feats.xr_backend)?;
@@ -130,7 +131,7 @@ impl State {
 
 		if monado_or_openvr {
 			// "Playspace" category
-			let c = options_category(par.mp, c, "DEFINITIONS.PLAYSPACE", "@/dashboard/playspace.svg")?;
+			let c = options_category(par.mp, c, "DEFINITIONS.PLAYSPACE", "@/dashboard/playspace.svg", 1)?;
 
 			{
 				let (id1, id2, id3) = options_split_horiz3(par.mp, c)?;
@@ -176,6 +177,7 @@ impl State {
 					c,
 					"APP_SETTINGS.SPACE_GRAVITY_GRAVITY",
 					"@/dashboard/gravity.svg",
+					1,
 				)?;
 
 				if par.feats.monado {
@@ -202,9 +204,9 @@ impl State {
 			}
 		}
 
-		// "Various" category
+		// "Misc" category
 		{
-			let c = options_category(par.mp, c, "APP_SETTINGS.VARIOUS", "@/dashboard/settings.svg")?;
+			let c = options_category(par.mp, c, "APP_SETTINGS.MISC", "@/dashboard/settings.svg", 1)?;
 			options_checkbox(par.mp, c, SettingType::FocusFollowsMouseMode)?;
 			options_checkbox(par.mp, c, SettingType::MiddleGrabsSingle)?;
 			options_checkbox(par.mp, c, SettingType::AllowSliding)?;

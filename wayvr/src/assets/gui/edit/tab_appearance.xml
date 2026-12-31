@@ -1,0 +1,17 @@
+<layout version="2">
+	<elements>
+		<RectBg>
+			<LabelSprite translation="EDIT_MODE.OPACITY" sprite="@/icons/translucent.svg" />
+			<Slider id="slider_alpha" width="200" height="16" min_value="0.1" max_value="1" value="1" step="0.05" />
+		</RectBg>
+
+		<RectBg>
+			<LabelSprite translation="EDIT_MODE.CURVATURE" sprite="@/edit/curve.svg"/>
+			<Slider id="slider_curve" width="200" height="16" min_value="0" max_value="0.5" value="0.15" step="0.01" />
+		</RectBg>
+
+		<RectBg>
+			<CheckBox id="cb_additive" translation="EDIT_MODE.BLENDING_ADDITIVE" tooltip="EDIT_MODE.ALPHA_BLEND_MODE" />
+		</RectBg>
+	</elements>
+</layout>

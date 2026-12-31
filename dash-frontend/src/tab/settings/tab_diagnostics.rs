@@ -160,6 +160,7 @@ impl State {
 			par.id_parent,
 			"APP_SETTINGS.DIAGNOSTICS.TITLE",
 			"@/dashboard/diagnostics.svg",
+			0,
 		)?;
 
 		mount_installed_path(par.mp, c, "pactl", Some("APP_SETTINGS.DIAGNOSTICS_REASON.PACTL"))?;

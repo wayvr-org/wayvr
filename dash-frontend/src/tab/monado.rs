@@ -243,7 +243,7 @@ impl SubtabGeneralSettings {
 		// get brightness
 		let slider_brightness = state.fetch_component_as::<ComponentSlider>("slider_brightness")?;
 		if let Some(brightness) = frontend.interface.monado_brightness_get(data) {
-			slider_brightness.set_value_primary(&mut frontend.layout.common(), brightness * 100.0);
+			slider_brightness.set_value_primary(&mut frontend.layout.common(), brightness * 100.0, false);
 
 			slider_brightness.on_value_changed({
 				let tasks = tasks.clone();
@@ -268,11 +268,11 @@ impl SubtabGeneralSettings {
 
 			// set initial values
 			let (rgb, range_h, range_s, range_v) = config.chroma_key_params.get_rgb_and_hsv_ranges();
-			slider_keying_curve.set_value_primary(&mut common, config.chroma_key_params.curve * SLIDER_MULTIPLIER);
-			slider_keying_despill.set_value_primary(&mut common, config.chroma_key_params.despill * SLIDER_MULTIPLIER);
-			slider_keying_hue_range.set_value_primary(&mut common, range_h * SLIDER_MULTIPLIER);
-			slider_keying_saturation_range.set_value_primary(&mut common, range_s * SLIDER_MULTIPLIER);
-			slider_keying_value_range.set_value_primary(&mut common, range_v * SLIDER_MULTIPLIER);
+			slider_keying_curve.set_value_primary(&mut common, config.chroma_key_params.curve * SLIDER_MULTIPLIER, false);
+			slider_keying_despill.set_value_primary(&mut common, config.chroma_key_params.despill * SLIDER_MULTIPLIER, false);
+			slider_keying_hue_range.set_value_primary(&mut common, range_h * SLIDER_MULTIPLIER, false);
+			slider_keying_saturation_range.set_value_primary(&mut common, range_s * SLIDER_MULTIPLIER, false);
+			slider_keying_value_range.set_value_primary(&mut common, range_v * SLIDER_MULTIPLIER, false);
 			cs_keying.set_color(&mut common, rgb);
 
 			// prepare callbacks
