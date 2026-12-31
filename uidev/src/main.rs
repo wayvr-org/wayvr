@@ -77,7 +77,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	let mut scale = window.scale_factor() as f32 * 1.666;
 
-	let mut audio: Box<dyn audio::AudioProvider> = Box::new(audio::RealAudioProvider::new());
+	let mut audio: Box<dyn audio::AudioProvider> = Box::new(audio::DummyAudioProvider::new());
 	let mut testbed = load_testbed(&gfx, &mut audio)?;
 
 	let mut mouse = Vec2::ZERO;
