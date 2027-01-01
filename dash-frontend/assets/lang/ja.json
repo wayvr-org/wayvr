@@ -283,7 +283,8 @@
 		"SELECT_TIMEZONE": "タイムゾーンを選択",
 		"OPEN_CUSTOMIZATION_GUIDE": "ブラウザでカスタマイズガイドを開く",
 		"STT_PROVIDER": "音声認識エンジン",
-		"STT_PROVIDER_HELP": "音声の文字起こし方法を選択"
+		"STT_PROVIDER_HELP": "音声の文字起こし方法を選択",
+		"PLUGINS": "プラグイン"
 	},
 	"APPLICATION_LAUNCHER": "アプリランチャー",
 	"APPLICATION_STARTED": "アプリが起動しました",

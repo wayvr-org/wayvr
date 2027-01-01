@@ -283,7 +283,8 @@
 		"SELECT_TIMEZONE": "Seleziona fuso orario",
 		"OPEN_CUSTOMIZATION_GUIDE": "Apri guida alla personalizzazione nel browser",
 		"STT_PROVIDER": "Provider speech-to-text",
-		"STT_PROVIDER_HELP": "Scegli come trascrivere il parlato"
+		"STT_PROVIDER_HELP": "Scegli come trascrivere il parlato",
+		"PLUGINS": "Plugin"
 	},
 	"APPLICATION_LAUNCHER": "Avvio applicazioni",
 	"APPLICATION_STARTED": "Applicazione avviata",

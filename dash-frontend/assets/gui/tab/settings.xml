@@ -9,22 +9,27 @@
   </template>
 
   <template name="SettingsSplitHoriz2">
-    <div gap="8" width="100%" max_width="100%" flex_wrap="wrap" >
-      <div id="${id1}" flex_basis="10%" flex_grow="1"/>
-      <div id="${id2}" flex_basis="10%" flex_grow="1"/>
+    <div gap="8" width="100%" max_width="100%" flex_wrap="wrap">
+      <div id="${id1}" flex_basis="10%" flex_grow="1" />
+      <div id="${id2}" flex_basis="10%" flex_grow="1" />
     </div>
   </template>
 
   <template name="SettingsSplitHoriz3">
-    <div gap="8" width="100%" max_width="100%" flex_wrap="wrap" >
-      <div id="${id1}" flex_basis="10%" flex_grow="1"/>
-      <div id="${id2}" flex_basis="10%" flex_grow="1"/>
-      <div id="${id3}" flex_basis="10%" flex_grow="1"/>
+    <div gap="8" width="100%" max_width="100%" flex_wrap="wrap">
+      <div id="${id1}" flex_basis="10%" flex_grow="1" />
+      <div id="${id2}" flex_basis="10%" flex_grow="1" />
+      <div id="${id3}" flex_basis="10%" flex_grow="1" />
     </div>
   </template>
 
   <template name="CheckBoxSetting">
     <CheckBox id="${id}" text="${text}" translation="${translation}" checked="${checked}" tooltip="${tooltip}" sprite_src_builtin="${sprite_src_builtin}" />
+  </template>
+
+  <!-- id, name, checked -->
+  <template name="CheckboxPlugin">
+    <CheckBox id="${id}" checked="${checked}" text="${name}" />
   </template>
 
   <template name="SliderSetting">
@@ -49,9 +54,9 @@
   <!-- title, sprite, color, tooltip_str -->
   <template name="DiagnosticsRow">
     <div align_items="center">
-      <label text="${title}" weight="bold" min_width="140"/>
+      <label text="${title}" weight="bold" min_width="140" />
       <Button tooltip_str="${tooltip_str}" color="background(transparent)">
-        <sprite width="24" height="24" color="${color}" src_builtin="${sprite}" parent_color="ignore"/>
+        <sprite width="24" height="24" color="${color}" src_builtin="${sprite}" parent_color="ignore" />
       </Button>
     </div>
   </template>
@@ -60,10 +65,10 @@
   <template name="DiagnosticsDrmCard">
     <GroupBox>
       <div gap="8">
-        <sprite width="24" height="24" src_builtin="@/dashboard/gpu.svg"/>
-        <label text="${name}"/>
+        <sprite width="24" height="24" src_builtin="@/dashboard/gpu.svg" />
+        <label text="${name}" />
       </div>
-      <label text="${info}"/>
+      <label text="${info}" />
     </GroupBox>
   </template>
 
@@ -77,7 +82,7 @@
   <template name="ButtonText">
     <Button id="${id}" height="32" tooltip="${translation}_HELP" padding="4" gap="8" width="100%">
       <sprite src_builtin="${icon}" min_height="24" min_width="24" />
-      <label align="left" translation="${translation}" weight="bold"/>
+      <label align="left" translation="${translation}" weight="bold" />
     </Button>
   </template>
 
@@ -91,7 +96,7 @@
   <template name="AutostartApp">
     <div id="${id}_root" flex_direction="row">
       <Button id="${id}" color="#AA3333" height="24" padding="4" margin_top="-2" margin_bottom="-2"
-        hover_color="danger" hover_border_color="danger(rgb-mult-0.5)" >
+        hover_color="danger" hover_border_color="danger(rgb-mult-0.5)">
         <sprite src_builtin="@/dashboard/close.svg" height="20" width="20" />
       </Button>
       <div padding_left="8">
@@ -111,6 +116,7 @@
           <Tab macro="tab_style" name="controls" translation="APP_SETTINGS.CONTROLS" sprite_src_builtin="@/dashboard/controller.svg" />
           <Tab macro="tab_style" name="overlays" translation="APP_SETTINGS.OVERLAYS" sprite_src_builtin="@/dashboard/window.svg" />
           <Tab macro="tab_style" name="hid" text="HID" sprite_src_builtin="@/dashboard/mouse.svg" />
+          <Tab macro="tab_style" name="plugins" translation="APP_SETTINGS.PLUGINS" sprite_src_builtin="@/dashboard/extension.svg" />
           <Tab macro="tab_style" name="misc" translation="APP_SETTINGS.MISC" sprite_src_builtin="@/dashboard/blocks.svg" />
           <Tab macro="tab_style" name="autostart_apps" translation="APP_SETTINGS.AUTOSTART_APPS" sprite_src_builtin="@/dashboard/apps.svg" />
           <Tab macro="tab_style" name="statistics" translation="APP_SETTINGS.STATISTICS" sprite_src_builtin="@/dashboard/barchart.svg" />
@@ -118,7 +124,7 @@
           <Tab macro="tab_style" name="troubleshooting" translation="APP_SETTINGS.TROUBLESHOOTING" sprite_src_builtin="@/dashboard/cpu.svg" />
         </Tabs>
         <!-- wayvr version, filled-in at runtime -->
-        <label id="label_version" size="9" shadow="shadow"/>
+        <label id="label_version" size="9" shadow="shadow" />
       </div>
       <div position="relative" width="100%" height="100%" overflow_y="scroll">
         <div gap="4" id="settings_root" position="absolute" width="100%">

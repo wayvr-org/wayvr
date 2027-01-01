@@ -13,10 +13,13 @@ use crate::{
 	},
 	event::{self, CallbackDataCommon, Event, EventAlterables, StyleSetRequest},
 	globals::WguiGlobals,
+	i18n::Translation,
 	sound::WguiSoundType,
 	task::Tasks,
 	theme::WguiTheme,
-	widget::{self, EventParams, EventResult, WidgetObj, WidgetState, WidgetStateFlags, div::WidgetDiv},
+	widget::{
+		self, EventParams, EventResult, WidgetObj, WidgetState, WidgetStateFlags, div::WidgetDiv, label::WidgetLabel,
+	},
 };
 
 use anyhow::Context;
@@ -160,6 +163,8 @@ pub enum LayoutTask {
 	SetFocus(ComponentWeak),
 	RefreshPalette,
 	Unfocus,
+	// various helper tasks
+	LabelSetText(WidgetID, Translation),
 }
 
 pub type LayoutTasks = Tasks<LayoutTask>;
@@ -799,6 +804,12 @@ impl Layout {
 				LayoutTask::Unfocus => self.set_focus(None)?,
 				LayoutTask::StopAnimation(widget_id, animation_id) => {
 					self.animations.stop_by_widget(widget_id, Some(animation_id));
+				}
+				LayoutTask::LabelSetText(id_label, text) => {
+					let com = &mut self.common();
+					if let Some(mut label) = com.state.widgets.get_as::<WidgetLabel>(id_label) {
+						label.set_text(com, text);
+					}
 				}
 			}
 		}

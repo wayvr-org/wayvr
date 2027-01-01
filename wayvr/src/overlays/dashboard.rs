@@ -20,7 +20,9 @@ use wgui::{
     widget::EventResult,
 };
 use wlx_common::{
-    dash_interface::{self, ConfigChangeKind, DashBackendTask, DashInterface, DashPlayspaceTask},
+    dash_interface::{
+        self, ConfigChangeKind, DashBackendTask, DashInterface, DashPlayspaceTask, PlugmanData,
+    },
     locale::WayVRLangProvider,
     overlays::{BackendAttrib, BackendAttribValue},
 };
@@ -75,16 +77,21 @@ const GUI_SCALE: f32 = 2.0;
 impl DashFrontend {
     fn new(app: &mut AppState) -> anyhow::Result<Self> {
         let tutorial = !app.session.config.tutorial_graduated;
+        let lang_provider = WayVRLangProvider::from_config(&app.session.config);
+        let color_palette = app.session.config.color_palette.clone();
 
-        let frontend = frontend::Frontend::new(frontend::InitParams {
-            interface: Box::new(DashInterfaceLive::new()),
-            lang_provider: &WayVRLangProvider::from_config(&app.session.config),
-            show_welcome: tutorial,
-            has_monado: app.feats.xr_backend.is_open_xr(),
-            theme: app.wgui_theme.clone(),
-            color_palette: &app.session.config.color_palette,
-            executor: app.executor.clone(),
-        })?;
+        let frontend = frontend::Frontend::new(
+            frontend::InitParams {
+                interface: Box::new(DashInterfaceLive::new()),
+                lang_provider: &lang_provider,
+                show_welcome: tutorial,
+                has_monado: app.feats.xr_backend.is_open_xr(),
+                theme: app.wgui_theme.clone(),
+                color_palette: &color_palette,
+                executor: app.executor.clone(),
+            },
+            app,
+        )?;
 
         frontend
             .tasks
@@ -169,17 +176,17 @@ impl OverlayBackend for DashFrontend {
     }
 
     fn render(&mut self, app: &mut AppState, rdr: &mut RenderResources) -> anyhow::Result<()> {
-        let globals = self.inner.layout.state.globals.clone(); // sorry
-        let mut globals = globals.get();
+        let globals = self.inner.layout.state.globals.clone();
 
         let primitives = wgui::drawing::draw(&mut wgui::drawing::DrawParams {
-            globals: &mut globals,
+            globals: &globals,
             layout: &mut self.inner.layout,
             debug_draw: false,
             timestep_alpha: self.timestep.alpha,
         })?;
+
         self.context.draw(
-            &globals.font_system,
+            &globals.get().font_system,
             &mut app.wgui_shared,
             rdr.cmd_buf_single(),
             &primitives,
@@ -528,7 +535,15 @@ impl DashInterface<AppState> for DashInterfaceLive {
         &mut data.session.config
     }
 
+    fn plugman<'a>(&'a mut self, data: &'a mut AppState) -> PlugmanData<'a> {
+        PlugmanData {
+            config: &data.session.config,
+            manager: &mut data.plugman,
+        }
+    }
+
     fn config_changed(&mut self, data: &mut AppState, kind: ConfigChangeKind) {
+        data.plugman.trigger_config_changed(&data.session.config);
         data.session.config_dirty = true;
 
         match kind {

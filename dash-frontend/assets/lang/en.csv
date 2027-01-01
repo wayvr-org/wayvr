@@ -208,6 +208,7 @@ Only works reliably on some desktops.
 Does NOT work on KDE, GNOME or COSMIC.",Tooltip for the Wayland virtual input option.
 APP_SETTINGS.OPEN_CUSTOMIZATION_GUIDE,Open customization guide in browser,Button label in Settings > Overlays tab. Opens the custom panel customization guide in a web browser.
 APP_SETTINGS.OVERLAYS,Overlays,Setting category name (plural). Previously translated as ${DEFINITIONS.OVERLAY}.
+APP_SETTINGS.PLUGINS,Plugins,Setting category name (plural).
 APP_SETTINGS.POINTER_ACCELERATION,Mouse acceleration,Checkbox/dropdown in Settings > Features tab. Toggles adaptive mouse acceleration (on) or constant speed (off).
 APP_SETTINGS.POINTER_ACCELERATION_HELP,"On: Adaptive mouse acceleration
 Off: Constant speed",Tooltip for the mouse acceleration setting.

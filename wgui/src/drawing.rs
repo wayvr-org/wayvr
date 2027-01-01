@@ -7,7 +7,7 @@ use taffy::TraversePartialTree;
 use crate::{
 	drawing,
 	event::EventAlterables,
-	globals::Globals,
+	globals::WguiGlobals,
 	layout::Widget,
 	renderer_vk::text::{
 		TextShadow,
@@ -366,7 +366,7 @@ pub enum RenderPrimitive {
 }
 
 pub struct DrawParams<'a> {
-	pub globals: &'a Globals,
+	pub globals: &'a WguiGlobals,
 	pub layout: &'a mut Layout,
 	pub debug_draw: bool,
 	pub timestep_alpha: f32, // timestep alpha, 0.0 - 1.0, used for motion interpolation if rendering above tick rate: smoother animations or scrolling
@@ -610,18 +610,21 @@ pub fn draw(params: &mut DrawParams) -> anyhow::Result<Vec<RenderPrimitive>> {
 
 	let mut alterables = EventAlterables::default();
 
-	let mut state = DrawState {
-		globals: params.globals,
-		primitives: &mut primitives,
-		transform_stack: &mut transform_stack,
-		scissor_stack: &mut scissor_stack,
-		layout: params.layout,
-		alterables: &mut alterables,
-	};
+	{
+		let globals = params.globals.get();
 
-	let mut internal = DrawWidgetInternal { scissor_set_count: 0 };
+		let mut state = DrawState {
+			globals: &globals,
+			primitives: &mut primitives,
+			transform_stack: &mut transform_stack,
+			scissor_stack: &mut scissor_stack,
+			layout: params.layout,
+			alterables: &mut alterables,
+		};
+		let mut internal = DrawWidgetInternal { scissor_set_count: 0 };
 
-	draw_children(params, &mut state, params.layout.tree_root_node, &mut internal, true);
+		draw_children(params, &mut state, params.layout.tree_root_node, &mut internal, true);
+	}
 
 	params.layout.process_alterables(alterables)?;
 

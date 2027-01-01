@@ -283,7 +283,8 @@
 		"SELECT_TIMEZONE": "Seleccionar zona horaria",
 		"OPEN_CUSTOMIZATION_GUIDE": "Abrir guía de personalización en el navegador",
 		"STT_PROVIDER": "Proveedor de voz a texto",
-		"STT_PROVIDER_HELP": "Elige cómo se transcribe el habla"
+		"STT_PROVIDER_HELP": "Elige cómo se transcribe el habla",
+		"PLUGINS": "Plugins"
 	},
 	"APPLICATION_LAUNCHER": "Lanzador de aplicaciones",
 	"APPLICATION_STARTED": "Aplicación iniciada",

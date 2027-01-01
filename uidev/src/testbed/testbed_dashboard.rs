@@ -17,19 +17,23 @@ impl TestbedDashboard {
 	pub fn new(gfx: Arc<WGfx>) -> anyhow::Result<Self> {
 		let lang_provider = WayVRLangProvider::default();
 		let locale = Locale::from_env(&lang_provider);
-		let interface = DashInterfaceEmulated::new(gfx, &locale);
+		let interface = DashInterfaceEmulated::new(gfx, &locale)?;
 		let palette_name = std::env::var("PALETTE").unwrap_or_else(|_| "Default".to_string());
 		let executor = wlx_common::async_executor::create_local();
 
-		let frontend = frontend::Frontend::new(frontend::InitParams {
-			interface: Box::new(interface),
-			show_welcome: false,
-			has_monado: true,
-			lang_provider: &lang_provider,
-			theme: Rc::new(WguiTheme::default()),
-			color_palette: &palette_name,
-			executor: executor.clone(),
-		})?;
+		let frontend = frontend::Frontend::new(
+			frontend::InitParams {
+				interface: Box::new(interface),
+				show_welcome: false,
+				has_monado: true,
+				lang_provider: &lang_provider,
+				theme: Rc::new(WguiTheme::default()),
+				color_palette: &palette_name,
+				executor: executor.clone(),
+			},
+			&mut (),
+		)?;
+
 		Ok(Self { frontend, executor })
 	}
 }

@@ -12,6 +12,7 @@ use crate::{
 	keyboard::KeyboardModel,
 	locale::{self},
 	overlays::{BackendAttribValue, ToastDisplayMethod, ToastTopic},
+	plugman::manager::PluginName,
 	windowing::OverlayWindowState,
 };
 
@@ -279,6 +280,10 @@ const fn def_true() -> bool {
 	true
 }
 
+fn def_enabled_plugins() -> Vec<PluginName> {
+	vec![PluginName::Clock]
+}
+
 const fn def_one() -> f32 {
 	1.0
 }
@@ -511,6 +516,9 @@ pub struct GeneralConfig {
 
 	#[serde(default)]
 	pub clock_12h: bool,
+
+	#[serde(default = "def_enabled_plugins")]
+	pub enabled_plugins: Vec<PluginName>,
 
 	#[serde(default)]
 	pub sets: Vec<SerializedWindowSet>,

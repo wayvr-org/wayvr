@@ -36,7 +36,7 @@ pub struct TabApps<T> {
 	tasks: Tasks<Task>,
 }
 
-impl<T> Tab<T> for TabApps<T> {
+impl<T: 'static> Tab<T> for TabApps<T> {
 	fn update(&mut self, frontend: &mut Frontend<T>, _time_ms: u32, data: &mut T) -> anyhow::Result<()> {
 		let mut state = self.state.borrow_mut();
 
@@ -48,9 +48,7 @@ impl<T> Tab<T> for TabApps<T> {
 			}
 		}
 
-		state
-			.view_launcher
-			.with_view_res(|view| view.update(&mut frontend.interface, data))?;
+		state.view_launcher.with_view_res(|view| view.update(frontend, data))?;
 		Ok(())
 	}
 }

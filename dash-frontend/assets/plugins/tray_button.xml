@@ -1,0 +1,8 @@
+<layout version="2">
+  <!-- id -->
+  <template name="TrayButton">
+    <Button id="${id}" color="background(transparent)" border_color="background(transparent)" tooltip_side="top" padding_left="8" padding_right="8" flex_direction="column" gap="4">
+      <CHILDREN />
+    </Button>
+  </template>
+</layout>

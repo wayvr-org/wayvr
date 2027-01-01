@@ -20,7 +20,7 @@ pub struct TabGames<T> {
 	marker: PhantomData<T>,
 }
 
-impl<T> Tab<T> for TabGames<T> {
+impl<T: 'static> Tab<T> for TabGames<T> {
 	fn update(&mut self, frontend: &mut Frontend<T>, time_ms: u32, data: &mut T) -> anyhow::Result<()> {
 		let mut config_change_kind = None;
 
@@ -32,7 +32,7 @@ impl<T> Tab<T> for TabGames<T> {
 		})?;
 
 		if let Some(kind) = config_change_kind {
-			frontend.interface.config_changed(data, kind);
+			frontend.trigger_config_changed(data, kind);
 		}
 
 		self.view_running_games_list.update(&mut frontend.layout, time_ms)?;

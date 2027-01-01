@@ -283,7 +283,8 @@
 		"SELECT_TIMEZONE": "选择时区",
 		"OPEN_CUSTOMIZATION_GUIDE": "在浏览器中打开自定义指南",
 		"STT_PROVIDER": "语音转文字服务",
-		"STT_PROVIDER_HELP": "选择语音转文字方式"
+		"STT_PROVIDER_HELP": "选择语音转文字方式",
+		"PLUGINS": "插件"
 	},
 	"APPLICATION_LAUNCHER": "应用启动器",
 	"APPLICATION_STARTED": "应用程序已启动",

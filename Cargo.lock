@@ -6893,6 +6893,7 @@ dependencies = [
  "inotify",
  "libc",
  "log",
+ "pure-rust-locales",
  "rodio",
  "serde",
  "serde_json",

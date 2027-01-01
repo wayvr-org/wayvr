@@ -283,7 +283,8 @@
 		"SELECT_TIMEZONE": "Wybierz strefę czasową",
 		"OPEN_CUSTOMIZATION_GUIDE": "Otwórz poradnik konfiguracji w przeglądarce",
 		"STT_PROVIDER": "Dostawca mowy na tekst",
-		"STT_PROVIDER_HELP": "Wybierz sposób transkrypcji mowy"
+		"STT_PROVIDER_HELP": "Wybierz sposób transkrypcji mowy",
+		"PLUGINS": "Wtyczki"
 	},
 	"APPLICATION_LAUNCHER": "Launcher aplikacji",
 	"APPLICATION_STARTED": "Uruchomiono aplikację",

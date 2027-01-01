@@ -370,16 +370,16 @@ impl<S: 'static> OverlayBackend for GuiPanel<S> {
             .update_viewport(&mut app.wgui_shared, rdr.extent, self.gui_scale)?;
         self.update_layout(app)?;
         let globals = self.layout.state.globals.clone(); // sorry
-        let mut globals = globals.get();
 
         let primitives = wgui::drawing::draw(&mut wgui::drawing::DrawParams {
-            globals: &mut globals,
+            globals: &globals,
             layout: &mut self.layout,
             debug_draw: false,
             timestep_alpha: self.timestep.alpha,
         })?;
+
         self.context.draw(
-            &globals.font_system,
+            &globals.get().font_system,
             &mut app.wgui_shared,
             rdr.cmd_buf_single(),
             &primitives,

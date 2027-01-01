@@ -1,7 +1,5 @@
-use std::{path::PathBuf, process::Command, rc::Rc};
-
-use chrono::Timelike;
 use glam::Vec2;
+use std::{path::PathBuf, process::Command, rc::Rc};
 use strum::EnumCount;
 use wgui::{
 	assets::{AssetPathRef, AssetProvider},
@@ -28,6 +26,7 @@ use wlx_common::{
 	dash_interface::{BoxDashInterface, ConfigChangeKind, DashBackendTask, DashPlayspaceTask},
 	locale::WayVRLangProvider,
 	palette::load_palette,
+	plugman::manager::{PluginName, PlugmanCommon, RegisterPluginParams},
 	timestep::{self, Timestep},
 };
 
@@ -46,10 +45,10 @@ use crate::{
 };
 
 pub struct FrontendWidgets {
-	id_label_time: WidgetID,
 	id_rect_content: WidgetID,
 	id_sprite_titlebar_icon: WidgetID,
 	id_label_titlebar_title: WidgetID,
+	id_tray_bar_parent: WidgetID,
 }
 
 pub type FrontendTasks = Tasks<FrontendTask>;
@@ -116,7 +115,6 @@ pub enum SoundType {
 #[derive(Clone)]
 pub enum FrontendTask {
 	SetTab(TabType),
-	RefreshClock,
 	RefreshBackground,
 	MountPopupOnce(MountPopupOnceParams),
 	RefreshPopupManager,
@@ -132,10 +130,11 @@ pub enum FrontendTask {
 	HideDashboard,
 	MarkTutorialGraduated,
 	BackendTask(DashBackendTask),
+	PluginSetEnabled(PluginName, bool),
 }
 
 impl<T: 'static> Frontend<T> {
-	pub fn new(params: InitParams<T>) -> anyhow::Result<Frontend<T>> {
+	pub fn new(mut params: InitParams<T>, data: &mut T) -> anyhow::Result<Frontend<T>> {
 		let mut assets = Box::new(assets::Asset {});
 
 		let font_binary_bold = assets.load_from_path_gzip("Quicksand-Bold.ttf.gz")?;
@@ -157,7 +156,7 @@ impl<T: 'static> Frontend<T> {
 			palette,
 		)?;
 
-		let (layout, state) = wgui::parser::new_layout_from_assets(
+		let (mut layout, state) = wgui::parser::new_layout_from_assets(
 			&globals,
 			&ParseDocumentParams::builtin("gui/dashboard.xml"),
 			LayoutParams {
@@ -167,6 +166,7 @@ impl<T: 'static> Frontend<T> {
 		)?;
 
 		let id_popup_manager = state.get_widget_id("popup_manager")?;
+
 		let popup_manager = PopupManager::new(PopupManagerParams {
 			parent_id: id_popup_manager,
 		});
@@ -182,10 +182,20 @@ impl<T: 'static> Frontend<T> {
 		};
 		tasks.push(FrontendTask::SetTab(init_tab));
 
-		let id_label_time = state.get_widget_id("label_time")?;
 		let id_rect_content = state.get_widget_id("rect_content")?;
 		let id_sprite_titlebar_icon = state.get_widget_id("sprite_titlebar_icon")?;
 		let id_label_titlebar_title = state.get_widget_id("label_titlebar_title")?;
+		let id_tray_bar_parent = state.get_widget_id("tray_bar_parent")?;
+
+		let plugman_data = params.interface.plugman(data);
+		plugman_data.manager.init_tray_bar(
+			plugman_data.config,
+			&PlugmanCommon {
+				executor: &params.executor,
+			},
+			&mut layout,
+			id_tray_bar_parent,
+		)?;
 
 		let timestep = Timestep::new(60.0);
 
@@ -198,10 +208,10 @@ impl<T: 'static> Frontend<T> {
 			tasks,
 			ticks: 0,
 			widgets: FrontendWidgets {
-				id_label_time,
 				id_rect_content,
 				id_sprite_titlebar_icon,
 				id_label_titlebar_title,
+				id_tray_bar_parent,
 			},
 			timestep,
 			interface: params.interface,
@@ -217,7 +227,6 @@ impl<T: 'static> Frontend<T> {
 
 		// init some things first
 		frontend.tasks.push(FrontendTask::RefreshBackground);
-		frontend.tasks.push(FrontendTask::RefreshClock);
 
 		Frontend::register_widgets(&mut frontend)?;
 
@@ -283,6 +292,10 @@ impl<T: 'static> Frontend<T> {
 		Ok(())
 	}
 
+	pub fn trigger_config_changed(&mut self, data: &mut T, kind: ConfigChangeKind) {
+		self.interface.config_changed(data, kind);
+	}
+
 	fn power_action_confirm(&mut self, power_action: PowerAction) {
 		let translation_key = match power_action {
 			PowerAction::Suspend => "POWER_OPTIONS.SUSPEND_ARE_YOU_SURE",
@@ -326,11 +339,6 @@ impl<T: 'static> Frontend<T> {
 	}
 
 	fn tick(&mut self, params: FrontendUpdateParams<T>) -> anyhow::Result<FrontendUpdateResult> {
-		// fixme: timer events instead of this thing
-		if self.ticks.is_multiple_of(1000) {
-			self.update_time(params.data)?;
-		}
-
 		// TODO: refactor: simplify update function (no configs or T are required in most cases)
 		let mut config_change_kind = None;
 		self.popup_dialog_box.update(&mut ViewUpdateParams {
@@ -362,32 +370,6 @@ impl<T: 'static> Frontend<T> {
 			layout_result,
 			sounds_to_play: std::mem::take(&mut self.sounds_to_play),
 		})
-	}
-
-	fn update_time(&mut self, data: &mut T) -> anyhow::Result<()> {
-		{
-			let mut common = self.layout.common();
-			let mut label = common
-				.state
-				.widgets
-				.cast_as::<WidgetLabel>(self.widgets.id_label_time)?;
-
-			let now = chrono::Local::now();
-			let hours = now.hour();
-			let minutes = now.minute();
-
-			let text: String = if self.interface.general_config(data).clock_12h {
-				let hours_ampm = (hours + 11) % 12 + 1;
-				let suffix = if hours >= 12 { "PM" } else { "AM" };
-				format!("{hours_ampm:02}:{minutes:02} {suffix}")
-			} else {
-				format!("{hours:02}:{minutes:02}")
-			};
-
-			label.set_text(&mut common, Translation::from_raw_text(text));
-		}
-
-		Ok(())
 	}
 
 	fn mount_popup_once(&mut self, params: MountPopupOnceParams, data: &mut T) -> anyhow::Result<()> {
@@ -431,7 +413,6 @@ impl<T: 'static> Frontend<T> {
 	fn process_task(&mut self, params: &mut FrontendUpdateParams<T>, task: FrontendTask) -> anyhow::Result<()> {
 		match task {
 			FrontendTask::SetTab(tab_type) => self.set_tab(params.data, tab_type)?,
-			FrontendTask::RefreshClock => self.update_time(params.data)?,
 			FrontendTask::RefreshBackground => self.update_background(params.data)?,
 			FrontendTask::MountPopupOnce(popup_params) => self.mount_popup_once(popup_params, params.data)?,
 			FrontendTask::RefreshPopupManager => self.refresh_popup_manager()?,
@@ -447,6 +428,7 @@ impl<T: 'static> Frontend<T> {
 			FrontendTask::RunCommand(program, args) => self.action_run_command(program, args),
 			FrontendTask::MarkTutorialGraduated => self.action_tutorial_graduated(params.data),
 			FrontendTask::BackendTask(task) => self.interface.backend_task(params.data, task)?,
+			FrontendTask::PluginSetEnabled(name, enabled) => self.action_set_plugin_enabled(params.data, name, enabled)?,
 		};
 		Ok(())
 	}
@@ -658,10 +640,43 @@ impl<T: 'static> Frontend<T> {
 		self.interface.toggle_dashboard(data);
 	}
 
+	fn action_set_plugin_enabled(&mut self, data: &mut T, name: PluginName, enabled: bool) -> anyhow::Result<()> {
+		{
+			let config = self.interface.general_config(data);
+			if enabled {
+				if !config.enabled_plugins.contains(&name) {
+					config.enabled_plugins.push(name);
+				}
+			} else {
+				config.enabled_plugins.retain(|plugin| plugin != &name);
+			}
+		}
+
+		{
+			let plugman_data = self.interface.plugman(data);
+			let com = PlugmanCommon {
+				executor: &self.executor,
+			};
+			plugman_data.manager.set_plugin_enabled(
+				name,
+				enabled,
+				&RegisterPluginParams {
+					config: plugman_data.config,
+				},
+				&com,
+				&mut self.layout,
+				self.widgets.id_tray_bar_parent,
+			)?;
+		}
+
+		self.trigger_config_changed(data, ConfigChangeKind::Other);
+		Ok(())
+	}
+
 	fn action_tutorial_graduated(&mut self, data: &mut T) {
 		let config = self.interface.general_config(data);
 		config.tutorial_graduated = true;
-		self.interface.config_changed(data, ConfigChangeKind::Other);
+		self.trigger_config_changed(data, ConfigChangeKind::Other);
 	}
 
 	fn action_open_url(&mut self, url: Rc<str>) {

@@ -214,6 +214,7 @@
 		"OPAQUE_BACKGROUND": "Opaque background",
 		"OPEN_CUSTOMIZATION_GUIDE": "Open customization guide in browser",
 		"OVERLAYS": "Overlays",
+		"PLUGINS": "Plugins",
 		"POINTER_ACCELERATION": "Mouse acceleration",
 		"POINTER_ACCELERATION_HELP": "On: Adaptive mouse acceleration\nOff: Constant speed",
 		"POINTER_LERP_FACTOR": "Pointer smoothing",

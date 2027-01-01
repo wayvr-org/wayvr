@@ -38,6 +38,13 @@
     </Button>
   </template>
 
+  <!-- id -->
+  <template name="TrayBar">
+    <div id="${id}" height="100%" padding="8">
+      <!-- filled-in at runtime -->
+    </div>
+  </template>
+
   <elements>
     <!-- left/right separator (menu and rest) -->
     <div flex_direction="row" gap="8" width="100%" height="100%" padding="4" interactable="0">
@@ -160,10 +167,7 @@
             <BottomButton id="btn_reset_space_drag" tooltip="RESET_SPACE_DRAG" src_builtin="@/dashboard/drag.svg"/>
           </div>
 
-          <!-- Right bottom side -->
-          <div margin_right="16">
-            <label id="label_time" weight="bold" size="16" color="on_background" />
-          </div>
+          <TrayBar id="tray_bar_parent"/>
         </rectangle>
       </div>
     </div>

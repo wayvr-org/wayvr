@@ -9,13 +9,14 @@ repository = "https://github.com/wlx-team/wayvr"
 
 [dependencies]
 anyhow.workspace = true
-chrono.workspace = true
+chrono = { workspace = true, features = ["unstable-locales"] }
 derive_more.workspace = true
 glam.workspace = true
 idmap = { workspace = true, features = ["serde"] }
 idmap-derive.workspace = true
 libc.workspace = true
 log.workspace = true
+pure-rust-locales = "0.8.2"
 serde = { workspace = true, features = ["rc"] }
 serde_json.workspace = true
 serde_json5.workspace = true

@@ -1,0 +1,10 @@
+<layout version="2">
+  <include src="../tray_button.xml" />
+  
+  <elements>
+    <TrayButton id="button">
+      <label id="label_time" weight="bold" size="16" color="on_background" />
+      <label id="label_date" weight="bold" size="10" color="on_background" />
+    </TrayButton>
+  </elements>
+</layout>

@@ -136,7 +136,7 @@ pub struct TabMonado<T> {
 	ticks: u32,
 }
 
-impl<T> Tab<T> for TabMonado<T> {
+impl<T: 'static> Tab<T> for TabMonado<T> {
 	fn update(&mut self, frontend: &mut Frontend<T>, _time_ms: u32, data: &mut T) -> anyhow::Result<()> {
 		for task in self.tasks.drain() {
 			match task {
@@ -163,9 +163,7 @@ impl<T> Tab<T> for TabMonado<T> {
 				Task::GeneralSettingsChromaUpdate => {
 					if let Subtab::GeneralSettings(tab) = &mut self.subtab {
 						tab.chroma_update(frontend.interface.general_config(data));
-						frontend
-							.interface
-							.config_changed(data, ConfigChangeKind::EnvironmentBlend);
+						frontend.trigger_config_changed(data, ConfigChangeKind::EnvironmentBlend);
 					}
 				}
 				Task::SetBrightness(brightness) => self.set_brightness(frontend, data, brightness),

@@ -21,7 +21,7 @@ use wlx_common::{
 };
 
 use crate::{
-	frontend::{FrontendTask, FrontendTasks, SoundType},
+	frontend::{Frontend, FrontendTask, FrontendTasks, SoundType},
 	util::popup_manager::{MountPopupOnceParams, PopupHolder},
 	views::{ViewTrait, ViewUpdateParams},
 };
@@ -295,7 +295,7 @@ impl View {
 		})
 	}
 
-	pub fn update<T>(&mut self, interface: &mut BoxDashInterface<T>, data: &mut T) -> anyhow::Result<()> {
+	pub fn update<T: 'static>(&mut self, frontend: &mut Frontend<T>, data: &mut T) -> anyhow::Result<()> {
 		while !self.tasks.is_empty() {
 			for task in self.tasks.drain() {
 				match task {
@@ -303,14 +303,14 @@ impl View {
 					Task::SetRes(mode) => self.res_mode = mode,
 					Task::SetOrientation(mode) => self.orientation_mode = mode,
 					Task::SetAutoStart(auto_start) => self.auto_start = auto_start,
-					Task::Launch => self.action_launch(interface, data),
+					Task::Launch => self.action_launch(&mut frontend.interface, data),
 					Task::PinApp => {
-						self.action_pin_app(interface.general_config(data));
-						interface.config_changed(data, Default::default());
+						self.action_pin_app(frontend.interface.general_config(data));
+						frontend.trigger_config_changed(data, Default::default());
 					}
 					Task::UnpinApp => {
-						self.action_unpin_app(interface.general_config(data));
-						interface.config_changed(data, Default::default());
+						self.action_unpin_app(frontend.interface.general_config(data));
+						frontend.trigger_config_changed(data, Default::default());
 					}
 				}
 			}

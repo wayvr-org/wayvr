@@ -283,7 +283,8 @@
 		"SELECT_TIMEZONE": "Zeitzone auswählen",
 		"OPEN_CUSTOMIZATION_GUIDE": "Anpassungsleitfaden im Browser öffnen",
 		"STT_PROVIDER": "Sprache-zu-Text-Anbieter",
-		"STT_PROVIDER_HELP": "Wähle, wie Sprache transkribiert wird"
+		"STT_PROVIDER_HELP": "Wähle, wie Sprache transkribiert wird",
+		"PLUGINS": "Plugins"
 	},
 	"APPLICATION_LAUNCHER": "Programmstarter",
 	"APPLICATION_STARTED": "Anwendung gestartet",

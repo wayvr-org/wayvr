@@ -325,11 +325,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 						.unwrap();
 
 					let layout = testbed.layout();
+
 					let globals = layout.state.globals.clone();
-					let mut globals = globals.get();
 
 					let mut draw_params = wgui::drawing::DrawParams {
-						globals: &mut globals,
+						globals: &globals,
 						layout,
 						debug_draw: debug_draw_enabled,
 						timestep_alpha: timestep.alpha,
@@ -339,7 +339,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 					let draw_result = render_context
 						.draw(
-							&globals.font_system,
+							&globals.get().font_system,
 							&mut shared_context,
 							&mut cmd_buf,
 							&primitives,

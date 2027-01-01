@@ -9,8 +9,9 @@ use wgui::{gfx::WGfx, i18n::Locale};
 
 use crate::{
 	config::GeneralConfig,
-	dash_interface::{self, ConfigChangeKind, DashBackendTask, DashInterface, DashPlayspaceTask},
+	dash_interface::{self, ConfigChangeKind, DashBackendTask, DashInterface, DashPlayspaceTask, PlugmanData},
 	desktop_finder::DesktopFinder,
+	plugman,
 };
 
 new_key_type! {
@@ -64,10 +65,11 @@ pub struct DashInterfaceEmulated {
 	debug_frame_id: u64,
 	debug_counter: u64,
 	gfx: Arc<WGfx>,
+	plugman: plugman::manager::Manager,
 }
 
 impl DashInterfaceEmulated {
-	pub fn new(gfx: Arc<WGfx>, locale: &Locale) -> Self {
+	pub fn new(gfx: Arc<WGfx>, locale: &Locale) -> anyhow::Result<Self> {
 		let mut processes = DenseSlotMap::<EmuProcessHandle, EmuProcess>::default();
 		let process_handle = processes.insert(EmuProcess {
 			name: String::from("My app"),
@@ -84,6 +86,11 @@ impl DashInterfaceEmulated {
 
 		// Use serde defaults
 		let general_config = serde_json::from_str("{}").unwrap();
+
+		let mut plugman = plugman::manager::Manager::new()?;
+		plugman.register_all_plugins(&plugman::manager::RegisterPluginParams {
+			config: &general_config,
+		})?;
 
 		let monado_clients = vec![
 			dash_interface::MonadoClient {
@@ -118,7 +125,7 @@ impl DashInterfaceEmulated {
 			},
 		];
 
-		Self {
+		Ok(Self {
 			processes,
 			windows,
 			desktop_finder,
@@ -128,7 +135,8 @@ impl DashInterfaceEmulated {
 			debug_counter: 0,
 			debug_frame_id: 0,
 			gfx,
-		}
+			plugman,
+		})
 	}
 }
 
@@ -233,7 +241,16 @@ impl DashInterface<()> for DashInterfaceEmulated {
 		&mut self.general_config
 	}
 
-	fn config_changed(&mut self, _: &mut (), _: ConfigChangeKind) {}
+	fn plugman<'a>(&'a mut self, _: &'a mut ()) -> PlugmanData<'a> {
+		PlugmanData {
+			config: &self.general_config,
+			manager: &mut self.plugman,
+		}
+	}
+
+	fn config_changed(&mut self, _: &mut (), _: ConfigChangeKind) {
+		self.plugman.trigger_config_changed(&self.general_config);
+	}
 
 	fn restart(&mut self, _data: &mut ()) {}
 

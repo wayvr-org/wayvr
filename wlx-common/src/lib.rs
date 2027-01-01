@@ -21,6 +21,8 @@ pub mod openxr_controller_profiles;
 pub mod overlays;
 pub mod pactl_wrapper;
 pub mod palette;
+pub mod plugins;
+pub mod plugman;
 pub mod timestep;
 pub mod windowing;
 

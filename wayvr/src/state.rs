@@ -14,6 +14,7 @@ use wgui::{gfx::WGfx, globals::WguiGlobals, renderer::context::SharedContext as 
 use wlx_capture::pipewire::ScreenCastManager;
 #[cfg(feature = "pipewire")]
 use wlx_common::config::PwTokenMap;
+use wlx_common::plugman;
 use wlx_common::{
     audio,
     config::GeneralConfig,
@@ -61,6 +62,8 @@ pub struct AppState {
     pub wgui_shared: WSharedContext,
 
     pub executor: wlx_common::async_executor::AsyncExecutor,
+
+    pub plugman: plugman::manager::Manager,
 
     pub input_state: InputState,
     pub screens: SmallVec<[ScreenMeta; 8]>,
@@ -220,6 +223,11 @@ impl AppState {
 
         feats.whisper = cfg!(feature = "whisper");
 
+        let mut plugman = plugman::manager::Manager::new()?;
+        plugman.register_all_plugins(&plugman::manager::RegisterPluginParams {
+            config: &session.config,
+        })?;
+
         let mut app_state = Self {
             tasks,
             toast_queue: ToastQueue::default(),
@@ -242,6 +250,7 @@ impl AppState {
             wayvr_signals: wvr_signals,
             desktop_finder,
             notifications: NotificationManager::new(),
+            plugman,
 
             #[cfg(feature = "osc")]
             osc_sender,

@@ -42,6 +42,7 @@ mod tab_general;
 mod tab_hid;
 mod tab_misc;
 mod tab_overlays;
+mod tab_plugins;
 mod tab_statistics;
 mod tab_troubleshooting;
 
@@ -55,6 +56,7 @@ pub(crate) enum TabNameEnum {
 	Hid,
 	Misc,
 	Overlays,
+	Plugins,
 	Statistics,
 	Troubleshooting,
 }
@@ -69,6 +71,7 @@ impl TabNameEnum {
 			"controls" => TabNameEnum::Controls,
 			"misc" => TabNameEnum::Misc,
 			"overlays" => TabNameEnum::Overlays,
+			"plugins" => TabNameEnum::Plugins,
 			"statistics" => TabNameEnum::Statistics,
 			"diagnostics" => TabNameEnum::Diagnostics,
 			"troubleshooting" => TabNameEnum::Troubleshooting,
@@ -147,7 +150,7 @@ pub struct TabSettings<T> {
 	feats: InterfaceFeats,
 }
 
-impl<T> Tab<T> for TabSettings<T> {
+impl<T: 'static> Tab<T> for TabSettings<T> {
 	fn update(&mut self, frontend: &mut Frontend<T>, _time_ms: u32, data: &mut T) -> anyhow::Result<()> {
 		if let Some(tab) = &mut self.current_tab {
 			let mut config_change_kind = None;
@@ -165,7 +168,7 @@ impl<T> Tab<T> for TabSettings<T> {
 			)?;
 
 			if let Some(kind) = config_change_kind {
-				frontend.interface.config_changed(data, kind);
+				frontend.trigger_config_changed(data, kind);
 			}
 		}
 
@@ -274,7 +277,7 @@ impl<T> Tab<T> for TabSettings<T> {
 
 		// Notify overlays of the change
 		if let Some(changed) = changed {
-			frontend.interface.config_changed(data, changed);
+			frontend.trigger_config_changed(data, changed);
 		}
 
 		Ok(())
@@ -411,7 +414,6 @@ impl SettingTypeImpl for SettingType {
 
 	fn get_frontend_task(self) -> Option<FrontendTask> {
 		match self {
-			Self::Clock12h => Some(FrontendTask::RefreshClock),
 			Self::OpaqueBackground => Some(FrontendTask::RefreshBackground),
 			_ => None,
 		}
@@ -602,6 +604,9 @@ impl<T> TabSettings<T> {
 			}
 			TabNameEnum::Overlays => {
 				self.current_tab = Some(Box::new(tab_overlays::State::mount(settings_mount_params)?));
+			}
+			TabNameEnum::Plugins => {
+				self.current_tab = Some(Box::new(tab_plugins::State::mount(settings_mount_params)?));
 			}
 			TabNameEnum::Controls => {
 				self.current_tab = Some(Box::new(tab_controls::State::mount(settings_mount_params)?));
